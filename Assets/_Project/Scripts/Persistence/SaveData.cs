@@ -28,11 +28,13 @@ namespace MinersIdle.Persistence
     /// Versão 11 (M9j E2, GDD v8.4, D-367): os campos são os mesmos; muda o que a Promoção vale. Num save até a 10, quem
     /// comprou a Promoção (que saiu do v8.4) recebe de volta as 50 lascas vermelhas que ela custou, e o nível some; o
     /// estagiário no começo do dia passa a vir do marco do andar 15.
+    ///
+    /// Versão 12 (M9m E7, D-385): a parede da descida de pé (<see cref="floorWallHealth"/>). Até a 11 abre sem parede.
     /// </summary>
     [Serializable]
     public sealed class SaveData
     {
-        public const int CurrentVersion = 11;
+        public const int CurrentVersion = 12;
 
         /// <summary>A primeira versão do GDD v8.4 (M9j E2): até a 10, a Promoção comprada volta em lascas vermelhas (D-367).</summary>
         public const int FirstV84Version = 11;
@@ -79,6 +81,9 @@ namespace MinersIdle.Persistence
 
         /// <summary>Save v10 (M9e E1, D-283): os segundos de run desde o último raro. Até a 9: 0 (o contador recomeça).</summary>
         public double rareTimer;
+
+        /// <summary>Save v12 (M9m E7, D-385): a vida que falta da parede da descida; 0 = sem parede.</summary>
+        public double floorWallHealth;
 
         /// <summary>
         /// M9i E4 (D-337): a versão do app que gravou (<c>Application.version</c>; no build, <c>0.1.0.AAMMDDhhmm</c>). Não muda

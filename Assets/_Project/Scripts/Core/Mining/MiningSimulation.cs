@@ -97,6 +97,12 @@ namespace MinersIdle.Core
             _track.SetCrystalValues(rules.CrystalHealthIn(_state.Cave), rules.CrystalRewardIn(_state.Cave));
             _track.RollRare = RollRare;
             _track.SpawnInitial(_miner.Distance);
+            // M9m E7 (D-385): a parede da descida pela metade volta do save no lugar da fila (o save não guarda a fila).
+            if (_state.FloorWallHealth > 0)
+            {
+                if (_rules.HasFloorWall && _state.Cave < _rules.CaveCount && !_state.ReachedHeart) RaiseFloorWall(_state.FloorWallHealth);
+                else _state.SetFloorWallHealth(0);
+            }
         }
 
         /// <summary>A semente do raro quando ninguém passa um gerador (os testes): qualquer número fixo serve.</summary>
@@ -195,6 +201,11 @@ namespace MinersIdle.Core
         /// depois de cada <see cref="BombHitLanded"/> e antes das quebras. A lista é reaproveitada.
         /// </summary>
         public event Action<IReadOnlyList<Crystal>> BombLanded;
+        /// <summary>
+        /// A parede da descida (M9m E7, D-385) subiu (o <c>Crystal</c> dela) ou saiu (<c>null</c>: quebrou, ou a fila mudou
+        /// por um atalho). A fila antiga já saiu quando ela sobe; a quebra avisa antes pelo <see cref="CrystalBroken"/>.
+        /// </summary>
+        public event Action<Crystal> FloorWallChanged;
 
         public MiningRules Rules => _rules;
         public EconomyRules Economy => _economy;
@@ -388,6 +399,18 @@ namespace MinersIdle.Core
         /// </summary>
         bool ShouldAutoAdvance => IsAutoAdvancing && _state.Cave < _rules.CaveCount && CanAdvance;
 
+        /// <summary>
+        /// DBG → Andar → "Parede na descida" (M9m E7): desligada, o Próximo Andar desce direto, como antes da D-385. Vale para
+        /// as próximas descidas (a de pé continua) e para o offline. Não vai para o save.
+        /// </summary>
+        public bool FloorWallEnabled { get; set; } = true;
+
+        /// <summary>A próxima descida tem a parede (D-385): o balanço tem e o DBG não desligou.</summary>
+        public bool IsFloorWallOn => _rules.HasFloorWall && FloorWallEnabled;
+
+        /// <summary>A parede da descida de pé (M9m E7, D-385), ou <c>null</c>.</summary>
+        public Crystal FloorWall => _track.Wall;
+
         /// <summary>Avança <paramref name="dt"/> segundos de jogo.</summary>
         public void Tick(double dt)
         {
@@ -458,6 +481,22 @@ namespace MinersIdle.Core
             return true;
         }
 
+        /// <summary>
+        /// DBG → Andar → "Quebrar parede" (M9m E7): a parede da descida quebra na hora, pelo caminho da quebra normal (paga o
+        /// que faltava dela, sem contar golpe) e a transição de andar começa. <c>false</c> sem parede de pé.
+        /// </summary>
+        public bool BreakFloorWall()
+        {
+            var wall = FloorWall;
+            if (wall == null || _floorTransitionLeft > 0) return false;
+            double before = wall.Health;
+            wall.ApplyDamage(before);
+            PayHit(wall, before, before);
+            if (wall == _miner.Target) Break(wall);
+            else BreakAhead(wall);
+            return true;
+        }
+
         /// <summary>Atalho do debug: soma lascas sem quebrar cristal.</summary>
         public void AddShards(double amount)
         {
@@ -486,7 +525,7 @@ namespace MinersIdle.Core
             double counted = secondsAway <= 0 || double.IsInfinity(secondsAway) ? 0 : Math.Min(secondsAway, OfflineMaxSeconds);
             var rares = OfflineRareCards(counted);
             var report = OfflineMining.Compute(_rules, _economy, _state, _permanents, secondsAway, IsAutoAdvancing, _strike.Ads, rares,
-                                               _strike.CritMultiplier);
+                                               _strike.CritMultiplier, IsFloorWallOn);
 
             // Os bônus com tempo correm com o app fechado (D-181, D-214), sem o teto do offline; relógio voltado não devolve tempo.
             if (secondsAway > 0 && !double.IsInfinity(secondsAway)) AdvanceBonuses(secondsAway);
@@ -722,10 +761,11 @@ namespace MinersIdle.Core
         void BreakAhead(Crystal crystal)
         {
             _track.Remove(crystal);
-            _state.RegisterBreak(BreakReward(crystal));
+            RegisterBreakOf(crystal);
             CrystalBroken?.Invoke(crystal);
             ShardsChanged?.Invoke(_state.Shards);
-            if (crystal.IsRare) OpenRareWindow();
+            if (crystal.IsWall) FloorWallBroken();
+            else if (crystal.IsRare) OpenRareWindow();
         }
 
         /// <summary>A troca de andar com a bomba no ar (M9g): a fila em que ela ia cair saiu, então ela some sem explodir.</summary>
@@ -759,7 +799,7 @@ namespace MinersIdle.Core
         /// andar ele leva ao coração (D-258).
         /// </summary>
         public bool CanAdvance =>
-            !_state.ReachedHeart && _floorTransitionLeft <= 0 && _state.CaveBreaks >= RequiredBreaks;
+            !_state.ReachedHeart && _floorTransitionLeft <= 0 && _state.CaveBreaks >= RequiredBreaks && FloorWall == null;
 
         /// <summary>
         /// O Próximo Andar (M9c, GDD v8): abre a transição (D-266), muda de andar, zera a barra (D-259) e refaz a fila com
@@ -775,8 +815,55 @@ namespace MinersIdle.Core
                 HeartReached?.Invoke();
                 return true;
             }
-            EnterCave(_state.Cave + 1);
+            DescendOrRaiseWall();
             return true;
+        }
+
+        /// <summary>
+        /// A descida (DESCER ou o automático): com a parede (M9m E7, D-385), ela sobe primeiro e a transição só começa quando
+        /// ela quebrar; sem ela, o andar seguinte na hora.
+        /// </summary>
+        void DescendOrRaiseWall()
+        {
+            if (IsFloorWallOn) RaiseFloorWall();
+            else EnterCave(_state.Cave + 1);
+        }
+
+        /// <summary>
+        /// A parede da descida sobe (M9m E7, D-385): a fila sai (a barra já está cheia) e a parede fica sozinha à frente, onde
+        /// nasce o primeiro cristal de um andar, com a vida de <see cref="MiningRules.FloorWallLifeFactor"/> cristais base do
+        /// andar (<paramref name="health"/> &gt; 0: a que faltava, do save ou do offline). Não sorteia raro.
+        /// </summary>
+        void RaiseFloorWall(double health = 0)
+        {
+            int floor = _state.Cave;
+            double max = _rules.FloorWallHealthIn(floor);
+            ClearQueue();
+            var wall = _track.AddWall(_miner.Distance + _rules.FirstCrystalDistance, max, _rules.FloorWallRewardIn(floor));
+            if (health > 0 && health < max) wall.ApplyDamage(max - health);
+            _state.SetFloorWallHealth(wall.Health);
+            CrystalSpawned?.Invoke(wall);
+            FloorWallChanged?.Invoke(wall);
+        }
+
+        /// <summary>A parede quebrou (M9m E7): sai do save e a transição para o andar seguinte começa.</summary>
+        void FloorWallBroken()
+        {
+            _state.SetFloorWallHealth(0);
+            FloorWallChanged?.Invoke(null);
+            if (_state.Cave < _rules.CaveCount) EnterCave(_state.Cave + 1);
+        }
+
+        /// <summary>A quebra conta: um cristal na barra (e paga, antes do v8.4); a parede só paga, se for o caso (D-385).</summary>
+        void RegisterBreakOf(Crystal crystal)
+        {
+            if (!crystal.IsWall)
+            {
+                _state.RegisterBreak(BreakReward(crystal));
+                return;
+            }
+            double reward = BreakReward(crystal);
+            if (reward > 0) _state.AddMinedShards(reward);
         }
 
         /// <summary>Atalho do debug (DBG → Andar → Encher a barra): os cristais do andar contados, sem quebrar.</summary>
@@ -1263,9 +1350,12 @@ namespace MinersIdle.Core
         {
             if (!report.Hired || report.ToFloor < _state.Cave) return;
             bool moved = report.ToFloor > _state.Cave;
-            if (!moved && report.EndBreaks == _state.CaveBreaks) return;
-            if (moved) EnterCave(report.ToFloor, transition: false);
+            bool wallChanged = report.WallHealthLeft != _state.FloorWallHealth; // M9m E7: a parede que ele quebrou ou começou
+            if (!moved && !wallChanged && report.EndBreaks == _state.CaveBreaks) return;
+            // A parede da volta (M9m E7): quebrada, sai com a fila (EnterCave); pela metade, sobe com a vida que falta.
+            if (moved || (wallChanged && report.WallHealthLeft <= 0)) EnterCave(report.ToFloor, transition: false);
             _state.SetCaveBreaks(report.EndBreaks);
+            if (report.WallHealthLeft > 0) RaiseFloorWall(report.WallHealthLeft);
             CaveChanged?.Invoke(_state.Cave);
         }
 
@@ -1289,6 +1379,27 @@ namespace MinersIdle.Core
         /// <summary>A fila do andar velho sai; a do novo nasce como a do começo da partida, na tela (D-60).</summary>
         void RefreshQueue()
         {
+            bool hadWall = FloorWall != null;
+            ClearQueue();
+            if (hadWall)
+            {
+                // Um atalho (ou o offline) trocou de andar com a parede de pé: ela sai junto com a fila (M9m E7).
+                _state.SetFloorWallHealth(0);
+                FloorWallChanged?.Invoke(null);
+            }
+            _track.SpawnInitial(_miner.Distance);
+            for (int i = 0; i < _track.Crystals.Count; i++) CrystalSpawned?.Invoke(_track.Crystals[i]);
+            while (_track.IsBelowMinimum)
+            {
+                var crystal = _track.TrySpawn(_miner.Distance);
+                if (crystal == null) break;
+                CrystalSpawned?.Invoke(crystal);
+            }
+        }
+
+        /// <summary>A fila sai inteira: a bomba no ar some, o anão fica sem alvo e corre, e o relógio de nascimento recomeça.</summary>
+        void ClearQueue()
+        {
             CancelBomb();
             if (_miner.Target != null)
             {
@@ -1300,14 +1411,6 @@ namespace MinersIdle.Core
             }
             _track.Clear();
             _spawnTimer = 0;
-            _track.SpawnInitial(_miner.Distance);
-            for (int i = 0; i < _track.Crystals.Count; i++) CrystalSpawned?.Invoke(_track.Crystals[i]);
-            while (_track.IsBelowMinimum)
-            {
-                var crystal = _track.TrySpawn(_miner.Distance);
-                if (crystal == null) break;
-                CrystalSpawned?.Invoke(crystal);
-            }
         }
 
         /// <summary>
@@ -1375,7 +1478,7 @@ namespace MinersIdle.Core
 
                 if (ShouldAutoAdvance)
                 {
-                    EnterCave(_state.Cave + 1); // o avanço automático (P6): na hora em que a barra enche
+                    DescendOrRaiseWall(); // o avanço automático (P6): na hora em que a barra enche (a parede antes, D-385)
                     changed = true;
                     continue;
                 }
@@ -1402,9 +1505,9 @@ namespace MinersIdle.Core
                     changed = true;
                 }
 
-                if (_track.IsBelowMinimum)
+                if (_track.IsBelowMinimum && !SpawnWaits)
                 {
-                    // Fila no mínimo (D-80): repõe na hora, sem mexer no relógio de nascimento.
+                    // Fila no mínimo (D-80): repõe na hora, sem mexer no relógio de nascimento. Com a parede de pé, nada nasce.
                     var crystal = _track.TrySpawn(_miner.Distance);
                     CrystalSpawned?.Invoke(crystal);
                     changed = true;
@@ -1586,8 +1689,8 @@ namespace MinersIdle.Core
                 _internTimer = Math.Min(_internTimer + step, _internStats.HitInterval);
         }
 
-        /// <summary>O relógio de nascimento espera: fila cheia.</summary>
-        bool SpawnWaits => _track.IsFull;
+        /// <summary>O relógio de nascimento espera: fila cheia, ou a parede da descida de pé (M9m E7).</summary>
+        bool SpawnWaits => _track.IsFull || FloorWall != null;
 
         /// <summary>Quanto falta correr até parar no alcance do alvo (negativo: já passou do ponto).</summary>
         double ToGo() => _miner.Target.Distance - _rules.MiningRange - _miner.Distance;
@@ -1680,7 +1783,7 @@ namespace MinersIdle.Core
             bool finishSwing = midSwing && _miner.State == MinerState.Mining && _swungAtTarget && recovery > Epsilon;
 
             _track.Remove(target);
-            _state.RegisterBreak(BreakReward(target));
+            RegisterBreakOf(target);
             _miner.Target = null;
             if (finishSwing)
             {
@@ -1695,7 +1798,8 @@ namespace MinersIdle.Core
             CrystalBroken?.Invoke(target);
             ShardsChanged?.Invoke(_state.Shards);
             TargetChanged?.Invoke(null);
-            if (target.IsRare) OpenRareWindow(); // D-184: a janela abre, sem pausar
+            if (target.IsWall) FloorWallBroken(); // D-385: a transição de andar começa
+            else if (target.IsRare) OpenRareWindow(); // D-184: a janela abre, sem pausar
         }
 
         /// <summary>
@@ -1705,6 +1809,7 @@ namespace MinersIdle.Core
         /// </summary>
         void PayHit(Crystal crystal, double healthBefore, double damage)
         {
+            if (crystal.IsWall) _state.SetFloorWallHealth(crystal.Health); // a parede pela metade vai para o save (M9m E7)
             if (!_rules.PaysPerHit) return;
             double dealt = Math.Min(damage, healthBefore);
             if (dealt <= 0) return;

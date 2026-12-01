@@ -157,6 +157,12 @@ namespace MinersIdle.EditorTools
             changed |= QuickShopSetup.EnsureInScene(); // M9i E8 (D-341): a loja rápida no DBG, a proposta para o Apellon
             changed |= CalmEffectsSetup.EnsureInScene(); // M9i #24 (D-346): DBG → Efeitos → "Efeitos: limpos/antigos"
             changed |= DebugFreeLevelsSetup.EnsureInScene(); // M9j E3: "Comprar …" do DBG vira "… +10", de graça
+            changed |= IconsApellonSetup.EnsureInScene(); // M9m E1: os ícones das lascas do Apellon, depois de tudo que os cria
+            changed |= BombArtSetup.EnsureFlightInScene(); // M9m E2: a bomba lançada sem sombra (D-380)
+            changed |= CrystalSheetSetup.EnsureGroundInScene(); // M9m E3: os cristais com terra e DBG → Andar → Cristal (D-381)
+            changed |= GroundSetSetup.EnsureInScene(); // M9m E4: DBG → Câmera → Chão: novo/antigo (D-382)
+            changed |= RestNightSetup.EnsureInScene(); // M9m E5: a noite do Apellon no descanso e DBG → Dia (D-383)
+            changed |= FloorWallSetup.EnsureInScene(); // M9m E7: DBG → Andar → Parede na descida e Quebrar parede (D-385)
 
             if (changed) EditorSceneManager.SaveScene(scene);
         }

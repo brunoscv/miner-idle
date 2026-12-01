@@ -62,6 +62,12 @@ namespace MinersIdle.Core
         /// </summary>
         public double RareTimer { get; private set; }
 
+        /// <summary>
+        /// A parede da descida de pé (M9m E7, D-385): a vida que falta; 0 = sem parede. Vai para o save (v12): fechar o app
+        /// no meio dela e voltar mantém a parede.
+        /// </summary>
+        public double FloorWallHealth { get; private set; }
+
         /// <summary>Nível da melhoria = compras feitas (D-38).</summary>
         public int LevelOf(UpgradeId id) => _levels[(int)id];
 
@@ -77,7 +83,7 @@ namespace MinersIdle.Core
                                         int caveCount = 1, int cave = 1, long caveBreaks = 0, double playSeconds = 0,
                                         double shardsEarned = 0, bool reachedHeart = false,
                                         OfflineReturn pendingOffline = default, IEnumerable<ActiveBonus> bonuses = null,
-                                        RareWindow rareWindow = default, double rareTimer = 0)
+                                        RareWindow rareWindow = default, double rareTimer = 0, double floorWallHealth = 0)
         {
             if (levelOf == null) throw new ArgumentNullException(nameof(levelOf));
             if (economy == null) throw new ArgumentNullException(nameof(economy));
@@ -94,6 +100,7 @@ namespace MinersIdle.Core
                 PendingOffline = pendingOffline,
                 RareWindow = rareWindow,
                 RareTimer = NonNegative(rareTimer),
+                FloorWallHealth = NonNegative(floorWallHealth),
             };
             state.Bonuses.Restore(bonuses);
             foreach (UpgradeId id in Enum.GetValues(typeof(UpgradeId)))
@@ -147,6 +154,9 @@ namespace MinersIdle.Core
 
         /// <summary>Nasceu um raro: o contador recomeça (D-283).</summary>
         internal void ResetRareTimer() => RareTimer = 0;
+
+        /// <summary>A vida que falta da parede da descida (M9m E7); 0 = ela saiu.</summary>
+        internal void SetFloorWallHealth(double health) => FloorWallHealth = NonNegative(health);
 
         /// <summary>
         /// As lascas do offline (M9): entram no saldo e nas lascas ganhas do dia (D-197), mas não são quebras do jogador:

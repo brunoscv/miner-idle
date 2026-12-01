@@ -29,7 +29,7 @@ namespace MinersIdle.EditorTools
         const string RootName = "QuickShop";
         const string LayoutName = "QuickShopLayout";
         const string DebugButtonName = "QuickShop";
-        const string TilePath = "Assets/_Project/Art/UI/tile_blank.png";
+        internal const string TilePath = "Assets/_Project/Art/UI/tile_blank.png";
         const string ShardPath = "Assets/_Project/Art/Crystals/icon_crystal.png";
         const string CatalogPath = "Assets/_Project/Data/ShopCatalog.asset";
         internal const string CardPrefix = "QuickCard_";

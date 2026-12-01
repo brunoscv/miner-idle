@@ -65,24 +65,46 @@ Cada etapa termina com o jogo rodando e com um botão no DBG para comparar com o
 - Os SVGs originais vão para `ArtSource/` (`ui/`, `crystals/`, `tiles/ground/`, `characters/miner_apellon/`), fora do git como o resto da arte-fonte.
 - A importação de cada um fica no Setup da etapa que usa o arquivo (Point, sem compressão, sem mipmaps, PPU 16).
 
+**Como ficou (2026-12-01):** os 16 PNGs convertidos pelo `svg_to_png.py` (1×, nenhum com problema) e o `rest_screen.png` copiado, nos lugares acima; o `crystals` entrou como `crystals_v8_ground.png` e o `miner-Sheet` como `miner_sheet.png`. As fontes (SVGs, e os PNGs que o Apellon exportou junto) estão em `ArtSource/ui/`, `ArtSource/crystals/`, `ArtSource/tiles/ground/` e `ArtSource/characters/miner_apellon/`.
+
 ### E1 — Ícones das lascas
 
 - `HudSkinSetup` e `IconsV8Setup`: o `icon_crystal_2` e o `icon_crystal_red_2` no lugar dos antigos, em todo lugar que hoje mostra os antigos. O setup procura pelo sprite antigo na cena e nos prefabs, para não sobrar nenhum.
 - DBG → Câmera → "Ícones: novos/antigos".
 
+**Como ficou (2026-12-01):**
+
+- `IconsApellonSetup` (roda por último no setup da cena): configura os dois PNGs como sprite de pixel art e troca **toda** referência ao `icon_crystal` pelo `icon_crystal_2` e ao `icon_crystal_red` pelo `icon_crystal_red_2`, na cena, nos prefabs (`PermanentRow`) e nos dados (`BuffCatalog`, a carta LASCAS). Os setups antigos continuam criando com os ícones de antes, e este troca depois; o `IconsV8Setup` passou a aceitar o vermelho novo no preço das permanentes (senão voltava ao antigo).
+- O `icon_crystal` fica no projeto: os cristais antigos da fila (DBG) ainda saem dele.
+- DBG → Câmera → **"Ícones: novos/antigos"** (`IconSwapButton`): troca o sprite das imagens da cena na hora, para comparar. Não vai para o save.
+
 ### E2 — As 8 bombas
 
-- `BombArtSetup` monta as duas folhas da D-380 com os 8 desenhos (8 × 48 px, ordem da D-240). A `bombs.png` leva embaixo de cada bomba a sombra do `icon_bomb` antigo (`#202E37`, 2 linhas, 2 px abaixo do desenho, na largura dele); nos desenhos que encostam no pé do quadro (o Barril), o desenho sobe o que precisar. A `bombs_flight.png` sai sem sombra. Sem os 8 arquivos, continua gerando como antes.
+- `BombArtSetup` monta as duas folhas da D-380 com os 8 desenhos (8 × 48 px, ordem da D-240). A `bombs.png` leva embaixo de cada bomba a sombra do `icon_bomb` antigo (`#202E37`, 2 linhas, 2 px abaixo do desenho, na largura dele); nos desenhos que encostam no pé do quadro (o Barril), a sombra sobe até caber e encosta no pé. A `bombs_flight.png` sai sem sombra. Sem os 8 arquivos, continua gerando como antes.
 - A faixa, a linha Bomba do descanso e os menus continuam lendo a `bombs.png`; o voo (`BombSetup`, `bombSheet`) passa a ler a `bombs_flight.png`.
 - O tamanho de cada bomba no voo é conferido, porque a Dinamite e o Barril são mais altos que as bolas.
 - Fecha o item 1 da [lista de ajustes](Ajustes%20do%20v8%20-%20lista.md).
+
+**Como ficou (2026-12-01):**
+
+- `BombArtSetup`: com os 8 `Art/UI/Bomb/icon_bomb_N.png` no projeto, monta a `bombs.png` (com sombra) e a nova `bombs_flight.png` (sem), e só regrava a folha que sair diferente. A sombra tem a largura das 4 linhas de baixo do desenho (o pavio e o brilho de cima não contam): uma linha 2 px abaixo do pé, 1 px mais larga de cada lado, e as duas pontas de 3 px na linha de baixo, como no `icon_bomb` antigo.
+- `BombArtSetup.EnsureFlightInScene` (no fim do setup da cena) põe a `bombs_flight.png` no `bombSheet` do `BombFlightView`; a criação do voo no `BombSetup` também já pega a folha sem sombra.
+- Tamanho no voo: o voo recorta o quadro inteiro de 48 px com o mesmo PPU para as 8, então cada bomba aparece do tamanho do desenho: a Pequena pequena, o Barril ocupando o quadro todo. Nada mudou no código do voo; fica para o teste dizer se alguma ficou grande ou pequena demais.
 
 ### E3 — Cristais com o chãozinho (e o tier 2 guardado)
 
 - `CrystalSheetSetup`: a folha nova (`crystals`, 128×160, com a terra) no lugar da `crystals_v8.png`, como está no arquivo (D-381). A peça do cristal (`DescentPiece`) sobe o pé para a base da terra e a sombra oval sai.
 - O raro dourado (D-302) é gerado de novo a partir da linha azul da folha nova, com a terra junto.
-- `crystal_tier2.png` com 5 linhas pela troca de rampa (D-386), guardada para o bloco 6.
+- O tier 2 em 5 linhas (`crystal_tier2_colors.png`, gerada do `crystal_tier2.png`) pela troca de paleta da folha (D-386), guardada para o bloco 6.
 - DBG → Andar → "Cristal: com terra/antigo".
+
+**Como ficou (2026-12-01):**
+
+- As linhas da folha nova são a mesma figura em 13 cores (a terra igual em todas), e o tier 2 só usa as cores da linha azul. Por isso o raro e o tier 2 saem por **troca de paleta exata**, não pela rampa de matiz: o raro com terra é a linha azul nova com o mapa azul → dourado tirado da folha antiga (o dourado é o mesmo da D-302, a terra não muda); o tier 2 ganha uma linha por cor com o mapa azul → linha da folha.
+- `CrystalSheetSetup.EnsureGroundAssets` gera `crystal_v8_ground_rare.png` (128×32) e `crystal_tier2_colors.png` (48×240: azul, amarelo, verde, anil, vermelho), e importa a folha com terra sem deixar o Unity reduzir os 160 px. O `crystal_tier2.png` fica como veio do Apellon (é a fonte das 5 cores); a folha de 5 linhas tem nome próprio.
+- `DescentStage`: campos `groundCrystalSheet` e `groundRareCrystalSheet`. Com eles, o cristal da fila sai da folha com terra, na mesma linha do bioma, e a sombra oval não aparece. O pé não precisou mudar: o quadro tem a base no chão e a terra vai até a última linha dele.
+- DBG → Andar → **"Cristal: com terra/antigo"** (`CrystalCrackDebug`): volta a folha do bioma com a sombra oval, para comparar. Não vai para o save.
+- De passagem: o `UiSkinSetup` tirava o 9-slice do `tile_blank` da loja rápida (M9i E8) e o `QuickShopSetup` repunha, a cada rodada do setup. O `UiSkinSetup` agora pula esse arquivo, como já fazia com os outros que têm dono.
 
 ### E4 — Chão e parede dos andares 1–10 e o escurecimento
 
@@ -90,15 +112,41 @@ Cada etapa termina com o jogo rodando e com um botão no DBG para comparar com o
 - `DescentStage`: um fator de luz por andar (−3%/andar nos andares 1–10) no chão, na parede e na névoa (os cristais e a terra deles não escurecem, D-381), trocado durante a transição. O andar 11 é conferido contra o 10.
 - DBG → Câmera → "Chão: novo/antigo". O "Bioma" do DBG continua.
 
+**Como ficou (2026-12-01):**
+
+- `BiomeDefinition` ganhou o `groundSet` (o `ground_01_set`, legível), a linha de cada faixa de andares (`groundSetRowFrom` = 1, 4, 8), o passo de luz (`lightStepPerLevel` = 0,03) e uma luz fixa para os biomas sem set (`light`). O `GroundSetSetup` põe o set no bioma 1.
+- O chão sai do set montado no jogo como a faixa de antes: beira (tile 2), transição (3), miolo (4) repetido, transição (6), beira (7). No set, o 4 e o 5 são iguais e o 7 é o 2 espelhado, então nada se perde. Os tiles têm 16 px, então a faixa tem 12 colunas no corredor de 3 m, na mesma densidade de 64 px/m de antes.
+- A parede são os tiles 0–1 lado a lado, repetidos na altura, sem a tinta da rocha. A última coluna do tile 1 é a linha escura da quina com o chão: repetida na parede, viraria uma listra a cada meio metro, então leva a cor da coluna vizinha. A linha escura continua na beira do chão (tile 2), junto da parede.
+- A luz do andar multiplica o chão, a parede, o teto e a névoa (o andar 10 fica com 73%); os cristais, o anão e os esteios não mudam. Dentro do bioma, o tom e a luz trocam no escuro da transição de andar, junto da fila nova. Sem transição (DBG), trocam na hora.
+- **Andar 11 contra o 10:** sem nada, o `ground_02` do 11 (brilho médio ~157) ficava bem mais claro que o 10 (~96). Pela D-382 os biomas seguintes ganharam a luz do andar 10 (73%), o que leva o 11 a ~115: ainda mais claro que o 10 no miolo do chão. Fica para o teste do Bruno dizer se está bom ou se o 11 precisa de mais.
+- DBG → Câmera → **"Chão: novo/antigo"** (`GroundSetButton`): o antigo é a faixa `ground_01a…e`, a rocha tingida e a luz cheia em todos os biomas, como antes. Não vai para o save.
+
 ### E5 — A tela do descanso
 
 - `RestShopScreen`/`RestSetup`: a arte do `rest_screen` em 4× no lugar do fundo desfocado e das letras, com o resto da tela em `#090A14`, fade de entrada e saída, e o toque pula (D-383).
 - DBG → Dia → "Descanso: arte nova/antiga".
 
+**Como ficou (2026-12-01):**
+
+- `RestNightSetup` põe dentro do ZZZ da tela do descanso a camada "Night": a tela em `#090A14` (passando da SafeArea, para cobrir o entalhe e a barra de baixo) e o `rest_screen` em 4× (256×512). A tela toda continua o botão que pula.
+- O desenho tem 512 px de altura, mais que os 480 da referência. Ele fica centrado pela parte desenhada (da lua ao chão da casinha, linhas 3 a 92 do desenho), então numa tela de 480 o corte cai só nas linhas lisas: 12 px em cima e 80 px embaixo. Numa tela mais alta, sobra `#090A14`.
+- `RestShopScreen`: com a noite, as letras do jogo não aparecem; ela entra e sai com fade de 0,3 s dentro do mesmo 1,5 s e depois vem a loja. Um toque pula direto para a loja.
+- DBG → Dia → **"Descanso: arte nova/antiga"** (`RestArtButton`): volta às letras ZZZ. Não vai para o save.
+- Continua pendente pedir ao Apellon as Zs numa camada à parte, para o ZZZ voltar a ser animado (D-383).
+
 ### E6 — O anão do Apellon
 
 - `DwarfArtSetup`: importa o `miner_sheet` (quadros de 36×48) e monta as listas de quadros da corrida (0–12) e do golpe (13–17, impacto no 16) (D-384). O `DescentStage` passa a aceitar a folha numa linha só e a altura do corpo nos pixels dela.
 - DBG → Câmera → "Anão: Apellon/PixelLab/64px" (no lugar do "Anão 64px"). O padrão fica com o Apellon depois do seu teste.
+
+**Como ficou (2026-12-01):**
+
+- `DwarfArtSetup` importa o `miner_sheet` como as folhas do PixelLab e liga ao `DescentStage`. No quadro 0, o anão vai da linha 9 à 42 (33 px) e sobram 6 px abaixo do pé. Com o corpo de 1,32 m (`DescentFraming.DwarfHeight`), o quadro fica com 1,92 × 1,44 m e a folga do pé com 0,125.
+- `DescentStage`: campos do anão do Apellon (folha, colunas, corrida 0–12, levantar 13–15, impacto 16 e volta 17, pose parada 0) e o `Look` (Apellon, PixelLab, 64 px). Todo o relógio do golpe (levantar antes do dano, impacto no instante do dano, a volta, a despedida, o preparo correndo) lê as listas do anão que aparece. O Apellon é o padrão quando a folha existe.
+- A corrida do Apellon tem as duas passadas em 13 quadros, e a do PixelLab em 6: o relógio da corrida anda 13/6 mais rápido, para o passo ficar no ritmo de antes.
+- O estagiário continua com as folhas e os quadros do PixelLab: enquanto ele é desenhado, as listas são as de lá.
+- DBG → Câmera → **"Anão: Apellon/PixelLab/64px"** passa pelos três (pula o que não tiver folha). Não vai para o save.
+- Com o golpe no máximo de velocidade, os 5 quadros (3 de levantar e 2 a partir do impacto) se comprimem no intervalo como os do PixelLab; como são menos quadros, cada um dura mais.
 
 ### E7 — A parede da descida (regra nova, D-385)
 
@@ -109,11 +157,34 @@ Cada etapa termina com o jogo rodando e com um botão no DBG para comparar com o
 - **DBG → Andar:** "Parede na descida: sim/não" (desligada, volta ao DESCER direto) e "Quebrar parede" (para não esperar os golpes). O `DBG → Offline` mostra quantas paredes entraram na conta.
 - [Guia de Balanceamento](../Guia%20de%20Balanceamento.md): a parede como fonte de lascas e de tempo por andar, online e offline.
 
+**Como ficou (2026-12-01):**
+
+- `MiningRules.FloorWallLifeFactor` (campo **Floor Wall Life Factor** do asset): 2 no `Balance_GDD_v84` (posto pelo `ProjectSetup`), 0 nos outros. A vida da parede é `fator × vida do cristal base do andar` e as lascas dela, `fator × lascas do cristal`: no v8.4, cada golpe paga o dano, como no cristal.
+- **A subida:** no DESCER, e no automático na hora em que a barra enche, a fila sai inteira (a barra já está cheia) e a parede fica sozinha à frente, onde nasce o primeiro cristal de um andar. Enquanto ela está de pé, nada nasce, o DESCER fica apagado e o automático espera. Ela é um `Crystal` marcado como parede: o anão corre, bate, o crítico vale e a bomba tira a % dela. A quebra não conta na barra nem abre a janela do raro, e a transição de andar começa na hora.
+- O andar 100 continua levando direto ao coração da montanha, sem parede.
+- **O save (v12):** a vida que falta da parede vai no `floorWallHealth`. Ao abrir, a parede volta no lugar da fila. Um save até a 11 abre sem parede.
+- **Os atalhos que trocam de andar** (Ir ao andar, +10, o começo do dia) tiram a parede junto com a fila: os andares pulados não têm parede.
+- **O offline:** com o automático, cada andar descido custa a parede: os golpes do estagiário pela vida dela (com o dano médio do crítico) e a corrida, e ela paga as lascas × a Mineração dele. A parede de pé ao fechar é a primeira coisa que ele quebra, com ou sem o automático. Se o tempo acaba no meio, os golpes que couberam pagam e ela volta de pé com a vida que falta. As cartas e os anúncios que valem para ele são os do instante em que ele começa a parede.
+- **A apresentação:** o `crystal_wall` nas 5 cores do cristal (`crystal_wall_colors.png`, gerada pela troca de paleta da linha amarela, a mesma das 7 cores do desenho) e com a largura do corredor, sem sombra. A cada golpe que não quebra, o brilho e as lascas na cor do bioma, saindo de 0,6 m de altura. Em todo golpe, a lasca voando e o número do dano, branco (amarelo no crítico). Nos cristais, o golpe do anão continua sem número; na parede ele aparece, para mostrar quanto falta. A quebra solta os estilhaços. Os cristais da fila somem na hora em que ela sobe.
+- **DBG → Andar** (`FloorWallDebug`): **"Parede na descida: sim/não"** (desligada, volta a descer direto, também no offline; vale numa partida nova, mas não vai para o save) e **"Quebrar parede"** (apagado sem parede de pé). O menu Andar passou a ter 7 fileiras.
+- **DBG → Offline:** a linha "N parede(s) da descida na conta" e, se o tempo acabou no meio de uma, "parou numa parede (falta X)".
+- As rachaduras da parede foram para a lista de ajustes (item 25), para o Apellon.
+- O `NextFloorButton` atualiza quando a parede sobe e quando sai.
+
 ### E8 — Documentos e conferência
 
 - [Direção de Arte e Assets](../design/Direcao%20de%20Arte%20e%20Assets.md) (cada arte nova e de onde veio), README, Roadmap, docs/README, `CREDITS.md` (a arte do Apellon) e as decisões novas.
 - Capturas de cada etapa no Editor e uma subida do andar 1 ao 12 no Moto G75 (o escurecimento, a parede e o ritmo do anão).
 - O que ficou para o Apellon (as Zs à parte, as rachaduras da parede, o corte do anão) vai para a lista de ajustes.
+
+**Como ficou (2026-12-01):**
+
+- [Direção de Arte](../design/Direcao%20de%20Arte%20e%20Assets.md) §7: cada arte nova, de onde veio, o arquivo no projeto e o botão do DBG que a compara com a antiga.
+- [CREDITS](../../CREDITS.md): a arte do Apellon de 23/11 e as folhas geradas dela por troca de paleta.
+- README (o M9m no Status), [Roadmap](Roadmap.md) (o estado do M9m) e as [decisões](Decisoes%20e%20Riscos.md): D-388 registra como a parede da descida ficou.
+- [Lista de ajustes](Ajustes%20do%20v8%20-%20lista.md), itens 25 a 27, para o Apellon: as rachaduras da parede, as Zs numa camada à parte e o corte do anão.
+- **Capturas:** as de cada etapa foram os testes do Bruno no Editor (E1 a E7 aprovadas). Não há captura automática da descida nova, porque a bateria fica para o fim do v8.4.
+- **A subida do andar 1 ao 12 no Moto G75** foi feita pelo Bruno em 2026-12-01: "fiz aprovado". Ele anotou correções do chão, da parede, do tom por andar e da parede de cristal, que vão para um ajuste à parte.
 
 ## Como testar (Bruno) — ao fim de cada etapa
 
@@ -211,4 +282,13 @@ Total: **~23–32 h**.
 | Etapa | Estado | Notas |
 |---|---|---|
 | Plano | ✅ aprovado em 2026-12-01: P1…P8 → D-379…D-386 | P2, P3 e P7 mudaram da recomendação |
-| E0 a E8 | — | — |
+| E0 Os arquivos no projeto | ✅ feita em 2026-12-01 | Ver "Como ficou" na E0 |
+| E1 Ícones das lascas | ✅ aprovada pelo Bruno em 2026-12-01 | Ver "Como ficou" na E1 |
+| E2 As 8 bombas | ✅ aprovada pelo Bruno em 2026-12-01 | Ver "Como ficou" na E2 |
+| E3 Cristais com terra | ✅ aprovada pelo Bruno em 2026-12-01 | Ver "Como ficou" na E3 |
+| E4 Chão, parede e escurecimento | ✅ aprovada pelo Bruno em 2026-12-01 | Ver "Como ficou" na E4 |
+| E5 A tela do descanso | ✅ aprovada pelo Bruno em 2026-12-01 | Ver "Como ficou" na E5 |
+| E6 O anão do Apellon | ✅ aprovada pelo Bruno em 2026-12-01 | Ver "Como ficou" na E6 |
+| E7 A parede da descida | ✅ aprovada pelo Bruno em 2026-12-01 | Ver "Como ficou" na E7; o que ficou dela em D-388 |
+| E8 Documentos e conferência | ✅ aprovada pelo Bruno em 2026-12-01, depois da subida no Moto G75 | Ver "Como ficou" na E8 |
+| **M9m** | ✅ **aprovado em 2026-12-01 (D-389)** | As correções que o Bruno anotou na subida vão para um ajuste à parte |

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.IO;
 using MinersIdle.Presentation;
 using MinersIdle.UI;
@@ -145,6 +146,176 @@ namespace MinersIdle.EditorTools
             var debug = menu.gameObject.AddComponent<CrystalCrackDebug>();
             GrayboxSetup.SetReferences(debug, ("stage", stage), ("healthBarToggle", bar), ("stagesToggle", stages));
             Debug.Log("[Setup] Painel de debug: \"Barra de vida\" e \"Estágios\" no menu Andar (M9f).");
+            return true;
+        }
+
+        // ── M9m E3 (D-381, D-386): os cristais com a terra do Apellon ──────────────────────────────────────────────────
+
+        internal const string GroundPath = CrystalArtSetup.Folder + "/crystals_v8_ground.png";
+        internal const string GroundRarePath = CrystalArtSetup.Folder + "/crystal_v8_ground_rare.png";
+        internal const string Tier2Path = CrystalArtSetup.Folder + "/crystal_tier2.png";
+        internal const string Tier2ColorsPath = CrystalArtSetup.Folder + "/crystal_tier2_colors.png";
+        internal const string WallPath = CrystalArtSetup.Folder + "/crystal_wall.png";
+        internal const string WallColorsPath = CrystalArtSetup.Folder + "/crystal_wall_colors.png";
+        /// <summary>A linha da folha com terra em que o <c>crystal_wall</c> foi desenhado (a amarela: as 7 cores dele estão nela).</summary>
+        const int WallSourceRow = 1;
+        const string GroundButton = "CrystalGround";
+
+        /// <summary>
+        /// A folha com terra importada; o raro dourado com terra e o tier 2 nas 5 cores gerados por troca de paleta. As
+        /// linhas da folha são a mesma figura em 13 cores (a terra igual em todas), então a troca é exata: o raro leva a
+        /// linha azul nova com o mapa azul → dourado da folha antiga (o mesmo dourado da D-302, a terra fica); o tier 2
+        /// (desenhado na paleta azul) ganha uma linha por cor com o mapa azul → linha da folha (D-386). Só gera o que falta.
+        /// </summary>
+        public static void EnsureGroundAssets()
+        {
+            if (!File.Exists(GroundPath)) return;
+            int configured = CrystalArtSetup.Configure(GroundPath) + KeepSize(GroundPath);
+
+            var ground = Load(GroundPath);
+            try
+            {
+                if (!File.Exists(GroundRarePath) && File.Exists(SheetPath) && File.Exists(RarePath))
+                {
+                    var old = Load(SheetPath);
+                    var rare = Load(RarePath);
+                    var toGold = Map(Row(old, 0), Row(rare, 0));
+                    Save(GroundRarePath, ground.width, Frame, Recolor(Row(ground, 0), toGold));
+                    Object.DestroyImmediate(old);
+                    Object.DestroyImmediate(rare);
+                    Debug.Log($"[Setup] Raro dourado com a terra gerado em {GroundRarePath} (M9m E3, D-381).");
+                }
+                if (File.Exists(GroundRarePath)) configured += CrystalArtSetup.Configure(GroundRarePath);
+
+                if (!File.Exists(Tier2ColorsPath) && File.Exists(Tier2Path))
+                {
+                    var tier2 = Load(Tier2Path);
+                    var source = tier2.GetPixels32();
+                    int rows = ground.height / Frame, size = tier2.width * tier2.height;
+                    var pixels = new Color32[size * rows];
+                    var blue = Row(ground, 0);
+                    for (int row = 0; row < rows; row++)
+                    {
+                        // A linha de cima da folha (y alto na textura) é a primeira cor: azul em cima, vermelho embaixo.
+                        var colored = Recolor(source, Map(blue, Row(ground, row)));
+                        System.Array.Copy(colored, 0, pixels, (rows - 1 - row) * size, size);
+                    }
+                    Save(Tier2ColorsPath, tier2.width, tier2.height * rows, pixels);
+                    Object.DestroyImmediate(tier2);
+                    Debug.Log($"[Setup] Cristal tier 2 nas {rows} cores em {Tier2ColorsPath} (M9m E3, D-386).");
+                }
+                if (File.Exists(Tier2ColorsPath)) configured += CrystalArtSetup.Configure(Tier2ColorsPath) + KeepSize(Tier2ColorsPath);
+
+                // M9m E7 (D-385): a parede da descida nas 5 cores, pelo mesmo mapa (a linha amarela → a linha de cada cor).
+                if (!File.Exists(WallColorsPath) && File.Exists(WallPath))
+                {
+                    var wall = Load(WallPath);
+                    var source = wall.GetPixels32();
+                    int rows = ground.height / Frame, size = wall.width * wall.height;
+                    var pixels = new Color32[size * rows];
+                    var yellow = Row(ground, WallSourceRow);
+                    for (int row = 0; row < rows; row++)
+                    {
+                        var colored = Recolor(source, Map(yellow, Row(ground, row)));
+                        System.Array.Copy(colored, 0, pixels, (rows - 1 - row) * size, size);
+                    }
+                    Save(WallColorsPath, wall.width, wall.height * rows, pixels);
+                    Object.DestroyImmediate(wall);
+                    Debug.Log($"[Setup] Parede da descida nas {rows} cores em {WallColorsPath} (M9m E7, D-385).");
+                }
+                if (File.Exists(WallColorsPath)) configured += CrystalArtSetup.Configure(WallColorsPath) + KeepSize(WallColorsPath);
+                if (configured > 0) Debug.Log($"[Setup] Cristais com terra configurados (pixel art): {configured}.");
+            }
+            finally
+            {
+                Object.DestroyImmediate(ground);
+            }
+        }
+
+        static Texture2D Load(string path)
+        {
+            var texture = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+            texture.LoadImage(File.ReadAllBytes(path));
+            return texture;
+        }
+
+        /// <summary>Os pixels de uma linha da folha (0 = a de cima).</summary>
+        static Color32[] Row(Texture2D sheet, int row)
+        {
+            var strip = sheet.GetPixels(0, sheet.height - (row + 1) * Frame, sheet.width, Frame);
+            var pixels = new Color32[strip.Length];
+            for (int i = 0; i < strip.Length; i++) pixels[i] = strip[i];
+            return pixels;
+        }
+
+        static int Key(Color32 c) => (c.r << 16) | (c.g << 8) | c.b;
+
+        /// <summary>O mapa de cores de uma figura para a mesma figura recolorida, pixel a pixel.</summary>
+        static Dictionary<int, Color32> Map(Color32[] from, Color32[] to)
+        {
+            var map = new Dictionary<int, Color32>();
+            for (int i = 0; i < from.Length && i < to.Length; i++)
+                if (from[i].a > 0 && to[i].a > 0) map[Key(from[i])] = to[i];
+            return map;
+        }
+
+        /// <summary>Troca cada cor pelo mapa; a que não está no mapa (a terra no raro) fica.</summary>
+        static Color32[] Recolor(Color32[] source, Dictionary<int, Color32> map)
+        {
+            var pixels = (Color32[])source.Clone();
+            for (int i = 0; i < pixels.Length; i++)
+                if (pixels[i].a > 0 && map.TryGetValue(Key(pixels[i]), out var to))
+                    pixels[i] = new Color32(to.r, to.g, to.b, pixels[i].a);
+            return pixels;
+        }
+
+        static void Save(string path, int width, int height, Color32[] pixels)
+        {
+            var texture = new Texture2D(width, height, TextureFormat.RGBA32, false);
+            texture.SetPixels32(pixels);
+            File.WriteAllBytes(path, texture.EncodeToPNG());
+            Object.DestroyImmediate(texture);
+            AssetDatabase.ImportAsset(path);
+        }
+
+        /// <summary>Na cena: as folhas com terra no DescentStage e o botão "Cristal: com terra/antigo" no DBG → Andar.</summary>
+        public static bool EnsureGroundInScene()
+        {
+            var stage = Object.FindAnyObjectByType<DescentStage>(FindObjectsInactive.Include);
+            if (stage == null) return false;
+            bool changed = false;
+
+            var so = new SerializedObject(stage);
+            changed |= SetIfEmpty(so, "groundCrystalSheet", GroundPath);
+            changed |= SetIfEmpty(so, "groundRareCrystalSheet", GroundRarePath);
+            bool wallSheet = SetIfEmpty(so, "floorWallSheet", WallColorsPath);
+            if (changed || wallSheet)
+            {
+                so.ApplyModifiedPropertiesWithoutUndo();
+                if (changed) Debug.Log("[Setup] Cristais da fila com a terra do Apellon, sem a sombra oval (M9m E3, D-381).");
+                if (wallSheet) Debug.Log("[Setup] A parede da descida nas cores do bioma no DescentStage (M9m E7, D-385).");
+                changed = true;
+            }
+
+            var debugPanel = Object.FindAnyObjectByType<DebugPanel>(FindObjectsInactive.Include);
+            var menu = debugPanel != null ? debugPanel.transform.Find("CaveMenu") : null;
+            var grid = menu != null ? menu.Find("Content/Buttons") : null;
+            var debug = menu != null ? menu.GetComponent<CrystalCrackDebug>() : null;
+            if (grid == null || debug == null || grid.Find(GroundButton) != null) return changed;
+
+            var button = Button(grid, GroundButton, "Cristal: com terra");
+            grid.Find("Close")?.SetAsLastSibling();
+            GrayboxSetup.SetReferences(debug, ("groundToggle", button));
+            Debug.Log("[Setup] Painel de debug: \"Cristal: com terra/antigo\" no menu Andar (M9m E3).");
+            return true;
+        }
+
+        static bool SetIfEmpty(SerializedObject so, string field, string path)
+        {
+            var property = so.FindProperty(field);
+            var texture = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+            if (property == null || texture == null || property.objectReferenceValue != null) return false;
+            property.objectReferenceValue = texture;
             return true;
         }
 

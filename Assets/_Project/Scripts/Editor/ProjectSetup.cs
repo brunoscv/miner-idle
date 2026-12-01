@@ -116,6 +116,7 @@ namespace MinersIdle.EditorTools
             EnsureGddV84NewPermanents();
             EnsureGddV84ShardsByDamage();
             EnsureGddV84InternOffline();
+            EnsureGddV84FloorWall();
             EnsureBootstrapScene();
             EnsureSplash();
             EnsureGameScene();
@@ -126,6 +127,8 @@ namespace MinersIdle.EditorTools
             CrystalArtSetup.EnsureAssets();
             CrystalSheetSetup.EnsureAssets(); // a folha rachando do v8 nos biomas (M9f), depois dos biomas e dos cristais
             BombArtSetup.EnsureAssets(); // as 8 bombas a partir do icon_bomb do Bruno (M9g, D-315)
+            CrystalSheetSetup.EnsureGroundAssets(); // M9m E3: os cristais com a terra do Apellon, o raro e o tier 2 (D-381, D-386)
+            GroundSetSetup.EnsureAssets(); // M9m E4: o chão e a parede do ground_01_set nos andares 1-10 e o escurecimento (D-382)
             DwarfArtSetup.EnsureAssets();
             DwarfVariantsSetup.EnsureAssets();
             GrayboxSetup.Ensure();
@@ -967,6 +970,25 @@ namespace MinersIdle.EditorTools
             EditorUtility.SetDirty(asset);
             AssetDatabase.SaveAssets();
             Debug.Log("[Setup] GDD v8.4: estagiário só no offline e a linha de Crítico dele (M9l E1, D-354, D-368).");
+        }
+
+        /// <summary>
+        /// M9m E7 (D-385): a parede da descida no GDD v8.4, com a vida de 2 cristais base do andar que se deixa. Só entra se o
+        /// campo ainda estiver no zero; os balanços de antes seguem sem parede.
+        /// </summary>
+        static void EnsureGddV84FloorWall()
+        {
+            const double LifeFactor = 2;
+            var asset = AssetDatabase.LoadAssetAtPath<MiningRulesAsset>(GddV84BalancePath);
+            if (asset == null) return;
+            var serialized = new SerializedObject(asset);
+            var factor = serialized.FindProperty("floorWallLifeFactor");
+            if (factor == null || factor.doubleValue > 0) return;
+            factor.doubleValue = LifeFactor;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(asset);
+            AssetDatabase.SaveAssets();
+            Debug.Log("[Setup] GDD v8.4: a parede da descida, com 2× a vida do cristal base do andar (M9m E7, D-385).");
         }
 
         static void SetLine(SerializedObject serialized, string line, double baseCost, double costGrowth, int maxLevel, double effect,

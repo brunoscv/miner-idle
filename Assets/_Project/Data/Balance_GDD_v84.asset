@@ -34,6 +34,7 @@ MonoBehaviour:
   internFloor: 1
   rareFloor: 10
   internOfflineOnly: 1
+  floorWallLifeFactor: 2
   damage: 1
   hitInterval: 2
   walkSpeed: 4

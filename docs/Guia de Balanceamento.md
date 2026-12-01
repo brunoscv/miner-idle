@@ -88,6 +88,16 @@ Nomes em **negrito** são os campos do asset como aparecem no Inspector (o Unity
 
 Exemplo (vida / lascas do cristal inteiro sem bônus): andar 1 → 1 / 1 · andar 3 → 2,25 / 2,25 · andar 10 → 38,4 / 38,4 · andar 20 → 2.217 / 2.217. No v8.2 eram 0,2 · 0,9 · 69,2 · 8.424: o começo rende mais e, do andar 10 em diante, menos.
 
+**A parede da descida** (M9m E7, D-385): no DESCER e no avanço automático, uma parede sobe à frente e o anão precisa quebrá-la antes da transição.
+
+| Funcionalidade | Fórmula | Campos (valor atual) | Código |
+|---|---|---|---|
+| **Vida da parede** | `Floor Wall Life Factor × vida do cristal do andar que se deixa` | **Floor Wall Life Factor** 2 (0 = sem parede, os balanços antigos) | `MiningRules.FloorWallHealthIn` |
+| **Lascas da parede** | `Floor Wall Life Factor × lascas do cristal`, pagas a cada golpe pelo dano (§4.3), com o multiplicador de lascas; a quebra não conta na barra | (vem da vida) | `MiningRules.FloorWallRewardIn`, `MiningSimulation.PayHit` |
+| **Tempo por andar** | mais a corrida até ela e `⌈vida dela ÷ dano⌉` golpes; o crítico e a bomba (a % da vida dela) valem | — | `MiningSimulation.RaiseFloorWall` |
+
+Exemplo (vida da parede, sem bônus): andar 1 → 2 (1 golpe com o dano 2 de começo) · andar 10 → 76,9 de vida e ~76,9 lascas × o multiplicador · andar 20 → 4.434. Como fonte de lascas, a parede rende o mesmo que 2 cristais do andar. Como custo de tempo, pesa mais nos andares em que o dano está atrasado em relação à vida.
+
 ### 4.2 Anão: dano, velocidade, corrida
 
 | Funcionalidade | Fórmula | Campos (valor atual) | Código |
@@ -135,6 +145,7 @@ Código: `InternStats.Compute` (e `InternStats.OfflineDamage` para a média). O 
 |---|---|---|
 | Teto de tempo que conta | 4 h; 6 h depois de chegar ao andar 20; + horas dos anúncios ativos ao fechar, até o teto dos anúncios | **Offline Max Hours** 4 · **Offline Deep Hours** 6 · **Offline Deep Floor** 20 · **Ad Offline Cap Hours** 8 |
 | O que rende | só o estagiário minera: cristais = tempo ÷ (corrida + ⌈vida ÷ dano médio⌉ golpes); cada cristal rende as lascas dele inteiro (no v8.4, a vida) × Mineração dele. O dano médio leva o Crítico dele (§4.4) | (vem das linhas do estagiário) |
+| A parede da descida no offline (M9m E7, D-385) | com o avanço automático, cada andar descido custa também a parede (§4.1): a corrida e `⌈vida dela ÷ dano médio⌉` golpes, e ela paga as lascas dela × Mineração dele. Uma parede de pé ao fechar é a primeira que ele quebra; se o tempo acaba no meio, os golpes que couberam pagam e ela volta de pé com a vida que falta. Os andares pulados no começo do dia não têm parede | **Floor Wall Life Factor** (§4.1) |
 | COLETAR ×2 (M9l, D-360, D-378) | depois do anúncio (simulado, 30 s), entram `2 ×` as lascas da volta; os andares descidos e os raros não dobram. Só no balanço com o estagiário só offline | — (o 2 é do código: `OfflineReturnScreen`) |
 
 Código: `OfflineMining.cs`.

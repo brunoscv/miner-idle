@@ -11,6 +11,8 @@ namespace MinersIdle.EditorTools
     /// <see cref="DescentStage"/>: corrida em ciclo, golpe com o impacto no instante do dano. Importa as folhas como pixel
     /// art e preenche a cena. Também liga as folhas com menos pixels (<c>low-dwarf-*</c>, quadros de 64 px, mesma grade),
     /// que o DBG → Câmera → "Anão 64px" troca na hora para comparar. Idempotente; não sobrescreve o que foi posto à mão.
+    /// <para>M9m E6 (D-384): o anão do Apellon (<c>miner_sheet</c>, uma linha de 18 quadros de 36×48) é o padrão; o botão
+    /// virou "Anão: Apellon/PixelLab/64px".</para>
     /// </summary>
     static class DwarfArtSetup
     {
@@ -19,9 +21,10 @@ namespace MinersIdle.EditorTools
         const string MinePath = Folder + "/dwarf-mining.png";
         const string LowRunPath = Folder + "/low-dwarf-walking.png";
         const string LowMinePath = Folder + "/low-dwarf-mining.png";
+        const string ApellonPath = Folder + "/miner_sheet.png";
 
         internal const string LowDwarfButton = "LowDwarf";
-        internal const string LowDwarfLabel = "Anão 64px";
+        internal const string LowDwarfLabel = "Anão: Apellon";
 
         /// <summary>
         /// No quadro de 256 px o anão parado ocupa da linha 49 à 223 (174 px) e precisa medir
@@ -32,9 +35,16 @@ namespace MinersIdle.EditorTools
         /// <summary>No quadro de 64 px o anão enche mais: da linha 1 à 62 (61 px), e só 2 px ficam abaixo do pé.</summary>
         const float LowFramePixels = 64f, LowBodyPixels = 61f, LowFeetRow = 62f;
 
+        /// <summary>
+        /// D-384: no quadro de 36×48 do Apellon o anão parado (quadro 0) ocupa da linha 9 à 42 (33 px) e 6 px ficam abaixo
+        /// do pé. Com o corpo de 1,32 m, o quadro mede 1,92 × 1,44 m.
+        /// </summary>
+        const float ApellonFrameWidth = 36f, ApellonFramePixels = 48f, ApellonBodyPixels = 33f, ApellonFeetRow = 42f;
+
         public static void EnsureAssets()
         {
-            int configured = Configure(RunPath) + Configure(MinePath) + Configure(LowRunPath) + Configure(LowMinePath);
+            int configured = Configure(RunPath) + Configure(MinePath) + Configure(LowRunPath) + Configure(LowMinePath)
+                             + Configure(ApellonPath);
             if (configured > 0) Debug.Log($"[Setup] Folhas do anão configuradas (pixel art): {configured}.");
         }
 
@@ -49,6 +59,7 @@ namespace MinersIdle.EditorTools
             var so = new SerializedObject(stage);
             bool changed = EnsureSheets(so);
             changed |= EnsureLowSheets(so);
+            changed |= EnsureApellon(so);
             changed |= EnsureLowDwarfButton();
             return changed;
         }
@@ -85,6 +96,22 @@ namespace MinersIdle.EditorTools
             so.FindProperty("lowDwarfFootGap").floatValue = (LowFramePixels - LowFeetRow) / LowFramePixels;
             so.ApplyModifiedPropertiesWithoutUndo();
             Debug.Log("[Setup] Anão com menos pixels ligado ao DBG → Câmera → Anão 64px.");
+            return true;
+        }
+
+        /// <summary>O anão do Apellon (M9m E6, D-384): a folha e o tamanho que deixa o corpo com 1,32 m e o pé no chão.</summary>
+        static bool EnsureApellon(SerializedObject so)
+        {
+            if (!File.Exists(ApellonPath)) return false;
+            var sheet = so.FindProperty("apellonDwarfSheet");
+            if (sheet.objectReferenceValue != null) return false;
+
+            sheet.objectReferenceValue = AssetDatabase.LoadAssetAtPath<Texture2D>(ApellonPath);
+            float height = DescentFraming.DwarfHeight * ApellonFramePixels / ApellonBodyPixels;
+            so.FindProperty("apellonDwarfSize").vector2Value = new Vector2(height * ApellonFrameWidth / ApellonFramePixels, height);
+            so.FindProperty("apellonDwarfFootGap").floatValue = (ApellonFramePixels - ApellonFeetRow) / ApellonFramePixels;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            Debug.Log("[Setup] Anão do Apellon: corrida 0–12 e golpe 13–17, impacto no 16 (M9m E6, D-384).");
             return true;
         }
 

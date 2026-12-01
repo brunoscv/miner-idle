@@ -37,7 +37,7 @@ MonoBehaviour:
     forIntern: 1
   - source: 1
     tier: 2
-    icon: {fileID: 21300000, guid: e56f4d0c376a2c24d9556bba499a6aac, type: 3}
+    icon: {fileID: 21300000, guid: 58c949c3238505244accd7d125e2c926, type: 3}
     title: LASCAS {0}
     description: Cada cristal quebrado paga {0}
     gain: LASCAS {0}

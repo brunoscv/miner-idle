@@ -106,6 +106,31 @@ namespace MinersIdle.Core
 
         internal void Remove(Crystal crystal) => _crystals.Remove(crystal);
 
+        /// <summary>
+        /// A parede da descida (M9m E7, D-385) em <paramref name="distance"/>, com a vida e as lascas dadas: não sorteia raro.
+        /// Quem chama limpa a fila antes; a parede fica sozinha nela até quebrar.
+        /// </summary>
+        internal Crystal AddWall(double distance, double health, double reward)
+        {
+            var wall = new Crystal(_nextId++, distance, health, reward);
+            wall.MarkWall();
+            int index = _crystals.Count;
+            while (index > 0 && _crystals[index - 1].Distance > distance) index--;
+            _crystals.Insert(index, wall);
+            return wall;
+        }
+
+        /// <summary>A parede da descida de pé na fila (M9m E7), ou <c>null</c>.</summary>
+        public Crystal Wall
+        {
+            get
+            {
+                for (int i = 0; i < _crystals.Count; i++)
+                    if (_crystals[i].IsWall) return _crystals[i];
+                return null;
+            }
+        }
+
         /// <summary>A fila inteira sai (a troca de andar, M9c); os ids continuam subindo.</summary>
         internal void Clear() => _crystals.Clear();
 

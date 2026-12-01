@@ -39,6 +39,14 @@ namespace MinersIdle.Core
 
         internal void MarkRare() => IsRare = true;
 
+        /// <summary>
+        /// A parede da descida (M9m E7, D-385): um alvo como o cristal (golpes, crítico e bomba; no v8.4 cada golpe paga o
+        /// dano), mas a quebra não conta na barra, não abre janela de raro e começa a transição de andar.
+        /// </summary>
+        public bool IsWall { get; private set; }
+
+        internal void MarkWall() => IsWall = true;
+
         public bool IsBroken => Health <= 0;
 
         /// <summary>Tira vida (nunca abaixo de zero). Devolve <c>true</c> só no golpe que quebra o cristal.</summary>
@@ -55,6 +63,6 @@ namespace MinersIdle.Core
 
         public override string ToString() =>
             string.Format(CultureInfo.InvariantCulture, "{0}#{1} a {2:0.###} un {3}/{4}",
-                          IsRare ? "Rare" : "Crystal", Id, Distance, Health, MaxHealth);
+                          IsWall ? "Wall" : IsRare ? "Rare" : "Crystal", Id, Distance, Health, MaxHealth);
     }
 }

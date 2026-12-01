@@ -60,7 +60,7 @@ namespace MinersIdle.Presentation
         /// <summary>Picaretada de despedida: só se o anão estava junto do cristal (metros), e quanto dura (segundos).</summary>
         const double FinisherReach = 1.0;
         const double FinisherFrameSeconds = 0.05;
-        double FinisherSeconds => (dwarfMineWindUp.Length + dwarfMineStrike.Length) * FinisherFrameSeconds;
+        double FinisherSeconds => (MineWindUp.Length + MineStrike.Length) * FinisherFrameSeconds;
 
         /// <summary>
         /// Folga, em metros, entre o anão na F1 (5 m) e o esteio mais próximo da câmera que ainda é desenhado. Com o recuo
@@ -153,6 +153,21 @@ namespace MinersIdle.Presentation
                  "rareCrystalTexture acima, sem rachar.")]
         [SerializeField] Texture2D rareCrystalSheet;
 
+        [Header("Cristais com terra (M9m E3)")]
+        [Tooltip("D-381: a folha dos cristais com o chãozinho de terra do Apellon (crystals_v8_ground), nas mesmas linhas da " +
+                 "folha do bioma. Com ela, o cristal sai daqui e a sombra oval some (a terra assenta). Vazio = a folha do bioma.")]
+        [SerializeField] Texture2D groundCrystalSheet;
+        [Tooltip("D-381: o raro dourado com a terra (crystal_v8_ground_rare). Vazio = o rareCrystalSheet.")]
+        [SerializeField] Texture2D groundRareCrystalSheet;
+
+        [Header("Parede da descida (M9m E7, D-385)")]
+        [Tooltip("O crystal_wall do Apellon nas 5 cores do cristal (uma linha de 128×64 por cor, na ordem das linhas da folha).")]
+        [SerializeField] Texture2D floorWallSheet;
+        [Tooltip("Quantas cores a folha da parede tem (uma por linha).")]
+        [SerializeField, Min(1)] int floorWallRows = 5;
+        [Tooltip("Altura ÷ largura do desenho da parede (128×64: 0,5). A largura é a do corredor, de lado a lado.")]
+        [SerializeField, Range(0.1f, 2f)] float floorWallAspect = 0.5f;
+
         [Header("Cristal rachando (M9f)")]
         [Tooltip("A barra de vida sobre o alvo (REQ-CRY-03). Saiu no v8 (D-301): o desenho racha; o DBG a liga para comparar.")]
         [SerializeField] bool showHealthBar;
@@ -196,6 +211,20 @@ namespace MinersIdle.Presentation
         [Tooltip("Largura e altura do quadro: o desenho enche mais o quadro de 64 px que o de 256, então o quadro é menor.")]
         [SerializeField] Vector2 lowDwarfSize = new Vector2(1.94f, 1.94f);
         [SerializeField, Range(0f, 0.5f)] float lowDwarfFootGap;
+
+        [Header("Anão do Apellon (M9m E6, D-384: uma linha de quadros 36×48; vazio = o do PixelLab)")]
+        [SerializeField] Texture2D apellonDwarfSheet;
+        [SerializeField, Min(1)] int apellonDwarfColumns = 18;
+        [Tooltip("D-384: a corrida em ciclo (duas passadas).")]
+        [SerializeField] int[] apellonRunCycle = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 };
+        [Tooltip("D-384: levantar a picareta, logo antes do impacto.")]
+        [SerializeField] int[] apellonMineWindUp = { 13, 14, 15 };
+        [Tooltip("D-384: o impacto (16) no instante do dano e a volta (17); depois a pose parada.")]
+        [SerializeField] int[] apellonMineStrike = { 16, 17 };
+        [SerializeField] int apellonMineRest;
+        [Tooltip("Largura e altura do quadro de 36×48: o corpo com a altura do anão na tela (DescentFraming.DwarfHeight).")]
+        [SerializeField] Vector2 apellonDwarfSize = new Vector2(1.44f, 1.92f);
+        [SerializeField, Range(0f, 0.5f)] float apellonDwarfFootGap = 0.125f;
 
         [Header("Estagiário (M1b E7, D-76: o anão grisalho; só pelo DBG até o M7)")]
         [SerializeField] Texture2D internRunSheet;
@@ -312,6 +341,12 @@ namespace MinersIdle.Presentation
         Texture2D _floorStrip;
         BiomeDefinition _floorStripBiome;
         int _floorStripColumns;
+        int _floorStripRow = -1;          // M9m E4: a linha do groundSet da faixa (−1 = faixa de 5 tiles)
+        Texture2D _groundWall;            // M9m E4: a parede do groundSet, feita por linha
+        BiomeDefinition _groundWallBiome;
+        int _groundWallRow = -1;
+        int _levelInBiome = 1;            // M9m E4: o andar dentro do bioma mostrado (1 = o primeiro), dá o tom e a luz
+        int _pendingCave = -1;            // M9m E4: o andar que a transição troca no escuro
         bool _corridorHasCeiling;
         float _corridorWidth;
         float _corridorMound = -1f;
@@ -459,8 +494,48 @@ namespace MinersIdle.Presentation
 
         public float MetersPerUnit => metersPerUnit;
 
-        /// <summary>Troca o anão pelas folhas com menos pixels (DBG, para comparar; não fica salvo).</summary>
-        public bool UseLowDwarf { get; set; }
+        /// <summary>Os anões do DBG → Câmera → "Anão" (M9m E6): o do Apellon, o do PixelLab e o de 64 px.</summary>
+        public enum DwarfLook { Apellon, PixelLab, PixelLab64 }
+
+        /// <summary>O anão escolhido (DBG, para comparar; não fica salvo). O do Apellon é o padrão quando a folha existe.</summary>
+        public DwarfLook Look { get; set; } = DwarfLook.Apellon;
+
+        /// <summary>O anão que aparece: o escolhido, ou o do PixelLab quando falta a folha dele.</summary>
+        public DwarfLook ShownDwarfLook =>
+            Look == DwarfLook.Apellon && apellonDwarfSheet == null ? DwarfLook.PixelLab
+            : Look == DwarfLook.PixelLab64 && (lowDwarfRunSheet == null || lowDwarfMineSheet == null) ? DwarfLook.PixelLab
+            : Look;
+
+        /// <summary>O próximo anão do DBG (pula o que não tem folha).</summary>
+        public void NextDwarfLook()
+        {
+            int count = System.Enum.GetValues(typeof(DwarfLook)).Length;
+            var start = ShownDwarfLook;
+            for (int i = 1; i <= count; i++)
+            {
+                Look = (DwarfLook)(((int)start + i) % count);
+                if (ShownDwarfLook == Look) return;
+            }
+        }
+
+        /// <summary>O anão com as folhas de 64 px (o DBG de antes do M9m; não fica salvo).</summary>
+        public bool UseLowDwarf
+        {
+            get => Look == DwarfLook.PixelLab64;
+            set => Look = value ? DwarfLook.PixelLab64 : DwarfLook.PixelLab;
+        }
+
+        /// <summary>
+        /// Os quadros saem da folha do Apellon (M9m E6). Enquanto o estagiário é desenhado, não: as folhas dele são as do
+        /// PixelLab, com os quadros de lá.
+        /// </summary>
+        bool ShowsApellon => !_internFrames && ShownDwarfLook == DwarfLook.Apellon;
+        bool _internFrames;
+
+        int[] RunCycle => ShowsApellon ? apellonRunCycle : dwarfRunCycle;
+        int[] MineWindUp => ShowsApellon ? apellonMineWindUp : dwarfMineWindUp;
+        int[] MineStrike => ShowsApellon ? apellonMineStrike : dwarfMineStrike;
+        int MineRest => ShowsApellon ? apellonMineRest : dwarfMineRest;
 
         /// <summary>A barra de vida sobre o alvo (D-301: fora no v8; DBG → Andar → "Barra de vida").</summary>
         public bool ShowHealthBar
@@ -501,6 +576,15 @@ namespace MinersIdle.Presentation
         /// </summary>
         public bool ShowCrackStages { get; set; }
 
+        /// <summary>
+        /// DBG → Andar → "Cristal: com terra/antigo" (M9m E3): desligado, volta a folha do bioma com a sombra oval, para
+        /// comparar. Não fica salvo.
+        /// </summary>
+        public bool UseGroundCrystals { get; set; } = true;
+
+        /// <summary>Os cristais saem da folha com terra (e sem a sombra oval).</summary>
+        public bool DrawsGroundCrystals => UseGroundCrystals && groundCrystalSheet != null;
+
         /// <summary>O estágio da rachadura do alvo no último quadro (−1 sem alvo desenhado ou sem a folha); para os testes.</summary>
         public int TargetCrackStage { get; private set; } = -1;
 
@@ -540,19 +624,85 @@ namespace MinersIdle.Presentation
             var biome = biomes[index];
             EnsureCorridor(); // o montinho é do bioma
             ApplyFloor();
-            _wall.SetColor(BaseColorId, biome.WallTint);
-            _ceiling.SetColor(BaseColorId, biome.WallTint);
-            ApplyFog(biome.FogColor);
+
+            // M9m E4 (D-382): com o groundSet, a parede tem as cores do chão (sem a tinta da rocha); e a luz do andar
+            // escurece o chão, a parede, o teto e a névoa (os cristais não, D-381).
+            bool set = DrawsGroundSetOf(biome);
+            var wall = set ? GroundWall(biome) : null;
+            SetSurfaceTexture(_wall, wall != null ? wall : wallTexture, _art.Wall);
+            float light = LightOf(biome);
+            _floor.SetColor(BaseColorId, Lit(Color.white, light));
+            _wall.SetColor(BaseColorId, Lit(wall != null ? Color.white : biome.WallTint, light));
+            _ceiling.SetColor(BaseColorId, Lit(biome.WallTint, light));
+            ApplyFog(Lit(biome.FogColor, light));
+        }
+
+        static Color Lit(Color color, float light) => new Color(color.r * light, color.g * light, color.b * light, color.a);
+
+        /// <summary>
+        /// DBG → Câmera → "Chão: novo/antigo" (M9m E4): desligado, os andares 1–10 voltam à faixa <c>ground_01a…e</c> e à
+        /// rocha tingida, sem o escurecimento. Não fica salvo.
+        /// </summary>
+        public bool UseGroundSet
+        {
+            get => _useGroundSet;
+            set
+            {
+                if (_useGroundSet == value) return;
+                _useGroundSet = value;
+                if (_biome >= 0) ApplyBiome(_biome);
+            }
+        }
+        bool _useGroundSet = true;
+
+        bool DrawsGroundSetOf(BiomeDefinition biome) => _useGroundSet && biome != null && biome.HasGroundSet;
+
+        /// <summary>A luz do bioma mostrado no andar de agora (1 com o DBG no antigo; D-382).</summary>
+        float LightOf(BiomeDefinition biome) => _useGroundSet && biome != null ? biome.LightOf(_levelInBiome) : 1f;
+
+        /// <summary>A luz da descida agora (para os testes): 1 = como desenhado.</summary>
+        public float FloorLight => LightOf(Biome);
+
+        /// <summary>O andar dentro do bioma mostrado (1 = o primeiro; para os testes).</summary>
+        public int LevelInBiome => _levelInBiome;
+
+        /// <summary>A linha do groundSet no chão agora (−1 sem ele; para os testes).</summary>
+        public int GroundSetRow => DrawsGroundSetOf(Biome) ? Biome.GroundRowOf(_levelInBiome) : -1;
+
+        Texture2D GroundWall(BiomeDefinition biome)
+        {
+            int row = biome.GroundRowOf(_levelInBiome);
+            if (_groundWall != null && _groundWallBiome == biome && _groundWallRow == row) return _groundWall;
+            if (_groundWall != null) Destroy(_groundWall);
+            _groundWall = DescentArt.GroundSetWall(biome.GroundSet, row);
+            _groundWallBiome = biome;
+            _groundWallRow = row;
+            return _groundWall;
+        }
+
+        /// <summary>O andar <paramref name="cave"/> dentro do bioma dele (1 = o primeiro do bioma).</summary>
+        int LevelInBiomeOf(int cave)
+        {
+            int biome = BiomeIndexOf(cave), first = cave;
+            while (first > 1 && cave - first < 1000 && BiomeIndexOf(first - 1) == biome) first--;
+            return cave - first + 1;
+        }
+
+        /// <summary>O bioma, o tom e a luz do andar <paramref name="cave"/> (M9m E4).</summary>
+        void ApplyCave(int cave)
+        {
+            _levelInBiome = LevelInBiomeOf(cave);
+            ApplyBiome(BiomeIndexOf(cave));
         }
 
         /// <summary>
-        /// O chão do bioma mostrado: a faixa de tiles de parede a parede quando ele tem os 5 (D-145), senão a textura dele (ou
-        /// a do campo, ou a gerada por código).
+        /// O chão do bioma mostrado: com o groundSet, a faixa da linha do andar (D-382); senão a faixa de tiles de parede a
+        /// parede quando ele tem os 5 (D-145), senão a textura dele (ou a do campo, ou a gerada por código).
         /// </summary>
         void ApplyFloor()
         {
             var biome = Biome;
-            if (biome != null && biome.HasFloorTiles && ApplyFloorStrip(biome)) return;
+            if (biome != null && (DrawsGroundSetOf(biome) || biome.HasFloorTiles) && ApplyFloorStrip(biome)) return;
             var texture = biome != null && biome.FloorTexture != null ? biome.FloorTexture : floorTexture;
             SetSurfaceTexture(_floor, texture, _art.Floor);
         }
@@ -564,15 +714,19 @@ namespace MinersIdle.Presentation
         /// </summary>
         bool ApplyFloorStrip(BiomeDefinition biome)
         {
-            var tiles = biome.FloorTiles;
+            bool set = DrawsGroundSetOf(biome);
+            int row = set ? biome.GroundRowOf(_levelInBiome) : -1;
+            int tilePixels = set ? biome.GroundSetTilePixels : biome.FloorTiles[0].width;
             float width = framing.corridorWidth;
-            int columns = Mathf.Max(4, Mathf.RoundToInt(width * texturePixelsPerMeter / tiles[0].width));
-            if (_floorStrip == null || _floorStripBiome != biome || _floorStripColumns != columns)
+            int columns = Mathf.Max(4, Mathf.RoundToInt(width * texturePixelsPerMeter / tilePixels));
+            if (_floorStrip == null || _floorStripBiome != biome || _floorStripColumns != columns || _floorStripRow != row)
             {
                 if (_floorStrip != null) Destroy(_floorStrip);
-                _floorStrip = DescentArt.FloorStrip(tiles, columns);
+                _floorStrip = set ? DescentArt.FloorStrip(biome.GroundSet, row, columns)
+                                  : DescentArt.FloorStrip(biome.FloorTiles, columns);
                 _floorStripBiome = biome;
                 _floorStripColumns = columns;
+                _floorStripRow = row;
             }
             if (_floorStrip == null) return false;
 
@@ -602,7 +756,7 @@ namespace MinersIdle.Presentation
         public int DwarfFrame { get; private set; } = -1;
 
         /// <summary>O primeiro quadro do golpe: aparece no instante do dano (para testes).</summary>
-        public int DwarfImpactFrame => dwarfMineStrike.Length > 0 ? dwarfMineStrike[0] : -1;
+        public int DwarfImpactFrame => MineStrike.Length > 0 ? MineStrike[0] : -1;
 
         /// <summary>
         /// Golpe fluido (D-125): hit-stop, preparo do golpe correndo, freada, respiração e arrancada. Só ilustra; o DBG
@@ -750,6 +904,7 @@ namespace MinersIdle.Presentation
             }
             if (_screen != null) Destroy(_screen.gameObject);
             if (_floorStrip != null) Destroy(_floorStrip);
+            if (_groundWall != null) Destroy(_groundWall);
 
             foreach (var material in new[] { _floor, _wall, _ceiling, _wood, _sprites, _screenMaterial })
                 if (material != null) Destroy(material);
@@ -808,10 +963,10 @@ namespace MinersIdle.Presentation
 
             // Ao abrir (ou trocar de partida) o bioma vem na hora, sem a troca escurecida.
             _caveFade = -1f;
-            _pendingBiome = -1;
+            _pendingBiome = _pendingCave = -1;
             SetDarkness(0f);
-            int biome = simulation.Rules.BiomeOf(simulation.State.Cave);
-            if (biome != _biome) ApplyBiome(biome);
+            int cave = simulation.State.Cave;
+            if (BiomeIndexOf(cave) != _biome || LevelInBiomeOf(cave) != _levelInBiome) ApplyCave(cave);
         }
 
         /// <summary>
@@ -822,7 +977,17 @@ namespace MinersIdle.Presentation
         void OnCaveChanged(int cave)
         {
             int biome = BiomeIndexOf(cave);
-            if (biome == (_pendingBiome >= 0 ? _pendingBiome : _biome)) return; // os 100 cristais do debug: mesma caverna
+            _pendingCave = cave; // M9m E4: o tom e a luz do andar (D-382) trocam junto do bioma, no escuro
+            if (biome == (_pendingBiome >= 0 ? _pendingBiome : _biome))
+            {
+                // Mesmo bioma: a transição de andar troca o tom no escuro (ApplyPendingBiome); sem ela (DBG), na hora.
+                if (Simulation == null || !Simulation.IsInFloorTransition)
+                {
+                    if (_pendingBiome < 0 && LevelInBiomeOf(cave) != _levelInBiome) ApplyCave(cave);
+                    if (_pendingBiome < 0) _pendingCave = -1;
+                }
+                return; // os 100 cristais do debug: mesma caverna
+            }
             _pendingBiome = biome;
             // Com a transição de andar (M9c E0), quem escurece é ela; o bioma troca quando ela pedir (ApplyPendingBiome).
             if (Simulation != null && Simulation.IsInFloorTransition)
@@ -858,11 +1023,7 @@ namespace MinersIdle.Presentation
 
             _caveFade += Time.unscaledDeltaTime;
             float half = CaveFadeSeconds * 0.5f;
-            if (_caveFade >= half && _pendingBiome >= 0)
-            {
-                ApplyBiome(_pendingBiome);
-                _pendingBiome = -1;
-            }
+            if (_caveFade >= half && _pendingBiome >= 0) ApplyPending();
 
             if (_caveFade >= CaveFadeSeconds)
             {
@@ -881,9 +1042,15 @@ namespace MinersIdle.Presentation
         public void ApplyPendingBiome()
         {
             ReleaseOldQueue(); // o andar novo aparece junto, no escuro
-            if (_pendingBiome < 0) return;
-            ApplyBiome(_pendingBiome);
-            _pendingBiome = -1;
+            ApplyPending();
+        }
+
+        /// <summary>Troca o que a caverna nova pediu: o bioma e, com ele, o tom e a luz do andar (M9m E4).</summary>
+        void ApplyPending()
+        {
+            if (_pendingCave >= 0) ApplyCave(_pendingCave);
+            else if (_pendingBiome >= 0) ApplyBiome(_pendingBiome);
+            _pendingBiome = _pendingCave = -1;
         }
 
         /// <summary>A transição de andar escurece a descida (0 = normal, 1 = preto), como a troca de bioma.</summary>
@@ -1115,7 +1282,17 @@ namespace MinersIdle.Presentation
         }
 
         /// <summary>O meio de um cristal na tela do jogo (efeitos de golpe e de quebra).</summary>
-        public Vector3 CrystalOnScreen(Crystal crystal) => ToScreenWorld(CrystalLocalPosition(crystal) + Vector3.up * 0.35f);
+        public Vector3 CrystalOnScreen(Crystal crystal) =>
+            ToScreenWorld(CrystalLocalPosition(crystal) + Vector3.up * (crystal != null && crystal.IsWall ? WallHitHeight : 0.35f));
+
+        /// <summary>Onde a picareta acerta a parede da descida (M9m E7), em metros acima do chão: as lascas saem dali.</summary>
+        const float WallHitHeight = 0.6f;
+
+        /// <summary>O tamanho da parede da descida na tela (M9m E7): a largura do corredor, na proporção do desenho.</summary>
+        public Vector2 FloorWallSize => new Vector2(framing.corridorWidth, framing.corridorWidth * floorWallAspect);
+
+        /// <summary>A folha da parede nas cores do bioma existe (senão, ela aparece como um cristal).</summary>
+        public bool DrawsFloorWall => floorWallSheet != null;
 
         /// <summary>O alto do capacete do anão na tela do jogo (o crítico e os ganhos aparecem em volta dele).</summary>
         public Vector3 MinerOnScreen => ToScreenWorld(new Vector3(0f, DescentFraming.DwarfHeight, framing.distance));
@@ -1285,23 +1462,27 @@ namespace MinersIdle.Presentation
             double front = run + distance; // posição na trilha (em metros) que está em z = 0, a câmera
             Shader.SetGlobalFloat(ScrollId, (float)(front % ScrollPeriod));
 
-            bool sheets = dwarfRunSheet != null && dwarfMineSheet != null && dwarfRunCycle.Length > 0;
-            int runFrameCount = sheets ? dwarfRunCycle.Length : DescentArt.Frames;
-            int runFrame = (int)Math.Floor(_runClock);
-            float runPhase = (float)(_runClock / runFrameCount * Math.PI * 2.0);
+            bool apellon = ShowsApellon && RunCycle.Length > 0;
+            bool sheets = apellon || (dwarfRunSheet != null && dwarfMineSheet != null && RunCycle.Length > 0);
+            int runFrameCount = sheets ? RunCycle.Length : DescentArt.Frames;
+            // M9m E6: a corrida do Apellon tem as duas passadas em 13 quadros (a do PixelLab, em 6): o relógio anda na
+            // mesma proporção, para o passo ficar no ritmo de antes. O estagiário segue no relógio do PixelLab.
+            double runClock = apellon && dwarfRunCycle.Length > 0 ? _runClock * RunCycle.Length / dwarfRunCycle.Length : _runClock;
+            int runFrame = (int)Math.Floor(runClock);
+            float runPhase = (float)(runClock / runFrameCount * Math.PI * 2.0);
 
-            bool low = sheets && UseLowDwarf && lowDwarfRunSheet != null && lowDwarfMineSheet != null;
+            bool low = sheets && !apellon && UseLowDwarf && lowDwarfRunSheet != null && lowDwarfMineSheet != null;
             bool striking = false; // a regra diz que corre, mas o anão aparece golpeando (D-125)
             bool holdingBreak = running && IsHolding && _holdingRun;
             bool resting = false;
             if (sheets)
             {
                 int mine;
-                if (running) mine = dwarfMineRest;
+                if (running) mine = MineRest;
                 else if (miner.State == MinerState.Recovering)
                     mine = FollowThroughFrame(simulation, simulation.Elapsed - _lastSwingAt); // termina o golpe (D-126)
-                else mine = simulation.IsInFloorTransition ? dwarfMineRest : MineFrame(simulation); // parado na transição
-                bool finishing = IsFinishing && (running || mine == dwarfMineRest);
+                else mine = simulation.IsInFloorTransition ? MineRest : MineFrame(simulation); // parado na transição
+                bool finishing = IsFinishing && (running || mine == MineRest);
                 if (finishing) mine = FinisherFrame(simulation.Elapsed - _finisherStart);
                 else if (holdingBreak)
                 {
@@ -1314,10 +1495,18 @@ namespace MinersIdle.Presentation
                     striking = true;
                 }
                 bool mining = !running || finishing || striking;
-                resting = !running && !finishing && mine == dwarfMineRest;
-                DwarfFrame = mining ? mine : dwarfRunCycle[runFrame % dwarfRunCycle.Length];
-                DwarfSheet = mining ? (low ? lowDwarfMineSheet : dwarfMineSheet) : (low ? lowDwarfRunSheet : dwarfRunSheet);
-                _dwarf.SetFrame(DwarfSheet, DwarfFrame, mining ? dwarfMineColumns : dwarfRunColumns);
+                resting = !running && !finishing && mine == MineRest;
+                DwarfFrame = mining ? mine : RunCycle[runFrame % RunCycle.Length];
+                if (apellon)
+                {
+                    DwarfSheet = apellonDwarfSheet; // a corrida e o golpe na mesma linha (D-384)
+                    _dwarf.SetFrame(DwarfSheet, DwarfFrame, apellonDwarfColumns);
+                }
+                else
+                {
+                    DwarfSheet = mining ? (low ? lowDwarfMineSheet : dwarfMineSheet) : (low ? lowDwarfRunSheet : dwarfRunSheet);
+                    _dwarf.SetFrame(DwarfSheet, DwarfFrame, mining ? dwarfMineColumns : dwarfRunColumns);
+                }
             }
             else if (!running) _dwarf.SetTexture(_art.DwarfMine[SwingFrame(miner, simulation.Stats.HitInterval)]);
             else _dwarf.SetTexture(_art.DwarfRun[runFrame & 3]);
@@ -1329,10 +1518,11 @@ namespace MinersIdle.Presentation
             if (resting && strikeFeel) bounce = Breath(simulation.Elapsed - _arrivedAt);
             var lean = Quaternion.Euler(framing.tilt * spriteLean, 0f, 0f);
             PlaceOnFeet(_dwarf, new Vector3(0f, bounce, distance), lean,
-                        Squashed(low ? lowDwarfSize : dwarfSize, simulation.Elapsed - _arrivedAt),
-                        low ? lowDwarfFootGap : dwarfFootGap);
+                        Squashed(apellon ? apellonDwarfSize : low ? lowDwarfSize : dwarfSize, simulation.Elapsed - _arrivedAt),
+                        apellon ? apellonDwarfFootGap : low ? lowDwarfFootGap : dwarfFootGap);
             PlaceShadow(_dwarfShadow, 0f, distance, DescentArt.ShadowSize.x);
-            LayoutIntern(sheets, running && !holdingBreak, runFrame, bounce, distance);
+            LayoutIntern(dwarfRunSheet != null && dwarfMineSheet != null, running && !holdingBreak,
+                         (int)Math.Floor(_runClock), bounce, distance);
 
             IReadOnlyList<Crystal> crystals = _holdingQueue ? _heldQueue : simulation.Crystals;
             _drawnCrystals = Mathf.Min(crystals.Count, CrystalSlots);
@@ -1361,9 +1551,11 @@ namespace MinersIdle.Presentation
                 }
                 _crystals[i].SetColor(color);
                 if (rare) rareShown++;
-                _crystals[i].Place(new Vector3(shake, 0f, z), crystalSize);
+                bool wall = crystal.IsWall && DrawsFloorWall; // M9m E7: de lado a lado do corredor
+                _crystals[i].Place(new Vector3(shake, 0f, z), wall ? FloorWallSize : crystalSize);
                 _crystals[i].Transform.localRotation = lean;
-                PlaceShadow(_crystalShadows[i], 0f, z, DescentArt.ShadowSize.x * 1.1f);
+                if (DrawsGroundCrystals || wall) _crystalShadows[i].Visible = false; // D-381: a terra do desenho assenta o cristal
+                else PlaceShadow(_crystalShadows[i], 0f, z, DescentArt.ShadowSize.x * 1.1f);
             }
 
             RareCrystalsShown = rareShown;
@@ -1386,23 +1578,33 @@ namespace MinersIdle.Presentation
         /// </summary>
         void DrawCrystal(DescentPiece piece, Crystal crystal, bool rare, bool isTarget)
         {
+            if (crystal.IsWall && DrawsFloorWall)
+            {
+                // A parede da descida (M9m E7, D-385): um quadro só, na cor do cristal do bioma; as rachaduras são do Apellon.
+                var wallBiome = Biome;
+                int row = wallBiome != null ? Mathf.Clamp(wallBiome.CrystalRow, 0, floorWallRows - 1) : 0;
+                piece.SetFrame(floorWallSheet, row, 1, floorWallRows);
+                if (isTarget) TargetCrystalFrame = TargetCrackStage = -1;
+                return;
+            }
             int stage = ShowCrackStages ? Mathf.FloorToInt(Time.unscaledTime) % CrackStage.Count
                                         : CrackStage.Of(crystal.Health, crystal.MaxHealth);
             var biome = Biome;
             int frame = -1;
             if (rare)
             {
-                if (rareCrystalSheet != null)
+                var rareSheet = DrawsGroundCrystals && groundRareCrystalSheet != null ? groundRareCrystalSheet : rareCrystalSheet;
+                if (rareSheet != null)
                 {
                     frame = stage;
-                    piece.SetFrame(rareCrystalSheet, frame, CrackStage.Count);
+                    piece.SetFrame(rareSheet, frame, CrackStage.Count);
                 }
                 else piece.SetTexture(rareCrystalTexture);
             }
             else if (biome != null && biome.HasCrystalSheet)
             {
                 frame = biome.CrystalRow * CrackStage.Count + stage;
-                piece.SetFrame(biome.CrystalSheet, frame, CrackStage.Count);
+                piece.SetFrame(DrawsGroundCrystals ? groundCrystalSheet : biome.CrystalSheet, frame, CrackStage.Count);
             }
             else piece.SetTexture(CrystalTexture(crystal.Id));
 
@@ -1465,6 +1667,13 @@ namespace MinersIdle.Presentation
         /// </summary>
         void LayoutIntern(bool sheets, bool running, int runFrame, float bounce, float distance)
         {
+            _internFrames = true; // as folhas dele são as do PixelLab (M9m E6)
+            try { LayoutInternFrames(sheets, running, runFrame, bounce, distance); }
+            finally { _internFrames = false; }
+        }
+
+        void LayoutInternFrames(bool sheets, bool running, int runFrame, float bounce, float distance)
+        {
             var simulation = Simulation;
             // M9l (D-354): no v8.4 ele só trabalha com o jogo fechado e não aparece (IsInternOnScreen).
             bool show = simulation != null && simulation.IsInternOnScreen && sheets && internRunSheet != null && internMineSheet != null;
@@ -1476,7 +1685,7 @@ namespace MinersIdle.Presentation
             }
 
             bool mining = !running || IsFinishing;
-            InternFrame = mining ? InternMineFrame(simulation) : dwarfRunCycle[(runFrame + internRunLag) % dwarfRunCycle.Length];
+            InternFrame = mining ? InternMineFrame(simulation) : RunCycle[(runFrame + internRunLag) % RunCycle.Length];
             _intern.SetFrame(mining ? internMineSheet : internRunSheet, InternFrame, mining ? dwarfMineColumns : dwarfRunColumns);
             float z = distance + internOffset.y;
             PlaceOnFeet(_intern, new Vector3(internOffset.x, bounce, z), _dwarf.Transform.localRotation, dwarfSize, dwarfFootGap);
@@ -1494,10 +1703,10 @@ namespace MinersIdle.Presentation
             double frame = MineFrameSeconds(interval);
             // Antes do primeiro golpe, o instante é -∞ e a conta dá +∞: compara em double, antes de virar índice.
             double strike = (simulation.Elapsed - _lastInternHitAt) / frame;
-            if (strike >= 0 && strike < dwarfMineStrike.Length) return dwarfMineStrike[(int)strike];
+            if (strike >= 0 && strike < MineStrike.Length) return MineStrike[(int)strike];
             bool striking = simulation.Miner.State == MinerState.Mining && simulation.Miner.Target != null;
             if (striking && WindUpFrame(interval - simulation.InternHitTimer, frame, out int windUp)) return windUp;
-            return dwarfMineRest;
+            return MineRest;
         }
 
         /// <summary>
@@ -1515,9 +1724,9 @@ namespace MinersIdle.Presentation
         int FinisherFrame(double elapsed)
         {
             int index = (int)(elapsed / FinisherFrameSeconds);
-            if (index < dwarfMineWindUp.Length) return dwarfMineWindUp[index];
-            index -= dwarfMineWindUp.Length;
-            return index < dwarfMineStrike.Length ? dwarfMineStrike[index] : dwarfMineRest;
+            if (index < MineWindUp.Length) return MineWindUp[index];
+            index -= MineWindUp.Length;
+            return index < MineStrike.Length ? MineStrike[index] : MineRest;
         }
 
         /// <summary>
@@ -1532,7 +1741,7 @@ namespace MinersIdle.Presentation
             double hitInterval = simulation.Stats.HitInterval;
             double untilHit = hitInterval - miner.HitTimer;
             if (WindUpFrame(untilHit, MineFrameSeconds(hitInterval), out int windUp)) return windUp;
-            return _hitThisTarget ? FollowThroughFrame(simulation, miner.HitTimer) : dwarfMineRest;
+            return _hitThisTarget ? FollowThroughFrame(simulation, miner.HitTimer) : MineRest;
         }
 
         /// <summary>
@@ -1542,12 +1751,12 @@ namespace MinersIdle.Presentation
         /// </summary>
         int FollowThroughFrame(MiningSimulation simulation, double sinceHit)
         {
-            if (dwarfMineStrike.Length == 0) return dwarfMineRest;
+            if (MineStrike.Length == 0) return MineRest;
             // Com o hit-stop (D-125), o impacto fica parado e o resto do golpe vem depois dele.
             double hold = strikeFeel ? _holdLength : 0;
             double since = sinceHit - hold;
             int strike = since <= 0 ? 0 : (int)(since / FollowThroughFrameSeconds(simulation, hold));
-            return strike < dwarfMineStrike.Length ? dwarfMineStrike[strike] : dwarfMineRest;
+            return strike < MineStrike.Length ? MineStrike[strike] : MineRest;
         }
 
         /// <summary>
@@ -1559,23 +1768,23 @@ namespace MinersIdle.Presentation
         {
             double frame = MineFrameSeconds(simulation.Stats.HitInterval);
             double recovery = simulation.SwingRecovery;
-            return recovery > hold ? Math.Min(frame, (recovery - hold) / dwarfMineStrike.Length) : frame;
+            return recovery > hold ? Math.Min(frame, (recovery - hold) / MineStrike.Length) : frame;
         }
 
         /// <summary>Quanto dura cada quadro do golpe: no máximo <see cref="dwarfMineFrameSeconds"/>, comprimido para caber no intervalo.</summary>
         double MineFrameSeconds(double hitInterval)
         {
-            int total = dwarfMineWindUp.Length + dwarfMineStrike.Length;
+            int total = MineWindUp.Length + MineStrike.Length;
             return hitInterval > 0 ? Math.Min(dwarfMineFrameSeconds, hitInterval / Math.Max(1, total)) : dwarfMineFrameSeconds;
         }
 
         /// <summary>O quadro de levantar a picareta, se faltam menos que os quadros de levantar até o golpe.</summary>
         bool WindUpFrame(double untilHit, double frame, out int windUpFrame)
         {
-            int windUp = dwarfMineWindUp.Length;
-            windUpFrame = dwarfMineRest;
+            int windUp = MineWindUp.Length;
+            windUpFrame = MineRest;
             if (windUp == 0 || untilHit >= windUp * frame) return false;
-            windUpFrame = dwarfMineWindUp[Mathf.Clamp(windUp - 1 - (int)(untilHit / frame), 0, windUp - 1)];
+            windUpFrame = MineWindUp[Mathf.Clamp(windUp - 1 - (int)(untilHit / frame), 0, windUp - 1)];
             return true;
         }
 
@@ -1585,7 +1794,7 @@ namespace MinersIdle.Presentation
         /// </summary>
         bool PreparingFrame(MiningSimulation simulation, out int windUpFrame)
         {
-            windUpFrame = dwarfMineRest;
+            windUpFrame = MineRest;
             var target = simulation.Miner.Target;
             if (target == null || !CanPrepare(simulation, target)) return false;
             if (!WindUpFrame(simulation.SecondsToNextHit, MineFrameSeconds(simulation.Stats.HitInterval), out windUpFrame))

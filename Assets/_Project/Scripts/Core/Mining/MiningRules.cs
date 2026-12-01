@@ -52,7 +52,8 @@ namespace MinersIdle.Core
             PickaxeFormula pickaxeFormula = PickaxeFormula.Multiply, double pickaxeCaveGrowth = 1.2,
             int levelsPerBiome = 1, double offlineMaxSeconds = 6 * 3600,
             RewardFormula rewardFormula = RewardFormula.Growth, double offlineDeepMaxSeconds = 0, int offlineDeepFloor = 0,
-            int autoAdvanceFloor = 0, int internFloor = 0, int rareFloor = 0, bool internOfflineOnly = false)
+            int autoAdvanceFloor = 0, int internFloor = 0, int rareFloor = 0, bool internOfflineOnly = false,
+            double floorWallLifeFactor = 0)
         {
             if (initialCrystals < 0) throw new ArgumentOutOfRangeException(nameof(initialCrystals));
             if (firstCrystalDistance < 0) throw new ArgumentOutOfRangeException(nameof(firstCrystalDistance));
@@ -82,6 +83,8 @@ namespace MinersIdle.Core
             if (autoAdvanceFloor < 0) throw new ArgumentOutOfRangeException(nameof(autoAdvanceFloor));
             if (internFloor < 0) throw new ArgumentOutOfRangeException(nameof(internFloor));
             if (rareFloor < 0) throw new ArgumentOutOfRangeException(nameof(rareFloor));
+            if (floorWallLifeFactor < 0 || double.IsNaN(floorWallLifeFactor) || double.IsInfinity(floorWallLifeFactor))
+                throw new ArgumentOutOfRangeException(nameof(floorWallLifeFactor));
 
             InitialCrystals = initialCrystals;
             FirstCrystalDistance = firstCrystalDistance;
@@ -107,6 +110,7 @@ namespace MinersIdle.Core
             InternFloor = internFloor;
             InternOfflineOnly = internOfflineOnly;
             RareFloor = rareFloor;
+            FloorWallLifeFactor = floorWallLifeFactor;
             ArrivalStrike = arrivalStrike;
             SwingRecovery = swingRecovery;
             PickaxeFormula = pickaxeFormula;
@@ -245,5 +249,23 @@ namespace MinersIdle.Core
         /// paga tudo de uma vez.
         /// </summary>
         public bool PaysPerHit => RewardFormula == RewardFormula.Health;
+
+        /// <summary>
+        /// A parede da descida (M9m E7, D-385): a vida dela, em cristais base do andar que se deixa (GDD v8.4: 2). 0 = sem
+        /// parede (os balanços de antes): o Próximo Andar desce direto.
+        /// </summary>
+        public double FloorWallLifeFactor { get; }
+
+        /// <summary>O balanço tem a parede da descida (D-385).</summary>
+        public bool HasFloorWall => FloorWallLifeFactor > 0;
+
+        /// <summary>A vida da parede da descida no andar <paramref name="floor"/>: o fator × a vida do cristal base de lá.</summary>
+        public double FloorWallHealthIn(int floor) => FloorWallLifeFactor * CrystalHealthIn(floor);
+
+        /// <summary>
+        /// As lascas da parede inteira no andar <paramref name="floor"/>: o fator × as do cristal base de lá (no v8.4, a
+        /// vida dela: cada golpe paga o dano, D-348).
+        /// </summary>
+        public double FloorWallRewardIn(int floor) => FloorWallLifeFactor * CrystalRewardIn(floor);
     }
 }

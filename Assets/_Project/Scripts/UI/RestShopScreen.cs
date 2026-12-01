@@ -49,6 +49,15 @@ namespace MinersIdle.UI
         [Tooltip("Quanto cada Z sobe enquanto aparece, em px da referência.")]
         [SerializeField] float zzzRise = 12f;
 
+        [Header("A noite (M9m E5, D-383)")]
+        [Tooltip("A camada da noite do Apellon dentro do ZZZ: a tela em #090A14 e o desenho rest_screen em 4×, com as Zs " +
+                 "desenhadas. Vazio = as letras animadas.")]
+        [SerializeField] CanvasGroup night;
+        [Tooltip("O fade de entrada e o de saída da noite, cada um, dentro do zzzSeconds.")]
+        [SerializeField, Min(0f)] float nightFadeSeconds = 0.3f;
+        [Tooltip("A noite no lugar das letras (D-383); o DBG → Dia volta às letras para comparar.")]
+        [SerializeField] bool useNightArt = true;
+
         [Header("Painel")]
         [SerializeField] GameObject panel;
         [SerializeField] TMP_Text title;
@@ -75,6 +84,18 @@ namespace MinersIdle.UI
         public bool IsPanelShown => panel.activeSelf;
         public Background BackgroundMode => background;
         public bool IsBlurredShown => blurred != null && blurred.gameObject.activeSelf;
+
+        /// <summary>DBG → Dia → "Descanso: arte nova/antiga" (M9m E5): a noite do Apellon ou as letras. Não fica salvo.</summary>
+        public bool UseNightArt
+        {
+            get => useNightArt;
+            set => useNightArt = value;
+        }
+
+        bool ShowsNight => useNightArt && night != null;
+
+        /// <summary>A noite do Apellon está na tela (dentro do ZZZ).</summary>
+        public bool IsNightShown => IsZzzShown && night != null && night.gameObject.activeSelf;
         public IReadOnlyList<PermanentRowView> Rows => _rows;
         public string TitleText => title.text;
         public string BankText => bankValue.text;
@@ -148,6 +169,10 @@ namespace MinersIdle.UI
                 _zzzElapsed = 0f;
                 zzz.SetActive(true);
                 panel.SetActive(false);
+                // D-383: a noite desenhada traz as Zs; as letras do jogo só sem ela.
+                bool showsNight = ShowsNight;
+                if (night != null) night.gameObject.SetActive(showsNight);
+                foreach (var letter in zzzLetters) letter.gameObject.SetActive(!showsNight);
                 AnimateZzz();
             }
             else ShowPanel();
@@ -191,9 +216,20 @@ namespace MinersIdle.UI
             else AnimateZzz();
         }
 
-        /// <summary>Os três Z entram um depois do outro, subindo e acendendo.</summary>
+        /// <summary>
+        /// Os três Z entram um depois do outro, subindo e acendendo. Com a noite (D-383), ela entra e sai com fade dentro
+        /// do mesmo tempo.
+        /// </summary>
         void AnimateZzz()
         {
+            if (night != null && night.gameObject.activeSelf)
+            {
+                float fade = nightFadeSeconds > 0f
+                    ? Mathf.Min(_zzzElapsed, zzzSeconds - _zzzElapsed) / nightFadeSeconds
+                    : 1f;
+                night.alpha = Mathf.Clamp01(fade);
+                return;
+            }
             int count = zzzLetters.Length;
             for (int i = 0; i < count; i++)
             {

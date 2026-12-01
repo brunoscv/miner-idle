@@ -298,7 +298,7 @@ namespace MinersIdle.EditorTools
             GrayboxSetup.SetReferences(view, ("runner", runner), ("stage", Object.FindAnyObjectByType<DescentStage>()),
                 ("worldCamera", Camera.main), ("soundBoard", Object.FindAnyObjectByType<SoundBoard>(FindObjectsInactive.Include)),
                 ("launchFrom", safeArea.Find(RootName) as RectTransform),
-                ("bombSheet", AssetDatabase.LoadAssetAtPath<Texture2D>(BombArtSetup.SheetPath)));
+                ("bombSheet", AssetDatabase.LoadAssetAtPath<Texture2D>(BombArtSetup.FlightOrSheetPath)));
             var serialized = new SerializedObject(view);
             var list = serialized.FindProperty("bombs");
             list.arraySize = bombs.Length;

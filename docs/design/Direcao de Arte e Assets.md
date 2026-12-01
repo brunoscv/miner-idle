@@ -126,3 +126,20 @@ Contagens **provisórias [INT]**; a coluna "Marco" refere-se ao [Roadmap](../pla
 | M10–M11 | Só correções de legibilidade | Congelar arte antes do RC |
 
 **Prioridade de feedback de mineração [DOC/REC]:** acerto (vibração, faísca, som) → barra de vida → quebra → lasca voando → crítico/combo → compra (brilho da picareta) → caverna nova → descoberta rara (P1).
+
+## 7. A arte do Apellon no jogo (M9m, 2026-12-01)
+
+A arte que o Apellon mandou em 2026-11-23 entrou no jogo no [Marco 9m](../planning/Marco%209m%20-%20Arte%20nova%20do%20Apellon.md) (D-379…D-388). Veio quase toda em SVG de pixel art (um `<rect>` por pixel). As fontes ficam em `ArtSource/`, e o [`tools/art/svg_to_png.py`](../../tools/art/svg_to_png.py) converte para PNG em 1× sem perda. Cada peça tem um botão no DBG para comparar com a antiga.
+
+| Arte | Do Apellon | No projeto | Como entra | DBG |
+|---|---|---|---|---|
+| Ícones das lascas | `icon_crystal_2`, `icon_crystal_red_2` | `Art/Crystals/icon_crystal_2.png`, `Art/UI/icon_crystal_red_2.png` | Em todo lugar dos antigos: HUD, preços das lojas, loja rápida, descanso e "Bem-vindo de volta" | Câmera → Ícones |
+| As 8 bombas | `icon_bomb_1…8` (sem sombra) | `Art/UI/Bomb` → `bombs.png`, `bombs_flight.png` | Exibidas com a sombra do `icon_bomb` antigo (`#202E37`); no voo, sem sombra (D-380) | Bomba (as 8) |
+| Cristais com o chãozinho | `crystals` (a folha do `crystals_v8` com terra) | `Art/Crystals/crystals_v8_ground.png` | Como no arquivo, sem a sombra oval (D-381). O raro dourado com terra é gerado pela troca de paleta da linha azul | Andar → Cristal |
+| Tier 2 | `crystal_tier2` (azul) | `Art/Crystals/crystal_tier2_colors.png` | Gerado nas 5 cores pela troca de paleta; guardado para o bloco 6 (D-386) | — |
+| Chão e parede, andares 1–10 | `ground_01_set` (10 tiles × 3 tons) | `Art/Tile/Ground` | Chão com os tiles 2–7, parede com os tiles 0–1; o tom claro nos andares 1–3, o médio nos 4–7 e o escuro nos 8–10; −3% de luz por andar (D-382) | Câmera → Chão |
+| Noite do descanso | `rest_screen` (64×128) | `Art/UI/rest_screen.png` | Em 4×, no lugar das letras ZZZ, com fade; o resto da tela em `#090A14` (D-383) | Dia → Descanso |
+| O anão | `miner-Sheet` (18 quadros de 36×48) | `Art/Character` | 0–12 a corrida, 13–15 levantar, 16 o impacto, 17 a volta, com o corpo de 1,32 m na tela (D-384). O estagiário continua com o anão do PixelLab | Câmera → Anão |
+| Parede da descida | `crystal_wall` (128×64, na paleta da linha amarela) | `Art/Crystals/crystal_wall_colors.png` | Gerada nas 5 cores do cristal pela troca de paleta e desenhada com a largura do corredor (D-385, D-388) | Andar → Parede na descida |
+
+**O que ficou para o Apellon** ([lista de ajustes](../planning/Ajustes%20do%20v8%20-%20lista.md), itens 25–27): as rachaduras da parede (ela tem um quadro só), as Zs do descanso numa camada à parte (para voltarem a animar) e a conferência do corte do anão. Ficam também o set de chão dos andares 11 em diante (`ground_02_set`…) e as variações de cor do anão novo (D-76).

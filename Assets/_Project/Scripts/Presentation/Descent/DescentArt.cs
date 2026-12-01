@@ -193,6 +193,65 @@ namespace MinersIdle.Presentation
             return texture;
         }
 
+        // ── M9m E4 (D-382): o ground_01_set do Apellon ─────────────────────────────────────────────────────────────
+
+        /// <summary>Tiles por linha do groundSet: parede, parede, beira, transição, miolo, miolo, transição, beira, parede, parede.</summary>
+        public const int GroundSetColumns = 10;
+
+        /// <summary>Os tiles do groundSet que fazem os 5 da faixa: beira (2), transição (3), miolo (4), transição (6), beira (7).</summary>
+        static readonly int[] GroundSetStrip = { 2, 3, 4, 6, 7 };
+
+        /// <summary>Os pixels de um tile do groundSet (linha 0 = a de cima, a clara).</summary>
+        static Color[] GroundSetTile(Texture2D set, int row, int column, int width = 1)
+        {
+            int tile = set.width / GroundSetColumns;
+            return set.GetPixels(column * tile, set.height - (row + 1) * tile, width * tile, tile);
+        }
+
+        /// <summary>A faixa do chão (como a de 5 tiles) a partir de uma linha do groundSet (D-382).</summary>
+        public static Texture2D FloorStrip(Texture2D set, int row, int columns)
+        {
+            if (set == null || !set.isReadable) return null;
+            int tile = set.width / GroundSetColumns;
+            columns = Mathf.Max(4, columns);
+            var texture = new Texture2D(tile * columns, tile, TextureFormat.RGBA32, false)
+            {
+                name = $"floor_{set.name}_{row}",
+                filterMode = FilterMode.Point,
+                wrapModeU = TextureWrapMode.Clamp,
+                wrapModeV = TextureWrapMode.Repeat,
+            };
+            var tiles = new Color[FloorStripTiles][];
+            for (int t = 0; t < tiles.Length; t++) tiles[t] = GroundSetTile(set, row, GroundSetStrip[t]);
+            for (int c = 0; c < columns; c++)
+                texture.SetPixels(c * tile, 0, tile, tile, tiles[FloorStripTileAt(c, columns)]);
+            texture.Apply(false, false);
+            return texture;
+        }
+
+        /// <summary>
+        /// A parede a partir de uma linha do groundSet (D-382): os tiles 0 e 1 lado a lado, duas vezes na altura (o tile
+        /// repete no comprimento do corredor, então emenda em cima e embaixo), num quadrado que repete. A última coluna do
+        /// tile 1 é a linha escura da quina com o chão: repetida na parede viraria listras, então leva a cor da vizinha.
+        /// </summary>
+        public static Texture2D GroundSetWall(Texture2D set, int row)
+        {
+            if (set == null || !set.isReadable) return null;
+            int tile = set.width / GroundSetColumns, width = tile * 2;
+            var pixels = GroundSetTile(set, row, 0, 2);
+            for (int y = 0; y < tile; y++) pixels[y * width + width - 1] = pixels[y * width + width - 2];
+            var texture = new Texture2D(width, width, TextureFormat.RGBA32, false)
+            {
+                name = $"wall_{set.name}_{row}",
+                filterMode = FilterMode.Point,
+                wrapMode = TextureWrapMode.Repeat,
+            };
+            texture.SetPixels(0, 0, width, tile, pixels);
+            texture.SetPixels(0, tile, width, tile, pixels);
+            texture.Apply(false, false);
+            return texture;
+        }
+
         /// <summary>Qual dos 5 tiles vai na coluna <paramref name="column"/> de uma faixa com <paramref name="columns"/>.</summary>
         public static int FloorStripTileAt(int column, int columns)
         {

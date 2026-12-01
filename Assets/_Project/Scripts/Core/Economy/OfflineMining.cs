@@ -12,8 +12,10 @@ namespace MinersIdle.Core
         public OfflineReport(double secondsAway, double secondsCounted, bool hired, long crystals, long hitsPerCrystal,
                              double secondsPerCrystal, double shardsPerCrystal, double shards,
                              int fromFloor = 0, int toFloor = 0, long endBreaks = 0, double maxSeconds = 0, int rares = 0,
-                             double extraSeconds = 0)
+                             double extraSeconds = 0, int walls = 0, double wallHealthLeft = 0)
         {
+            Walls = Math.Max(0, walls);
+            WallHealthLeft = double.IsNaN(wallHealthLeft) || wallHealthLeft < 0 ? 0 : wallHealthLeft;
             MaxSeconds = maxSeconds;
             ExtraSeconds = Math.Max(0, extraSeconds);
             Rares = Math.Max(0, rares);
@@ -60,6 +62,13 @@ namespace MinersIdle.Core
         public int Rares { get; }
         /// <summary>Quantos andares ele desceu sozinho.</summary>
         public int FloorsDescended => ToFloor - FromFloor;
+        /// <summary>As paredes da descida que ele quebrou (M9m E7, D-385): uma por andar descido, com a parede ligada.</summary>
+        public int Walls { get; }
+        /// <summary>
+        /// A vida que falta da parede em que o tempo acabou (M9m E7); 0 = nenhuma de pé. Volta como a parede do
+        /// <see cref="ToFloor"/>.
+        /// </summary>
+        public double WallHealthLeft { get; }
 
         /// <summary>O relógio do aparelho voltou (hora de agora antes da do save): offline 0, sem erro (D-196).</summary>
         public bool ClockWentBack => SecondsAway < 0;
@@ -171,6 +180,12 @@ namespace MinersIdle.Core
     /// passa ao andar seguinte na hora (sem transição: offline é só a conta, D-191) e continua lá, com a vida e as lascas
     /// de lá; cada andar é mais um trecho. Sem o automático, a barra enche e fica cheia (P4). O andar 100 espera o toque
     /// (D-270).
+    ///
+    /// A parede da descida (M9m E7, D-385): com ela, cada andar descido custa também a parede, com os golpes dele pela vida
+    /// dela (a mesma conta do cristal: a corrida e os golpes, com os multiplicadores do instante em que ele começa) e as
+    /// lascas dela vezes a Mineração dele. Uma parede de pé na saída (<see cref="GameState.FloorWallHealth"/>) é a primeira
+    /// coisa que ele quebra, com ou sem o automático. Se o tempo acaba no meio, os golpes que couberam pagam e ela volta de
+    /// pé, com a vida que falta (<see cref="OfflineReport.WallHealthLeft"/>).
     /// </summary>
     public static class OfflineMining
     {
@@ -200,9 +215,14 @@ namespace MinersIdle.Core
         /// </summary>
         /// <param name="ads">Os anúncios do Boost (M9e E2): as horas extras no teto (<see cref="MaxSeconds"/>).</param>
         /// <param name="rareCards">As cartas dos raros quebrados no offline (D-284), em ordem de tempo; <c>null</c> = nenhuma.</param>
+        /// <param name="floorWall">
+        /// As descidas do automático têm a parede (M9m E7, D-385: o balanço tem e o DBG não desligou). A parede de pé na
+        /// saída conta mesmo sem ele.
+        /// </param>
         public static OfflineReport Compute(MiningRules rules, EconomyRules economy, GameState state, Permanents permanents,
                                             double secondsAway, bool autoAdvance = false, AdOffers ads = null,
-                                            IReadOnlyList<OfflineRareCard> rareCards = null, double critMultiplier = 1.5)
+                                            IReadOnlyList<OfflineRareCard> rareCards = null, double critMultiplier = 1.5,
+                                            bool floorWall = false)
         {
             if (rules == null) throw new ArgumentNullException(nameof(rules));
             if (economy == null) throw new ArgumentNullException(nameof(economy));
@@ -216,8 +236,10 @@ namespace MinersIdle.Core
             double counted = secondsAway <= 0 ? 0 : Math.Min(secondsAway, max);
             int floor = state.Cave;
             long breaks = state.CaveBreaks;
+            double wallLeft = floor < rules.CaveCount ? state.FloorWallHealth : 0; // a parede de pé na saída (M9m E7)
             if (!intern.IsHired)
-                return new OfflineReport(secondsAway, counted, false, 0, 0, 0, 0, 0, floor, floor, breaks, max, 0, extra);
+                return new OfflineReport(secondsAway, counted, false, 0, 0, 0, 0, 0, floor, floor, breaks, max, 0, extra,
+                                         0, wallLeft);
 
             // O relatório mostra o ritmo do andar de partida, sem cartas.
             double reward = rules.CrystalRewardIn(floor) * intern.OfflineRewardMultiplier;
@@ -235,12 +257,19 @@ namespace MinersIdle.Core
                     if (rareCards[i].At <= counted + Epsilon) rares++;
             var cardMax = effects != null ? new double[Enum.GetValues(typeof(RareCard)).Length] : null;
             long crystals = 0;
+            int walls = 0;
             double shards = 0, carried = 0, from = 0;
             while (true)
             {
-                // Barra cheia com o automático: o andar seguinte, sem gastar tempo (o andar 100 espera o toque, D-270).
-                if (autoAdvance && floor < rules.CaveCount && breaks >= Requirement(rules, permanents, floor))
+                // Barra cheia com o automático: o andar seguinte (o andar 100 espera o toque, D-270). Sem a parede, sem gastar
+                // tempo; com ela (M9m E7, D-385), ela sobe e ele a quebra antes.
+                if (wallLeft <= 0 && autoAdvance && floor < rules.CaveCount && breaks >= Requirement(rules, permanents, floor))
                 {
+                    if (floorWall && rules.HasFloorWall)
+                    {
+                        wallLeft = rules.FloorWallHealthIn(floor);
+                        continue;
+                    }
                     floor++;
                     breaks = 0;
                     continue;
@@ -249,6 +278,35 @@ namespace MinersIdle.Core
 
                 double until = counted, damage = 1, divisor = 1, multiplier = 1;
                 if (effects != null) until = Factors(effects, cardMax, from, until, out damage, out divisor, out multiplier);
+
+                if (wallLeft > 0)
+                {
+                    // A parede: os golpes dele pela vida que falta, com os multiplicadores de agora até ela cair.
+                    double wallDamage = internDamage * damage;
+                    double interval = intern.HitInterval / divisor;
+                    double wallMax = rules.FloorWallHealthIn(floor);
+                    // As lascas por vida da parede (no v8.4, 1: cada golpe paga o dano), × a Mineração dele e as cartas.
+                    double perHealth = rules.FloorWallRewardIn(floor) / wallMax * intern.OfflineRewardMultiplier * multiplier;
+                    long wallHits = HitsPerCrystal(wallLeft, wallDamage);
+                    double wallSeconds = Math.Max(0, SecondsPerCrystal(rules, wallHits, interval, spacing) - carried);
+                    if (from + wallSeconds <= counted + Epsilon)
+                    {
+                        shards += rules.PaysPerHit ? wallLeft * perHealth : wallMax * perHealth;
+                        walls++;
+                        floor++;
+                        breaks = 0;
+                        wallLeft = 0;
+                        from += wallSeconds;
+                        carried = 0;
+                        continue;
+                    }
+                    // O tempo acaba no meio dela: os golpes que couberam pagam (v8.4) e ela fica de pé.
+                    long fit = HitsThatFit(rules, counted - from + carried, interval, spacing);
+                    double dealt = Math.Min(wallLeft, fit * wallDamage);
+                    if (rules.PaysPerHit) shards += dealt * perHealth;
+                    wallLeft = Math.Max(0, wallLeft - dealt);
+                    break;
+                }
                 double floorReward = rules.CrystalRewardIn(floor) * intern.OfflineRewardMultiplier * multiplier;
                 long floorHits = HitsPerCrystal(rules.CrystalHealthIn(floor), internDamage * damage);
                 double floorPerCrystal = SecondsPerCrystal(rules, floorHits, intern.HitInterval / divisor, spacing);
@@ -274,7 +332,18 @@ namespace MinersIdle.Core
                 from = until;
             }
             return new OfflineReport(secondsAway, counted, true, crystals, hits, perCrystal, reward, shards,
-                                     state.Cave, floor, breaks, max, rares, extra);
+                                     state.Cave, floor, breaks, max, rares, extra, walls, wallLeft);
+        }
+
+        /// <summary>
+        /// Os golpes que cabem em <paramref name="seconds"/> desde a corrida (o inverso de <see cref="SecondsPerCrystal"/>):
+        /// 0 se nem o primeiro dá tempo (M9m E7, a parede pela metade).
+        /// </summary>
+        static long HitsThatFit(MiningRules rules, double seconds, double interval, double spacing)
+        {
+            double first = SecondsPerCrystal(rules, 1, interval, spacing);
+            if (seconds < first - Epsilon) return 0;
+            return 1 + (long)Math.Floor((seconds - first) / interval + Epsilon);
         }
 
         const double Epsilon = 1e-9;

@@ -111,7 +111,8 @@ namespace MinersIdle.EditorTools
             // Os sprites do M9i que têm outro PPU ou borda são configurados pelo setup de cada etapa (sem isso, os dois
             // setups desfaziam um ao outro a cada rodada).
             foreach (var path in Pngs(ProjectIconsFolder))
-                if (!FloorV8Setup.Owns(path) && path != ModalV8Setup.WindowPath && !IconsV8Setup.Owns(path))
+                if (!FloorV8Setup.Owns(path) && path != ModalV8Setup.WindowPath && !IconsV8Setup.Owns(path)
+                    && path != QuickShopSetup.TilePath) // o 9-slice da loja rápida (M9i E8)
                     changed += ConfigureSprite(path, Vector4.zero);
             if (File.Exists(CrystalIconPath)) changed += ConfigureSprite(CrystalIconPath, Vector4.zero);
 

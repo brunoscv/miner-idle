@@ -261,9 +261,20 @@ namespace MinersIdle.Presentation
         /// </summary>
         public void SetFrame(Texture sheet, int index, int columns)
         {
+            if (sheet == null) return;
+            SetFrame(sheet, index, columns, Mathf.Max(1, sheet.height * columns / Mathf.Max(1, sheet.width)));
+        }
+
+        /// <summary>
+        /// Um quadro de uma folha de <paramref name="columns"/> × <paramref name="rows"/> quadros de qualquer proporção (a
+        /// parede da descida, M9m E7: 128×64).
+        /// </summary>
+        public void SetFrame(Texture sheet, int index, int columns, int rows)
+        {
             if (sheet == null || (sheet == _texture && index == _frame)) return;
             _frame = index;
-            int rows = Mathf.Max(1, sheet.height * columns / Mathf.Max(1, sheet.width));
+            columns = Mathf.Max(1, columns);
+            rows = Mathf.Max(1, rows);
             int column = index % columns, row = index / columns;
             _texture = sheet;
             _block.SetVector(BaseMapSTId, new Vector4(1f / columns, 1f / rows, (float)column / columns, (float)(rows - 1 - row) / rows));

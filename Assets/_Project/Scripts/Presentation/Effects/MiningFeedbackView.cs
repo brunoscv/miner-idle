@@ -213,6 +213,7 @@ namespace MinersIdle.Presentation
             stage.Shake(hit.Crystal, 0.1f * _intensity); // metros no corredor
             ShowCrack(hit, at);
             sparks.Emit(at, Count(9, factor), HitSparkColor, 4f * sizeScale, size);
+            if (hit.Crystal.IsWall) ShowWallDamage(hit, at, now);
 
             // Lascas pelo dano (M9k, D-374): uma lasca por golpe, no limpo no máximo uma a cada calmShardGap.
             if (PaysPerHit && (!_calm || now - _lastShardAt >= calmShardGap))
@@ -261,6 +262,26 @@ namespace MinersIdle.Presentation
             InternNumbersShown++;
         }
 
+        /// <summary>Quantos números de dano já subiram da parede da descida (para os testes).</summary>
+        public int WallNumbersShown { get; private set; }
+
+        float _lastWallNumberAt = -1f;
+
+        /// <summary>
+        /// O número do dano do anão na parede da descida (M9m E7, D-385): branco, amarelo no crítico, como os do estagiário
+        /// e da bomba. Nos cristais o golpe do anão não mostra número; na parede, sim, para ver quanto falta. No limpo, no
+        /// máximo um a cada <see cref="calmInternNumberGap"/>.
+        /// </summary>
+        void ShowWallDamage(MiningHit hit, Vector3 at, float now)
+        {
+            if (_calm && now - _lastWallNumberAt < calmInternNumberGap) return;
+            _lastWallNumberAt = now;
+            var near = at + (Vector3)(Random.insideUnitCircle * 0.4f * sizeScale) + Vector3.up * (0.5f * sizeScale);
+            floatingTexts.Show(NumberFormatter.Format(hit.Damage), near, hit.IsCritical ? CriticalColor : Color.white,
+                               0.6f * sizeScale, 0.8f, 0.9f * sizeScale);
+            WallNumbersShown++;
+        }
+
         /// <summary>Quantos estouros de bomba já saíram, um por cristal atingido (para os testes).</summary>
         public int BombBlastsShown { get; private set; }
 
@@ -299,12 +320,17 @@ namespace MinersIdle.Presentation
         /// <summary>
         /// A rachadura nova (M9f E2, D-303): o golpe passou o cristal para o estágio seguinte do desenho (D-300). O cristal
         /// brilha um instante e solta 3 a 4 lascas na cor dele, menores e mais curtas que os estilhaços da quebra. O golpe
-        /// que quebra não passa por aqui: a quebra tem o efeito dela.
+        /// que quebra não passa por aqui: a quebra tem o efeito dela. A parede da descida (M9m E7, D-385) tem um quadro só:
+        /// o brilho e as lascas saem a cada golpe.
         /// </summary>
         void ShowCrack(MiningHit hit, Vector3 at)
         {
             var crystal = hit.Crystal;
-            if (!stage.DrawsCracks(crystal) || !CrackStage.Crossed(crystal.Health, hit.Damage, crystal.MaxHealth, out _)) return;
+            if (crystal.IsWall)
+            {
+                if (crystal.IsBroken) return;
+            }
+            else if (!stage.DrawsCracks(crystal) || !CrackStage.Crossed(crystal.Health, hit.Damage, crystal.MaxHealth, out _)) return;
             stage.FlashCrystal(crystal);
             float size = SparkBurst.DefaultSize * sizeScale;
             sparks.Emit(at, Count(4), stage.ShardColorOf(crystal), 3.5f * sizeScale, size * 1.6f, 0.45f);

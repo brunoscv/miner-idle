@@ -573,9 +573,10 @@ namespace MinersIdle.EditorTools
         }
 
         const string FloorMenuLabel = "Andar";
-        /// <summary>O menu Andar: 6 fileiras de botões (com a Transição, a Transição curta, M9c E2, o Recorde e o Auto, M9c E3,
-        /// e o Fechar).</summary>
-        const float FloorMenuHeight = 131f;
+        /// <summary>O menu Andar: 7 fileiras de botões (com a Transição, a Transição curta, M9c E2, o Recorde e o Auto, M9c E3,
+        /// a Barra de vida e os Estágios, M9f, o Cristal com terra, M9m E3, a Parede na descida e o Quebrar parede, M9m E7, e
+        /// o Fechar).</summary>
+        const float FloorMenuHeight = 150f;
         const string FillFloorLabel = "Encher a barra";
         const string NextFloorLabel = "Próximo andar";
         const string GoToFloorName = "GoToFloor";

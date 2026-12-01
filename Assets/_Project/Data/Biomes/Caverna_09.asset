@@ -24,3 +24,7 @@ MonoBehaviour:
   crystalShardColor: {r: 0.81123644, g: 0.5780298, b: 0.55419564, a: 1}
   crystalSheet: {fileID: 2800000, guid: 02afdf4f8b1eef94985014443a64698e, type: 3}
   crystalRow: 4
+  groundSet: {fileID: 0}
+  groundSetRowFrom: 010000000400000008000000i
+  lightStepPerLevel: 0.03
+  light: 0.73

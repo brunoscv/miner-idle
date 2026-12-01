@@ -11,6 +11,8 @@ namespace MinersIdle.EditorTools
     /// Normal são o desenho do Bruno; as vermelhas, recoloridas de vermelho; o tier 2 (Dinamite, Pacote, Caixa, Barril)
     /// leva cores provisórias até o Bruno desenhar cada um (lista de ajustes, item 1). O tamanho de cada bomba na tela é
     /// dado da apresentação, não do desenho. Só gera o que falta: apagar o arquivo gera de novo.
+    /// <para>M9m E2 (D-380): com os 8 desenhos do Apellon em <c>Art/UI/Bomb/</c>, as folhas saem deles: <c>bombs.png</c>
+    /// com a sombra (onde a bomba é exibida) e <c>bombs_flight.png</c> sem (a bomba lançada).</para>
     /// </summary>
     static class BombArtSetup
     {
@@ -38,8 +40,36 @@ namespace MinersIdle.EditorTools
             (new Color32(206, 164, 64, 255), new Color32(140, 102, 38, 255)),         // Barril (provisória)
         };
 
+        // ── M9m E2 (D-380): as 8 bombas do Apellon ─────────────────────────────────────────────────────────────────
+
+        /// <summary>Os 8 desenhos do Apellon, sem sombra, na ordem da D-240 (<c>icon_bomb_1</c> … <c>_8</c>).</summary>
+        internal const string ApellonFolder = "Assets/_Project/Art/UI/Bomb";
+        /// <summary>A folha da bomba lançada: os 8 desenhos como vieram, <b>sem</b> sombra (D-380).</summary>
+        internal const string FlightSheetPath = "Assets/_Project/Art/UI/bombs_flight.png";
+        /// <summary>A cor da sombra do <c>icon_bomb</c> antigo.</summary>
+        static readonly Color32 ShadowColor = new Color32(0x20, 0x2E, 0x37, 255);
+        /// <summary>Quantas linhas do pé do desenho dão a largura dele (o pavio e o brilho de cima não contam).</summary>
+        const int FootRows = 4;
+
+        static string ApellonPath(int i) => $"{ApellonFolder}/icon_bomb_{i + 1}.png";
+
+        /// <summary>A folha da bomba lançada: a sem sombra, se existir; senão a de sempre.</summary>
+        internal static string FlightOrSheetPath => File.Exists(FlightSheetPath) ? FlightSheetPath : SheetPath;
+
+        static bool HasApellon()
+        {
+            for (int i = 0; i < Colors.Length; i++)
+                if (!File.Exists(ApellonPath(i))) return false;
+            return true;
+        }
+
         public static void EnsureAssets()
         {
+            if (HasApellon())
+            {
+                EnsureApellonSheets();
+                return;
+            }
             if (!File.Exists(SourcePath) || File.Exists(SheetPath)) return;
 
             var source = new Texture2D(2, 2, TextureFormat.RGBA32, false);
@@ -75,5 +105,118 @@ namespace MinersIdle.EditorTools
         }
 
         static bool Same(Color32 a, Color32 b) => a.r == b.r && a.g == b.g && a.b == b.b && a.a == b.a;
+
+        /// <summary>
+        /// As duas folhas da D-380 a partir dos desenhos do Apellon: <c>bombs.png</c> (onde a bomba é exibida: a faixa, a
+        /// linha Bomba do descanso, menus) com a sombra do desenho antigo embaixo de cada uma, e <c>bombs_flight.png</c>
+        /// (a bomba lançada) sem sombra. Só grava o arquivo que sair diferente do que está no disco.
+        /// </summary>
+        static void EnsureApellonSheets()
+        {
+            var frames = new Color32[Colors.Length][];
+            for (int i = 0; i < Colors.Length; i++)
+            {
+                var texture = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+                texture.LoadImage(File.ReadAllBytes(ApellonPath(i)));
+                if (texture.width != Frame || texture.height != Frame)
+                {
+                    Debug.LogError($"[Setup] {ApellonPath(i)} tem {texture.width}×{texture.height}; a bomba precisa de {Frame}×{Frame}.");
+                    Object.DestroyImmediate(texture);
+                    return;
+                }
+                frames[i] = texture.GetPixels32();
+                Object.DestroyImmediate(texture);
+            }
+
+            int written = Write(FlightSheetPath, frames, shadow: false) + Write(SheetPath, frames, shadow: true);
+            if (written > 0)
+                Debug.Log($"[Setup] Folhas das 8 bombas do Apellon: bombs.png com sombra e bombs_flight.png sem (M9m E2, D-380).");
+        }
+
+        static int Write(string path, Color32[][] frames, bool shadow)
+        {
+            var sheet = new Texture2D(Frame * frames.Length, Frame, TextureFormat.RGBA32, false);
+            sheet.SetPixels32(new Color32[sheet.width * sheet.height]);
+            for (int b = 0; b < frames.Length; b++)
+            {
+                var pixels = frames[b];
+                if (shadow) pixels = WithShadow(pixels);
+                sheet.SetPixels32(b * Frame, 0, Frame, Frame, pixels);
+            }
+            var bytes = sheet.EncodeToPNG();
+            Object.DestroyImmediate(sheet);
+            if (File.Exists(path) && SameBytes(File.ReadAllBytes(path), bytes)) return 0;
+            File.WriteAllBytes(path, bytes);
+            AssetDatabase.ImportAsset(path);
+            return 1;
+        }
+
+        /// <summary>
+        /// A sombra do <c>icon_bomb</c> antigo, na largura do pé de cada desenho: uma linha 2 px abaixo do pé, um pixel
+        /// mais larga de cada lado, e embaixo dela as duas pontas de 3 px. No Barril, que encosta no fim do quadro, ela
+        /// sobe até caber (encosta no pé).
+        /// </summary>
+        static Color32[] WithShadow(Color32[] source)
+        {
+            var pixels = (Color32[])source.Clone();
+            // Linhas contadas de cima (row) ↔ y da textura (de baixo): y = Frame − 1 − row.
+            int bottom = -1;
+            for (int row = Frame - 1; row >= 0 && bottom < 0; row--)
+                for (int x = 0; x < Frame; x++)
+                    if (pixels[(Frame - 1 - row) * Frame + x].a > 0) { bottom = row; break; }
+            if (bottom < 0) return pixels;
+
+            int left = Frame, right = -1;
+            for (int row = Mathf.Max(0, bottom - FootRows + 1); row <= bottom; row++)
+                for (int x = 0; x < Frame; x++)
+                    if (pixels[(Frame - 1 - row) * Frame + x].a > 0)
+                    {
+                        left = Mathf.Min(left, x);
+                        right = Mathf.Max(right, x);
+                    }
+
+            int top = Mathf.Min(bottom + 2, Frame - 2);
+            Fill(pixels, top, left - 1, right + 1);
+            Fill(pixels, top + 1, left - 4, left - 2);
+            Fill(pixels, top + 1, right + 2, right + 4);
+            return pixels;
+        }
+
+        /// <summary>Pinta a sombra na linha <paramref name="row"/> (de cima) entre as colunas, só onde está vazio.</summary>
+        static void Fill(Color32[] pixels, int row, int from, int to)
+        {
+            if (row < 0 || row >= Frame) return;
+            int y = Frame - 1 - row;
+            for (int x = Mathf.Max(0, from); x <= Mathf.Min(Frame - 1, to); x++)
+                if (pixels[y * Frame + x].a == 0) pixels[y * Frame + x] = ShadowColor;
+        }
+
+        static bool SameBytes(byte[] a, byte[] b)
+        {
+            if (a.Length != b.Length) return false;
+            for (int i = 0; i < a.Length; i++)
+                if (a[i] != b[i]) return false;
+            return true;
+        }
+
+        /// <summary>
+        /// A bomba lançada usa a folha sem sombra (D-380). Na cena, o <c>BombFlightView</c> troca a <c>bombs.png</c> pela
+        /// <c>bombs_flight.png</c>; a faixa e a linha Bomba do descanso continuam na <c>bombs.png</c>, agora com a sombra.
+        /// </summary>
+        internal static bool EnsureFlightInScene()
+        {
+            if (!File.Exists(FlightSheetPath)) return false;
+            UiSkinSetup.ConfigureSprite(FlightSheetPath, Vector4.zero);
+            var flight = AssetDatabase.LoadAssetAtPath<Texture2D>(FlightSheetPath);
+            var view = Object.FindAnyObjectByType<MinersIdle.Presentation.BombFlightView>(FindObjectsInactive.Include);
+            if (flight == null || view == null) return false;
+            var so = new SerializedObject(view);
+            var sheet = so.FindProperty("bombSheet");
+            if (sheet.objectReferenceValue == flight) return false;
+            sheet.objectReferenceValue = flight;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            Debug.Log("[Setup] A bomba lançada usa a folha sem sombra (M9m E2, D-380).");
+            return true;
+        }
     }
 }

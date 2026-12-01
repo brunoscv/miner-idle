@@ -11,7 +11,8 @@ namespace MinersIdle.UI
     /// DBG → Offline (M9, E1): simula o jogo fechado sem fechar (30 s, 1 min, 10 min, 1 h, 6 h e 8 h; o de 30 s fica abaixo
     /// do aviso de 60 s e paga direto, sem o "Bem-vindo de volta" da E2; o de 8 h mostra o corte
     /// no teto de 6 h), "Voltar o relógio 1 h" (a volta com o relógio do aparelho atrasado, D-196) e, no alto, a conta do
-    /// último offline: o tempo fora e o que contou, os cristais, os golpes e o tempo por cristal e as lascas. Fica no
+    /// último offline: o tempo fora e o que contou, os cristais, os golpes e o tempo por cristal e as lascas (e, desde o M9m
+    /// E7, as paredes da descida que entraram na conta). Fica no
     /// painel de debug: no release some junto. Só manda comandos ao <see cref="MiningRunner"/>. Os textos ficam na cena.
     /// </summary>
     public sealed class OfflineDebugPanel : MonoBehaviour
@@ -40,6 +41,10 @@ namespace MinersIdle.UI
         [SerializeField] string cappedLabel;
         [Tooltip("O aviso {7} quando o relógio voltou.")]
         [SerializeField] string clockBackLabel;
+        [Tooltip("M9m E7 (D-385): a linha das paredes da descida na conta. {0} = quantas ele quebrou.")]
+        [SerializeField] string wallsFormat = "\n{0} parede(s) da descida na conta";
+        [Tooltip("M9m E7: o tempo acabou no meio de uma parede. {0} = a vida que falta dela.")]
+        [SerializeField] string wallLeftFormat = " · parou numa parede (falta {0})";
 
         readonly object[] _args = new object[8];
         UnityEngine.Events.UnityAction[] _simulate = Array.Empty<UnityEngine.Events.UnityAction>();
@@ -105,7 +110,13 @@ namespace MinersIdle.UI
             _args[5] = NumberFormatter.FormatShards(report.ShardsPerCrystal);
             _args[6] = NumberFormatter.FormatShards(report.Shards);
             _args[7] = report.ClockWentBack ? clockBackLabel : report.Capped ? cappedLabel : "";
-            summary.text = string.Format(summaryFormat, _args);
+            string text = string.Format(summaryFormat, _args);
+            if (report.Walls > 0 || report.WallHealthLeft > 0)
+            {
+                text += string.Format(wallsFormat, NumberFormatter.Format(report.Walls));
+                if (report.WallHealthLeft > 0) text += string.Format(wallLeftFormat, NumberFormatter.Format(report.WallHealthLeft));
+            }
+            summary.text = text;
         }
 
         /// <summary>O tempo fora, com o sinal quando o relógio voltou ("−1 h 00 min").</summary>

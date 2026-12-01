@@ -63,8 +63,10 @@ namespace MinersIdle.UI
         [SerializeField] Button resolution;
         [SerializeField] Button resetFraming;
         [SerializeField] Button close;
-        [Tooltip("Troca o anão pelas folhas com menos pixels, para comparar (não fica salvo).")]
+        [Tooltip("Passa pelos anões, para comparar: o do Apellon (M9m E6), o do PixelLab e o de 64 px (não fica salvo).")]
         [SerializeField] Button lowDwarf;
+        [Tooltip("Rótulo do botão do anão para cada um, na ordem do DescentStage.DwarfLook.")]
+        [SerializeField] string[] dwarfLabels = { "Anão: Apellon", "Anão: PixelLab", "Anão: 64px" };
         [Tooltip("Passa pelas 10 cavernas (M1b E8, D-102); o botão mostra o nome da caverna (não fica salvo).")]
         [SerializeField, FormerlySerializedAs("floor")] Button biome;
         [Tooltip("Passa pelas prévias da beira do caminho, A–D (M1b E11); o botão mostra a atual (não fica salvo).")]
@@ -116,6 +118,7 @@ namespace MinersIdle.UI
         TMP_Text _moundLabel;
         TMP_Text _setbackLabel;
         TMP_Text _presetLabel;
+        TMP_Text _dwarfLabel;
 
         public bool IsOpen => content.activeSelf;
 
@@ -205,6 +208,7 @@ namespace MinersIdle.UI
             if (mound != null) _moundLabel = mound.GetComponentInChildren<TMP_Text>();
             if (setback != null) _setbackLabel = setback.GetComponentInChildren<TMP_Text>();
             if (preset != null) _presetLabel = preset.GetComponentInChildren<TMP_Text>();
+            if (lowDwarf != null) _dwarfLabel = lowDwarf.GetComponentInChildren<TMP_Text>();
             content.SetActive(false);
         }
 
@@ -258,7 +262,11 @@ namespace MinersIdle.UI
         }
 
         /// <summary>Abre ou fecha (o botão "Câmera" do DBG e o "Fechar" daqui).</summary>
-        void ToggleLowDwarf() => stage.UseLowDwarf = !stage.UseLowDwarf;
+        void ToggleLowDwarf()
+        {
+            stage.NextDwarfLook();
+            Refresh();
+        }
 
         void NextBiome()
         {
@@ -396,6 +404,10 @@ namespace MinersIdle.UI
             if (setbackLook < 0) setbackLook = Setbacks.Length; // o rótulo de "fora dos recuos"
             if (_setbackLabel != null && setbackLabels != null && setbackLook < setbackLabels.Length)
                 _setbackLabel.text = setbackLabels[setbackLook];
+
+            int dwarfLook = (int)stage.ShownDwarfLook;
+            if (_dwarfLabel != null && dwarfLabels != null && dwarfLook < dwarfLabels.Length)
+                _dwarfLabel.text = dwarfLabels[dwarfLook];
 
             int presetLook = PresetLook;
             if (presetLook < 0) presetLook = Presets.Length; // o rótulo de "outra câmera"

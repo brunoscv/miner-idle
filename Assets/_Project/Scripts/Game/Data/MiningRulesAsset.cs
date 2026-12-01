@@ -69,6 +69,8 @@ namespace MinersIdle.Game
         [SerializeField] int rareFloor;
         [Tooltip("GDD v8.4 (M9l, D-354): o estagiário só trabalha com o jogo fechado; aberto, não aparece nem bate, e as melhorias dele só valem no offline.")]
         [SerializeField] bool internOfflineOnly;
+        [Tooltip("M9m E7 (D-385): a parede da descida, com a vida em cristais base do andar que se deixa (GDD v8.4: 2). 0 = sem parede.")]
+        [SerializeField, Min(0f)] double floorWallLifeFactor;
 
         [Header("Anão")]
         [Tooltip("Dano base por golpe, sem melhorias.")]
@@ -251,7 +253,7 @@ namespace MinersIdle.Game
             pickaxeFormula,
             PickaxeTunable ? pickaxeCaveGrowth ?? this.pickaxeCaveGrowth : this.pickaxeCaveGrowth,
             levelsPerBiome, offlineMaxHours * 3600, rewardFormula, offlineDeepHours * 3600, offlineDeepFloor,
-            autoAdvanceFloor, internFloor, rareFloor, internOfflineOnly);
+            autoAdvanceFloor, internFloor, rareFloor, internOfflineOnly, floorWallLifeFactor);
 
         /// <summary>O descanso, as lascas vermelhas e as permanentes deste balanço (Marco 8b). Sem descanso no asset, nada disso.</summary>
         public PermanentRules ToPermanents()

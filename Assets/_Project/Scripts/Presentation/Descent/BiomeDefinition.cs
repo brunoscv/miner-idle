@@ -38,6 +38,19 @@ namespace MinersIdle.Presentation
         [Tooltip("A linha (cor) desta caverna na folha, de cima para baixo, a partir de 0.")]
         [SerializeField, Min(0)] int crystalRow;
 
+        [Header("Chão e parede do Apellon (M9m E4, D-382)")]
+        [Tooltip("O ground_01_set: 10 tiles de parede a parede (parede, parede, beira, transição, miolo, miolo, transição, " +
+                 "beira, parede, parede) em linhas de tom, da clara à escura. Legível. Com ele, o chão e a parede saem daqui " +
+                 "no lugar da faixa e da rocha tingida.")]
+        [SerializeField] Texture2D groundSet;
+        [Tooltip("O andar do bioma (1 = o primeiro) em que cada linha do groundSet começa: 1, 4, 8 = a clara nos andares " +
+                 "1–3, a do meio nos 4–7 e a escura nos 8–10.")]
+        [SerializeField] int[] groundSetRowFrom = { 1, 4, 8 };
+        [Tooltip("Com o groundSet: quanto de luz o chão, a parede e a névoa perdem a cada andar do bioma (0,03 = −3%).")]
+        [SerializeField, Range(0f, 0.1f)] float lightStepPerLevel = 0.03f;
+        [Tooltip("Sem o groundSet: a luz do bioma inteiro no chão, na parede e na névoa (1 = como desenhado).")]
+        [SerializeField, Range(0f, 2f)] float light = 1f;
+
         public string DisplayName => displayName;
         public Texture2D FloorTexture => floorTexture;
         public Texture2D[] FloorTiles => floorTiles;
@@ -62,6 +75,30 @@ namespace MinersIdle.Presentation
         public Color CrystalShardColor => crystalShardColor;
         public Texture2D CrystalSheet => crystalSheet;
         public int CrystalRow => crystalRow;
+
+        public Texture2D GroundSet => groundSet;
+
+        /// <summary>O groundSet está no formato (10 tiles quadrados por linha) e legível (D-382).</summary>
+        public bool HasGroundSet =>
+            groundSet != null && groundSet.isReadable && groundSet.width % DescentArt.GroundSetColumns == 0
+            && GroundSetTilePixels > 0 && groundSet.height % GroundSetTilePixels == 0;
+
+        /// <summary>O lado de um tile do groundSet, em pixels.</summary>
+        public int GroundSetTilePixels => groundSet != null ? groundSet.width / DescentArt.GroundSetColumns : 0;
+
+        /// <summary>A linha (o tom) do groundSet no andar <paramref name="level"/> do bioma (1 = o primeiro).</summary>
+        public int GroundRowOf(int level)
+        {
+            int rows = HasGroundSet ? groundSet.height / GroundSetTilePixels : 1, row = 0;
+            if (groundSetRowFrom != null)
+                for (int i = 0; i < groundSetRowFrom.Length; i++)
+                    if (level >= groundSetRowFrom[i]) row = i;
+            return Mathf.Clamp(row, 0, rows - 1);
+        }
+
+        /// <summary>A luz do chão, da parede e da névoa no andar <paramref name="level"/> do bioma (D-382).</summary>
+        public float LightOf(int level) =>
+            HasGroundSet ? Mathf.Clamp01(1f - lightStepPerLevel * (Mathf.Max(1, level) - 1)) : light;
 
         /// <summary>A folha existe e tem a linha desta caverna (D-299).</summary>
         public bool HasCrystalSheet =>

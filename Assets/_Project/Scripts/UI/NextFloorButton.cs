@@ -86,6 +86,7 @@ namespace MinersIdle.UI
             simulation.FloorTransitionEnded += Refresh;
             simulation.HeartReached += Refresh;
             simulation.PermanentsChanged += Refresh;
+            simulation.FloorWallChanged += OnFloorWallChanged; // M9m E7: com a parede de pé, a barra cheia espera a quebra
         }
 
         protected override void Unsubscribe(MiningSimulation simulation)
@@ -95,6 +96,7 @@ namespace MinersIdle.UI
             simulation.FloorTransitionEnded -= Refresh;
             simulation.HeartReached -= Refresh;
             simulation.PermanentsChanged -= Refresh;
+            simulation.FloorWallChanged -= OnFloorWallChanged;
         }
 
         protected override void Rebuild(MiningSimulation simulation)
@@ -107,6 +109,7 @@ namespace MinersIdle.UI
 
         void OnCrystalBroken(Crystal crystal) => Refresh();
         void OnFloorChanged(int floor) => Refresh();
+        void OnFloorWallChanged(Crystal wall) => Refresh();
 
         void Advance()
         {

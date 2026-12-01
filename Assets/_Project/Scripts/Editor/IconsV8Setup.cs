@@ -97,7 +97,8 @@ namespace MinersIdle.EditorTools
             var view = prefab != null ? prefab.GetComponent<PermanentRowView>() : null;
             if (view == null) return false;
             var current = new SerializedObject(view).FindProperty("priceIcon").objectReferenceValue as Image;
-            if (current == null || current.sprite == red) return false;
+            // M9m E1: o cristal vermelho novo do Apellon (IconsApellonSetup) também vale; não volta para o antigo.
+            if (current == null || current.sprite == red || current.sprite == Load(IconsApellonSetup.RedNewPath)) return false;
 
             var root = PrefabUtility.LoadPrefabContents(PermanentRowPath);
             try
