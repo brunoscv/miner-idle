@@ -67,6 +67,8 @@ namespace MinersIdle.Game
         [SerializeField] int internFloor;
         [Tooltip("O andar depois do qual o cristal raro nasce (GDD v8: 10). 0 = desde o começo.")]
         [SerializeField] int rareFloor;
+        [Tooltip("GDD v8.4 (M9l, D-354): o estagiário só trabalha com o jogo fechado; aberto, não aparece nem bate, e as melhorias dele só valem no offline.")]
+        [SerializeField] bool internOfflineOnly;
 
         [Header("Anão")]
         [Tooltip("Dano base por golpe, sem melhorias.")]
@@ -111,6 +113,8 @@ namespace MinersIdle.Game
         [SerializeField] UpgradeLineValues internSpeed = new UpgradeLineValues(50, 5, 0, 0.1);
         [Tooltip("Mineração do estagiário. Efeito: fração a mais das lascas offline por nível (GDD v7: 1 = +100%; só no offline, D-166).")]
         [SerializeField] UpgradeLineValues internMining = new UpgradeLineValues(50, 1.2, 0, 1);
+        [Tooltip("Crítico do estagiário (GDD v8.4, M9l, D-368). Efeito: chance a mais por nível (0,01 = 1%); no offline entra como média, dano × (1 + chance × (Crit Multiplier − 1)). Máximo 0 = sem a linha.")]
+        [SerializeField] UpgradeLineValues internCritical = new UpgradeLineValues(20, 2.5, 0, 0.01);
 
         [Header("Golpe (o toque e o combo saíram no M9g, D-311)")]
         [Tooltip("Chance base de crítico do golpe automático (0–1). GDD v7: 0 (D-136).")]
@@ -247,7 +251,7 @@ namespace MinersIdle.Game
             pickaxeFormula,
             PickaxeTunable ? pickaxeCaveGrowth ?? this.pickaxeCaveGrowth : this.pickaxeCaveGrowth,
             levelsPerBiome, offlineMaxHours * 3600, rewardFormula, offlineDeepHours * 3600, offlineDeepFloor,
-            autoAdvanceFloor, internFloor, rareFloor);
+            autoAdvanceFloor, internFloor, rareFloor, internOfflineOnly);
 
         /// <summary>O descanso, as lascas vermelhas e as permanentes deste balanço (Marco 8b). Sem descanso no asset, nada disso.</summary>
         public PermanentRules ToPermanents()
@@ -372,7 +376,7 @@ namespace MinersIdle.Game
             PickaxeLine(pickaxeStep, pickaxeCaveGrowth), speed.ToDefinition(), mining.ToDefinition(),
             doublePickaxe.ToDefinition(), boots.ToDefinition(), minHitInterval, null, // o Letrado saiu no v8 (D-256)
             critical.ToDefinition(), intern.ToDefinition(), internPickaxe.ToDefinition(), internSpeed.ToDefinition(),
-            internMining.ToDefinition(), internPickaxeDamageGrowth);
+            internMining.ToDefinition(), internPickaxeDamageGrowth, internCritical.ToDefinition());
 
         UpgradeDefinition PickaxeLine(double? step, double? growth)
         {

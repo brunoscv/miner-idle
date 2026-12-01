@@ -172,15 +172,29 @@ namespace MinersIdle.EditorTools
             return true;
         }
 
+        const string OldExitInternFormat = "O estagiário continua minerando com o jogo fechado: até {0} de offline.";
+
         static bool EnsureTexts()
         {
             var texts = AssetDatabase.LoadAssetAtPath<FeedbackTexts>(TextsPath);
-            if (texts == null || !string.IsNullOrEmpty(texts.ExitTitle)) return false;
+            if (texts == null) return false;
+            if (!string.IsNullOrEmpty(texts.ExitTitle))
+            {
+                // M9l E2 (D-354): no v8.4 ele não minera com o jogo aberto; o "continua" sai (vale também para antes).
+                if (texts.ExitInternFormat != OldExitInternFormat) return false;
+                var update = new SerializedObject(texts);
+                update.FindProperty("exitInternFormat").stringValue = "O estagiário minera com o jogo fechado: até {0} de offline.";
+                update.ApplyModifiedPropertiesWithoutUndo();
+                EditorUtility.SetDirty(texts);
+                AssetDatabase.SaveAssets();
+                Debug.Log("[Setup] Sair do jogo: o estagiário minera com o jogo fechado (M9l E2).");
+                return true;
+            }
             var so = new SerializedObject(texts);
             so.FindProperty("backAgainNotice").stringValue = "Toque de novo para sair";
             so.FindProperty("exitTitle").stringValue = "SAIR DO JOGO?";
             so.FindProperty("exitInternFormat").stringValue =
-                "O estagiário continua minerando com o jogo fechado: até {0} de offline.";
+                "O estagiário minera com o jogo fechado: até {0} de offline.";
             so.FindProperty("exitNoIntern").stringValue =
                 "Sem o estagiário, nada é minerado com o jogo fechado. Ele aparece na LOJA.";
             so.FindProperty("exitSaved").stringValue = "O progresso fica salvo.";

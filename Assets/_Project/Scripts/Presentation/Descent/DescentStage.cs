@@ -1466,7 +1466,8 @@ namespace MinersIdle.Presentation
         void LayoutIntern(bool sheets, bool running, int runFrame, float bounce, float distance)
         {
             var simulation = Simulation;
-            bool show = simulation != null && simulation.IsInternHired && sheets && internRunSheet != null && internMineSheet != null;
+            // M9l (D-354): no v8.4 ele só trabalha com o jogo fechado e não aparece (IsInternOnScreen).
+            bool show = simulation != null && simulation.IsInternOnScreen && sheets && internRunSheet != null && internMineSheet != null;
             _intern.Visible = _internShadow.Visible = show;
             if (!show)
             {

@@ -52,7 +52,7 @@ namespace MinersIdle.Core
             PickaxeFormula pickaxeFormula = PickaxeFormula.Multiply, double pickaxeCaveGrowth = 1.2,
             int levelsPerBiome = 1, double offlineMaxSeconds = 6 * 3600,
             RewardFormula rewardFormula = RewardFormula.Growth, double offlineDeepMaxSeconds = 0, int offlineDeepFloor = 0,
-            int autoAdvanceFloor = 0, int internFloor = 0, int rareFloor = 0)
+            int autoAdvanceFloor = 0, int internFloor = 0, int rareFloor = 0, bool internOfflineOnly = false)
         {
             if (initialCrystals < 0) throw new ArgumentOutOfRangeException(nameof(initialCrystals));
             if (firstCrystalDistance < 0) throw new ArgumentOutOfRangeException(nameof(firstCrystalDistance));
@@ -105,6 +105,7 @@ namespace MinersIdle.Core
             OfflineDeepFloor = offlineDeepFloor;
             AutoAdvanceFloor = autoAdvanceFloor;
             InternFloor = internFloor;
+            InternOfflineOnly = internOfflineOnly;
             RareFloor = rareFloor;
             ArrivalStrike = arrivalStrike;
             SwingRecovery = swingRecovery;
@@ -200,6 +201,11 @@ namespace MinersIdle.Core
         public int InternFloor { get; }
         /// <summary>O andar depois do qual o cristal raro nasce (GDD v8: 10). 0 = desde o começo.</summary>
         public int RareFloor { get; }
+        /// <summary>
+        /// GDD v8.4 (M9l, D-354): o estagiário só trabalha com o jogo fechado. Com o jogo aberto ele não aparece nem bate, e
+        /// as melhorias dele (a Mineração também) só valem no offline. Até o v8.2, ele bate junto com o anão.
+        /// </summary>
+        public bool InternOfflineOnly { get; }
 
         /// <summary>Se o avanço automático já existe para quem chegou ao andar <paramref name="deepestFloor"/>.</summary>
         public bool IsAutoAdvanceUnlocked(int deepestFloor) => AutoAdvanceFloor > 0 && deepestFloor >= AutoAdvanceFloor;

@@ -25,7 +25,7 @@ namespace MinersIdle.EditorTools
     /// </summary>
     static class AdSetup
     {
-        const string ScreenName = "AdScreen";
+        internal const string ScreenName = "AdScreen";
         const string BoltName = "AdBolt";
         internal const string AdIconPath = "Assets/_Project/Art/UI/icon_ad.png";
         internal const string BoltIconPath = "Assets/_Project/Art/UI/icon_bolt.png";

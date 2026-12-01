@@ -115,6 +115,7 @@ namespace MinersIdle.EditorTools
             EnsureGddV84Milestones();
             EnsureGddV84NewPermanents();
             EnsureGddV84ShardsByDamage();
+            EnsureGddV84InternOffline();
             EnsureBootstrapScene();
             EnsureSplash();
             EnsureGameScene();
@@ -937,6 +938,35 @@ namespace MinersIdle.EditorTools
             EditorUtility.SetDirty(asset);
             AssetDatabase.SaveAssets();
             Debug.Log("[Setup] GDD v8.4: lascas pelo dano, pagas a cada golpe (M9k E1, D-348).");
+        }
+
+        /// <summary>
+        /// M9l E1 (GDD v8.4 §5, D-354, D-368): o estagiário só trabalha offline, e ganha a linha de Crítico
+        /// (<c>20 × 2,5^n</c>, +1%, até 50). Cada parte só entra uma vez: o campo, se ainda estiver desligado; a linha, se
+        /// ainda não tiver nível máximo.
+        /// </summary>
+        static void EnsureGddV84InternOffline()
+        {
+            var asset = AssetDatabase.LoadAssetAtPath<MiningRulesAsset>(GddV84BalancePath);
+            if (asset == null) return;
+            var serialized = new SerializedObject(asset);
+            bool changed = false;
+            var offlineOnly = serialized.FindProperty("internOfflineOnly");
+            if (!offlineOnly.boolValue)
+            {
+                offlineOnly.boolValue = true;
+                changed = true;
+            }
+            if (serialized.FindProperty("internCritical.maxLevel").intValue == 0)
+            {
+                SetLine(serialized, "internCritical", 20, 2.5, 50, 0.01);
+                changed = true;
+            }
+            if (!changed) return;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(asset);
+            AssetDatabase.SaveAssets();
+            Debug.Log("[Setup] GDD v8.4: estagiário só no offline e a linha de Crítico dele (M9l E1, D-354, D-368).");
         }
 
         static void SetLine(SerializedObject serialized, string line, double baseCost, double costGrowth, int maxLevel, double effect,

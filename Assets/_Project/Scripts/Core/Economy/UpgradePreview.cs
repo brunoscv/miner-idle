@@ -120,6 +120,7 @@ namespace MinersIdle.Core
                 case UpgradeId.InternPickaxe: return stats.Damage;
                 case UpgradeId.InternSpeed: return stats.HitInterval;
                 case UpgradeId.InternMining: return stats.OfflineRewardMultiplier;
+                case UpgradeId.InternCritical: return stats.CritChance;
                 default: throw new ArgumentOutOfRangeException(nameof(id), id, null);
             }
         }

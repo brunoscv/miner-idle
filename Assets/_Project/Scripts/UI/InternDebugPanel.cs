@@ -27,14 +27,15 @@ namespace MinersIdle.UI
 
         [SerializeField] TMP_Text summary;
         [Tooltip("{0} contratado ou não · {1} dano · {2} intervalo · {3} golpes · {4} Picareta · {5} Velocidade · " +
-                 "{6} Mineração · {7} Treinar · {8} Promoção · {9} lascas offline (multiplicador)")]
+                 "{6} Mineração · {7} Treinar · {8} Promoção · {9} lascas offline (multiplicador) · {10} Crítico (nível) · " +
+                 "{11} chance de crítico · {12} dano médio no offline (M9l)")]
         [SerializeField, TextArea(2, 4)] string summaryFormat;
         [SerializeField] string hiredLabel;
         [SerializeField] string notHiredLabel;
         [Tooltip("No lugar do resumo, num balanço sem estagiário (GDD v5, D-172).")]
         [SerializeField] string unavailableLabel;
 
-        readonly object[] _args = new object[10];
+        readonly object[] _args = new object[13];
         float _refresh;
 
         void OnEnable()
@@ -106,6 +107,9 @@ namespace MinersIdle.UI
             _args[7] = permanents.LevelOf(PermanentId.InternTraining);
             _args[8] = permanents.LevelOf(PermanentId.InternPromotion);
             _args[9] = NumberFormatter.Format(intern.OfflineRewardMultiplier);
+            _args[10] = state.LevelOf(UpgradeId.InternCritical);
+            _args[11] = NumberFormatter.FormatPercent(intern.CritChance);
+            _args[12] = NumberFormatter.Format(intern.OfflineDamage(simulation.Strike.CritMultiplier));
             summary.text = string.Format(summaryFormat, _args);
         }
     }

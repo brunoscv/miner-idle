@@ -86,7 +86,8 @@ namespace MinersIdle.Core
             // contratado, a Mineração dele (+1000% no teto) entra na mesma soma, em todo cristal: no máximo ×31.
             double reward = 1 + economy.Get(UpgradeId.Mining).Effect * Level(UpgradeId.Mining);
             if (permanents != null) reward += permanents.RewardBonus;
-            if (economy.HasIntern && Level(UpgradeId.Intern) > 0)
+            // M9l (D-354): no v8.4 as melhorias dele só valem no offline, e a Mineração dele sai desta soma.
+            if (economy.HasIntern && Level(UpgradeId.Intern) > 0 && !rules.InternOfflineOnly)
                 reward += economy.Get(UpgradeId.InternMining).Effect * Level(UpgradeId.InternMining);
 
             double crit = economy.Get(UpgradeId.Critical).Effect * Level(UpgradeId.Critical);

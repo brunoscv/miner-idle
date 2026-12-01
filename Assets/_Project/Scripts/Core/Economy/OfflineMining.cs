@@ -202,7 +202,7 @@ namespace MinersIdle.Core
         /// <param name="rareCards">As cartas dos raros quebrados no offline (D-284), em ordem de tempo; <c>null</c> = nenhuma.</param>
         public static OfflineReport Compute(MiningRules rules, EconomyRules economy, GameState state, Permanents permanents,
                                             double secondsAway, bool autoAdvance = false, AdOffers ads = null,
-                                            IReadOnlyList<OfflineRareCard> rareCards = null)
+                                            IReadOnlyList<OfflineRareCard> rareCards = null, double critMultiplier = 1.5)
         {
             if (rules == null) throw new ArgumentNullException(nameof(rules));
             if (economy == null) throw new ArgumentNullException(nameof(economy));
@@ -210,6 +210,7 @@ namespace MinersIdle.Core
             if (double.IsNaN(secondsAway)) throw new ArgumentOutOfRangeException(nameof(secondsAway));
 
             var intern = InternStats.Compute(rules, economy, state, permanents);
+            double internDamage = intern.OfflineDamage(critMultiplier); // o crítico dele como média (M9l, D-354)
             double max = MaxSeconds(rules, state, permanents, ads);
             double extra = Math.Max(0, max - MaxSeconds(rules, state, permanents));
             double counted = secondsAway <= 0 ? 0 : Math.Min(secondsAway, max);
@@ -220,7 +221,7 @@ namespace MinersIdle.Core
 
             // O relatório mostra o ritmo do andar de partida, sem cartas.
             double reward = rules.CrystalRewardIn(floor) * intern.OfflineRewardMultiplier;
-            long hits = HitsPerCrystal(rules.CrystalHealthIn(floor), intern.Damage);
+            long hits = HitsPerCrystal(rules.CrystalHealthIn(floor), internDamage);
             double spacing = permanents?.CrystalSpacing(rules) ?? rules.MinCrystalSpacing; // com o Atalho (M9d)
             double perCrystal = SecondsPerCrystal(rules, hits, intern.HitInterval, spacing);
 
@@ -249,7 +250,7 @@ namespace MinersIdle.Core
                 double until = counted, damage = 1, divisor = 1, multiplier = 1;
                 if (effects != null) until = Factors(effects, cardMax, from, until, out damage, out divisor, out multiplier);
                 double floorReward = rules.CrystalRewardIn(floor) * intern.OfflineRewardMultiplier * multiplier;
-                long floorHits = HitsPerCrystal(rules.CrystalHealthIn(floor), intern.Damage * damage);
+                long floorHits = HitsPerCrystal(rules.CrystalHealthIn(floor), internDamage * damage);
                 double floorPerCrystal = SecondsPerCrystal(rules, floorHits, intern.HitInterval / divisor, spacing);
                 var stretch = Stretch(floorPerCrystal, floorReward, until - from, carried);
 

@@ -33,6 +33,7 @@ MonoBehaviour:
   autoAdvanceFloor: 3
   internFloor: 1
   rareFloor: 10
+  internOfflineOnly: 1
   damage: 1
   hitInterval: 2
   walkSpeed: 4
@@ -101,6 +102,12 @@ MonoBehaviour:
     costGrowth: 2.5
     maxLevel: 100
     effect: 0.1
+  internCritical:
+    costFormula: 0
+    baseCost: 20
+    costGrowth: 2.5
+    maxLevel: 50
+    effect: 0.01
   critChance: 0
   critMultiplier: 1.5
   arrivalStrike: 2

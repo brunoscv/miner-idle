@@ -48,6 +48,16 @@ namespace MinersIdle.UI
         [SerializeField] TMP_Text note;
         [SerializeField] Button collectButton;
         [SerializeField] TMP_Text collectLabel;
+        [Header("COLETAR ×2 (M9l E3, D-378)")]
+        [Tooltip("O botão ×2 com o ícone de AD: só no balanço com o estagiário só no offline (v8.4).")]
+        [SerializeField] Button doubleButton;
+        [SerializeField] TMP_Text doubleLabel;
+        [Tooltip("Quem mostra o anúncio: um componente que implementa IRewardedAd (hoje o SimulatedAdScreen).")]
+        [SerializeField] MonoBehaviour rewardedAd;
+
+        IRewardedAd _ad;
+        /// <summary>O ×2 foi tocado e o anúncio está na tela: o modal fica fechado até a recompensa.</summary>
+        bool _watchingDouble;
 
         public bool IsOpen => screen.activeSelf;
         public bool ShowsCounted => countedRow.activeSelf;
@@ -62,9 +72,12 @@ namespace MinersIdle.UI
         public string AdsText => adsValue != null ? adsValue.text : "";
         public bool ShowsRares => raresRow != null && raresRow.activeSelf;
         public string RaresText => raresValue != null ? raresValue.text : "";
+        public bool ShowsDouble => doubleButton != null && doubleButton.gameObject.activeSelf;
 
         void Awake()
         {
+            _ad = rewardedAd as IRewardedAd;
+            if (doubleLabel != null) doubleLabel.text = texts.OfflineCollectDouble;
             title.text = texts.OfflineTitle;
             awayLabel.text = texts.OfflineAwayLabel;
             countedLabel.text = texts.OfflineCountedLabel;
@@ -81,12 +94,14 @@ namespace MinersIdle.UI
         {
             base.OnEnable();
             collectButton.onClick.AddListener(Collect);
+            if (doubleButton != null) doubleButton.onClick.AddListener(WatchDouble);
         }
 
         protected override void OnDisable()
         {
             base.OnDisable();
             collectButton.onClick.RemoveListener(Collect);
+            if (doubleButton != null) doubleButton.onClick.RemoveListener(WatchDouble);
         }
 
         protected override void Subscribe(MiningSimulation simulation) =>
@@ -107,6 +122,30 @@ namespace MinersIdle.UI
             screen.SetActive(false);
         }
 
+        /// <summary>
+        /// ×2 (D-360, D-378): o modal sai da frente e o anúncio simulado abre; no RECOMPENSA, as lascas entram em dobro. O
+        /// anúncio não tem saída (D-228); fechar o app no meio não perde nada, porque a volta só sai do save no coletar.
+        /// </summary>
+        public void WatchDouble()
+        {
+            var pending = Simulation != null ? Simulation.PendingOffline : default;
+            if (_ad == null || _ad.IsShowing || !pending.HasShards) return;
+            _watchingDouble = true;
+            screen.SetActive(false);
+            _ad.Show(OnDoubleRewarded, string.Format(texts.OfflineDoubleRewardFormat ?? "{0}",
+                                                     NumberFormatter.FormatShards(pending.Shards * 2)));
+        }
+
+        void OnDoubleRewarded()
+        {
+            _watchingDouble = false;
+            runner.CollectOffline(2);
+            screen.SetActive(false);
+        }
+
+        /// <summary>O ×2 só existe no v8.4 (o estagiário só no offline, D-354) e com quem mostre o anúncio.</summary>
+        bool OffersDouble => doubleButton != null && _ad != null && Simulation != null && Simulation.Rules.InternOfflineOnly;
+
         /// <summary>M9i E5: o Voltar do Android (fica: as lascas esperam o COLETAR).</summary>
         public bool HandleBack()
         {
@@ -115,9 +154,10 @@ namespace MinersIdle.UI
 
         void Show(OfflineReturn pending)
         {
-            if (!pending.HasShards)
+            if (!pending.HasShards || _watchingDouble)
             {
-                screen.SetActive(false);
+                screen.SetActive(false); // com o anúncio do ×2 na tela, o modal espera a recompensa fechado
+                if (!pending.HasShards) _watchingDouble = false;
                 return;
             }
 
@@ -152,6 +192,7 @@ namespace MinersIdle.UI
                 raresRow.SetActive(pending.Rares > 0);
                 raresValue.text = NumberFormatter.Format(pending.Rares);
             }
+            if (doubleButton != null) doubleButton.gameObject.SetActive(OffersDouble);
             screen.SetActive(true);
             // A linha "Contou" entra ou sai: o painel se ajusta ao conteúdo já neste quadro.
             LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)screen.transform);

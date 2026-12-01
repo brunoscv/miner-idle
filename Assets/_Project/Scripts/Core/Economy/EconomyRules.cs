@@ -34,12 +34,13 @@ namespace MinersIdle.Core
         /// <param name="internSpeed"><see cref="UpgradeDefinition.Effect"/> = segundos a menos no intervalo dele por nível (GDD v7: 0,1).</param>
         /// <param name="internMining"><see cref="UpgradeDefinition.Effect"/> = fração a mais das lascas offline por nível (GDD v7: 1).</param>
         /// <param name="internPickaxeGrowth">O "2" de <c>5 × 2^(n−1)</c> (GDD v7 §5.4).</param>
+        /// <param name="internCritical"><see cref="UpgradeDefinition.Effect"/> = chance de crítico dele a mais por nível (GDD v8.4: 0,01).</param>
         public EconomyRules(
             UpgradeDefinition pickaxe, UpgradeDefinition speed, UpgradeDefinition mining,
             UpgradeDefinition doublePickaxe, UpgradeDefinition boots, double minHitInterval,
             UpgradeDefinition letrado = null, UpgradeDefinition critical = null,
             UpgradeDefinition intern = null, UpgradeDefinition internPickaxe = null, UpgradeDefinition internSpeed = null,
-            UpgradeDefinition internMining = null, double internPickaxeGrowth = 2)
+            UpgradeDefinition internMining = null, double internPickaxeGrowth = 2, UpgradeDefinition internCritical = null)
         {
             if (minHitInterval <= 0 || double.IsNaN(minHitInterval)) throw new ArgumentOutOfRangeException(nameof(minHitInterval));
             if (internPickaxeGrowth <= 0 || double.IsNaN(internPickaxeGrowth))
@@ -59,6 +60,7 @@ namespace MinersIdle.Core
                 internPickaxe ?? Off,
                 internSpeed ?? Off,
                 internMining ?? Off,
+                internCritical ?? Off,
             };
             MinHitInterval = minHitInterval;
             InternPickaxeGrowth = internPickaxeGrowth;
@@ -76,7 +78,8 @@ namespace MinersIdle.Core
 
         /// <summary>As linhas da árvore do estagiário, que só se compram depois de contratar (§5.4).</summary>
         public static bool IsInternTree(UpgradeId id) =>
-            id == UpgradeId.InternPickaxe || id == UpgradeId.InternSpeed || id == UpgradeId.InternMining;
+            id == UpgradeId.InternPickaxe || id == UpgradeId.InternSpeed || id == UpgradeId.InternMining ||
+            id == UpgradeId.InternCritical;
 
         /// <summary>Uma economia sem nenhuma melhoria (todas as linhas desligadas): o jogo do M2.</summary>
         public static EconomyRules None(double minHitInterval = 0.5)

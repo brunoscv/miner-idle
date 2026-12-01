@@ -485,7 +485,8 @@ namespace MinersIdle.Core
             // sorteada do tier que vale para ele. O contador da run não anda (D-283).
             double counted = secondsAway <= 0 || double.IsInfinity(secondsAway) ? 0 : Math.Min(secondsAway, OfflineMaxSeconds);
             var rares = OfflineRareCards(counted);
-            var report = OfflineMining.Compute(_rules, _economy, _state, _permanents, secondsAway, IsAutoAdvancing, _strike.Ads, rares);
+            var report = OfflineMining.Compute(_rules, _economy, _state, _permanents, secondsAway, IsAutoAdvancing, _strike.Ads, rares,
+                                               _strike.CritMultiplier);
 
             // Os bônus com tempo correm com o app fechado (D-181, D-214), sem o teto do offline; relógio voltado não devolve tempo.
             if (secondsAway > 0 && !double.IsInfinity(secondsAway)) AdvanceBonuses(secondsAway);
@@ -537,11 +538,15 @@ namespace MinersIdle.Core
         /// <summary>
         /// COLETAR (D-197): as lascas da volta entram no saldo e nas ganhas do dia, uma vez só. Devolve quanto entrou (0 sem
         /// volta pendente).
+        ///
+        /// M9l E3 (D-360, D-378): o COLETAR ×2 depois do anúncio passa <paramref name="multiplier"/> 2. Dobram só as lascas;
+        /// os andares descidos e os raros já entraram na volta e não mudam.
         /// </summary>
-        public double CollectOffline()
+        public double CollectOffline(double multiplier = 1)
         {
+            if (multiplier < 1) throw new ArgumentOutOfRangeException(nameof(multiplier));
             if (!_state.PendingOffline.HasShards) return 0;
-            double shards = _state.CollectPendingOffline();
+            double shards = _state.CollectPendingOffline(multiplier);
             OfflineReturnChanged?.Invoke(_state.PendingOffline);
             ShardsChanged?.Invoke(_state.Shards);
             return shards;
@@ -934,7 +939,8 @@ namespace MinersIdle.Core
             if (!stats.IsHired) return stats;
             double damage = _state.Bonuses.InternDamageMultiplier, divisor = _state.Bonuses.InternIntervalDivisor;
             if (damage == 1 && divisor == 1) return stats;
-            return new InternStats(true, stats.Damage * damage, stats.HitInterval / divisor, stats.OfflineRewardMultiplier);
+            return new InternStats(true, stats.Damage * damage, stats.HitInterval / divisor, stats.OfflineRewardMultiplier,
+                                   stats.CritChance);
         }
 
         // ── Cristal raro (M9b E4) ────────────────────────────────────────────────────────────────────────────────
@@ -1154,7 +1160,7 @@ namespace MinersIdle.Core
             if (_internStats.IsHired && !wasHired)
             {
                 _internTimer = 0;
-                if (_miner.State == MinerState.Mining) InternArrives();
+                if (_miner.State == MinerState.Mining && InternWorksOnline) InternArrives();
             }
             InternChanged?.Invoke(_internStats);
         }
@@ -1496,7 +1502,7 @@ namespace MinersIdle.Core
             // Fila cheia ou parede de pé: o relógio de nascimento espera no limite e nasce assim que der.
             _spawnTimer = SpawnWaits ? Math.Min(_spawnTimer + step, _rules.SpawnInterval) : _spawnTimer + step;
 
-            if (_internStats.IsHired) AdvanceInternTimer(step);
+            if (InternWorksOnline) AdvanceInternTimer(step);
 
             switch (_miner.State)
             {
@@ -1536,11 +1542,20 @@ namespace MinersIdle.Core
                     _miner.HitTimer = 0;
                     break;
             }
-            if (_internStats.IsHired) InternArrives();
+            if (InternWorksOnline) InternArrives();
         }
 
+        /// <summary>
+        /// O estagiário trabalha com o jogo aberto: contratado e num balanço de antes do v8.4. No v8.4 ele só trabalha no
+        /// offline (M9l, D-354): aberto, não chega, não conta tempo e não bate.
+        /// </summary>
+        bool InternWorksOnline => _internStats.IsHired && !_rules.InternOfflineOnly;
+
+        /// <summary>O estagiário aparece na tela (contratado e trabalhando com o jogo aberto; no v8.4, nunca, D-354).</summary>
+        public bool IsInternOnScreen => InternWorksOnline;
+
         /// <summary>O estagiário bate só com o anão batendo, no alvo dele (§5.2).</summary>
-        bool InternCanHit => _internStats.IsHired && _miner.State == MinerState.Mining && _miner.Target != null;
+        bool InternCanHit => InternWorksOnline && _miner.State == MinerState.Mining && _miner.Target != null;
 
         /// <summary>O estagiário chegou ao alcance junto com o anão: o relógio dele segue o mesmo modo (D-168, D-124).</summary>
         void InternArrives()
@@ -1650,7 +1665,7 @@ namespace MinersIdle.Core
             _internHits++;
             double before = target.Health;
             bool broke = target.ApplyDamage(damage);
-            PayHit(target, before, damage); // até o bloco 3 tirar ele da tela (D-354)
+            PayHit(target, before, damage); // só nos balanços de antes do v8.4: no v8.4 ele não bate online (D-354)
             InternHitLanded?.Invoke(new MiningHit(target, damage, false));
             if (broke) Break(target);
         }

@@ -134,6 +134,8 @@ namespace MinersIdle.Game
 
         [Header("Aba do estagiário (M7, E3, D-170, D-174)")]
         [SerializeField] string internTabLabel;
+        [Tooltip("No alto da aba dele, quando ele só trabalha com o jogo fechado (GDD v8.4, M9l, D-377).")]
+        [SerializeField] string internNote;
         [Tooltip("As melhorias dele, na ordem da aba (só aparecem com ele contratado).")]
         [SerializeField] Entry[] internEntries = Array.Empty<Entry>();
 
@@ -152,6 +154,7 @@ namespace MinersIdle.Game
         public string PermanentsTabLabel => permanentsTabLabel;
         public System.Collections.Generic.IReadOnlyList<PermanentEntry> PermanentEntries => permanentEntries;
         public string InternTabLabel => internTabLabel;
+        public string InternNote => internNote;
         public System.Collections.Generic.IReadOnlyList<Entry> InternEntries => internEntries;
         public string QuickLevelFormat => quickLevelFormat;
         public System.Collections.Generic.IReadOnlyList<UpgradeId> QuickUpgrades => quickUpgrades ?? Array.Empty<UpgradeId>();

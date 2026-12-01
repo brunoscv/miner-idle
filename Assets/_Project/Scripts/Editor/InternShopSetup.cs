@@ -35,7 +35,64 @@ namespace MinersIdle.EditorTools
             EnsureCatalog(catalog);
             EnsurePermanentRowHeight();
             EnsureDoneFrame();
-            return EnsureTab(safeArea, catalog);
+            bool changed = EnsureTab(safeArea, catalog);
+            changed |= EnsureInternNote(safeArea, catalog);
+            return changed;
+        }
+
+        const string InternNoteName = "InternNote";
+        const float InternNoteHeight = 14f;
+        const string OldHireText = "Um ajudante que minera junto";
+
+        /// <summary>
+        /// M9l E2 (D-377): no v8.4 o estagiário não aparece; "Ele minera enquanto você está fora." no alto da aba dele (a
+        /// <see cref="ShopView"/> mostra só com o estagiário offline) e a linha de contratar sem o "minera junto".
+        /// </summary>
+        static bool EnsureInternNote(Transform safeArea, ShopCatalog catalog)
+        {
+            bool changed = false;
+            var so = new SerializedObject(catalog);
+            var noteText = so.FindProperty("internNote");
+            if (string.IsNullOrEmpty(noteText.stringValue))
+            {
+                noteText.stringValue = "Ele minera enquanto você está fora.";
+                changed = true;
+            }
+            var entries = so.FindProperty("entries");
+            for (int i = 0; i < entries.arraySize; i++)
+            {
+                var entry = entries.GetArrayElementAtIndex(i);
+                if ((UpgradeId)entry.FindPropertyRelative("upgrade").enumValueIndex != UpgradeId.Intern) continue;
+                var effect = entry.FindPropertyRelative("effectFormat");
+                if (effect.stringValue != OldHireText) continue;
+                effect.stringValue = "Minera enquanto você está fora";
+                changed = true;
+            }
+            if (changed)
+            {
+                so.ApplyModifiedPropertiesWithoutUndo();
+                EditorUtility.SetDirty(catalog);
+                AssetDatabase.SaveAssets();
+            }
+
+            var shop = safeArea.Find("Shop");
+            var rows = shop != null ? shop.Find("Screen/Panel/InternRows") : null;
+            if (rows == null || rows.Find(InternNoteName) != null) return changed;
+
+            var font = shop.Find("Screen/Panel/Tabs/RunTab/Label")?.GetComponent<TMPro.TMP_Text>().font;
+            var note = GrayboxSetup.CreateHudText(rows, InternNoteName, catalog.InternNote, 33f / 4f,
+                                                  new Color32(0xBE, 0xB4, 0xAA, 0xFF), Vector2.zero, Vector2.one);
+            if (font != null) note.font = font;
+            note.alignment = TMPro.TextAlignmentOptions.Center;
+            note.raycastTarget = false;
+            note.transform.SetSiblingIndex(0); // as linhas entram depois, no Awake da loja
+            var layout = note.gameObject.AddComponent<UnityEngine.UI.LayoutElement>();
+            layout.minHeight = layout.preferredHeight = InternNoteHeight;
+            layout.flexibleHeight = 0;
+            note.gameObject.SetActive(false);
+            GrayboxSetup.SetReferences(shop.GetComponent<ShopView>(), ("internNote", note));
+            Debug.Log("[Setup] LOJA → ESTAGIÁRIO: \"Ele minera enquanto você está fora.\" no alto (M9l E2, D-377).");
+            return true;
         }
 
         // ── Catálogo ─────────────────────────────────────────────────────────────────────────────────────────────
@@ -47,7 +104,7 @@ namespace MinersIdle.EditorTools
 
             // A linha "Em breve" do Estagiário (D-42) vira a compra de verdade (500 no GDD v7).
             var entries = so.FindProperty("entries");
-            SerializedProperty pickaxe = null, speed = null, mining = null;
+            SerializedProperty pickaxe = null, speed = null, mining = null, critical = null;
             for (int i = 0; i < entries.arraySize; i++)
             {
                 var entry = entries.GetArrayElementAtIndex(i);
@@ -67,6 +124,7 @@ namespace MinersIdle.EditorTools
                 if (id == UpgradeId.Pickaxe) pickaxe = entry;
                 else if (id == UpgradeId.Speed) speed = entry;
                 else if (id == UpgradeId.Mining) mining = entry;
+                else if (id == UpgradeId.Critical) critical = entry;
             }
 
             // D-207: as duas Picaretas contam o nível a partir de 1 (nível 1 = sem compra), como no GDD do Apellon.
@@ -86,6 +144,12 @@ namespace MinersIdle.EditorTools
                 AddUpgrade(intern, UpgradeId.InternPickaxe, "Picareta", "Dano {0} » {1}", ShopCatalog.EffectStyle.Number, pickaxe);
                 AddUpgrade(intern, UpgradeId.InternSpeed, "Velocidade", "Golpe a cada {0} » {1}", ShopCatalog.EffectStyle.Seconds, speed);
                 AddUpgrade(intern, UpgradeId.InternMining, "Mineração", "Lascas {0} » {1}", ShopCatalog.EffectStyle.BonusPercent, mining); // D-209: online e offline
+                changed = true;
+            }
+            // M9l E1 (GDD v8.4, D-368): o Crítico dele, com a arte do Crítico do anão. Some nos balanços sem a linha.
+            if (!HasUpgrade(intern, UpgradeId.InternCritical))
+            {
+                AddUpgrade(intern, UpgradeId.InternCritical, "Crítico", "Chance {0} » {1}", ShopCatalog.EffectStyle.ChancePercent, critical);
                 changed = true;
             }
 
@@ -122,8 +186,15 @@ namespace MinersIdle.EditorTools
             so.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(catalog);
             AssetDatabase.SaveAssets();
-            Debug.Log("[Setup] Permanentes na loja: Treinar/Promoção (M7, E3, D-174), Dedo Fogoso/Atalho (M9d E1) e " +
-                      "Tempo Curto/Bombardeador/Olho Treinado (M9j E3).");
+            Debug.Log("[Setup] Loja: Treinar/Promoção (M7, E3, D-174), Dedo Fogoso/Atalho (M9d E1), " +
+                      "Tempo Curto/Bombardeador/Olho Treinado (M9j E3) e o Crítico do estagiário (M9l E1).");
+        }
+
+        static bool HasUpgrade(SerializedProperty entries, UpgradeId id)
+        {
+            for (int i = 0; i < entries.arraySize; i++)
+                if ((UpgradeId)entries.GetArrayElementAtIndex(i).FindPropertyRelative("upgrade").enumValueIndex == id) return true;
+            return false;
         }
 
         static bool MarkLevelFromOne(SerializedProperty entries, UpgradeId id)

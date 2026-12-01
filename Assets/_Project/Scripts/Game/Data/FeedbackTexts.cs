@@ -91,6 +91,10 @@ namespace MinersIdle.Game
         [Tooltip("{0} = o teto (6 h).")]
         [TextArea, SerializeField] string offlineCappedNoteFormat;
         [SerializeField] string offlineCollect;
+        [Tooltip("M9l E3 (D-378): o botão que coleta em dobro depois do anúncio.")]
+        [SerializeField] string offlineCollectDouble;
+        [Tooltip("A recompensa no anúncio do ×2: {0} = as lascas em dobro.")]
+        [SerializeField] string offlineDoubleRewardFormat;
         [Tooltip("M9c E4: a linha dos andares que ele desceu sozinho (só aparece com descida).")]
         [SerializeField] string offlineFloorsLabel;
         [Tooltip("{0} = o andar em que o jogador saiu; {1} = o andar da volta.")]
@@ -197,6 +201,8 @@ namespace MinersIdle.Game
         public string OfflineNoteFormat => offlineNoteFormat;
         public string OfflineCappedNoteFormat => offlineCappedNoteFormat;
         public string OfflineCollect => offlineCollect;
+        public string OfflineCollectDouble => offlineCollectDouble;
+        public string OfflineDoubleRewardFormat => offlineDoubleRewardFormat;
         public string OfflineFloorsLabel => offlineFloorsLabel;
         public string OfflineFloorsFormat => offlineFloorsFormat;
         public string OfflineDescentNoteFormat => offlineDescentNoteFormat;

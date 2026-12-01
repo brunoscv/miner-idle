@@ -58,6 +58,8 @@ MonoBehaviour:
   offlineNoteFormat: "Ele minerou no andar {0} enquanto voc\xEA esteve fora."
   offlineCappedNoteFormat: "Ele minera no m\xE1ximo {0} com o jogo fechado."
   offlineCollect: COLETAR
+  offlineCollectDouble: "\xD72"
+  offlineDoubleRewardFormat: 'Lascas em dobro: +{0}'
   offlineFloorsLabel: Andares
   offlineFloorsFormat: "{0} \xBB {1}"
   offlineDescentNoteFormat: "Ele desceu do andar {0} ao {1} enquanto voc\xEA esteve fora."
@@ -88,7 +90,7 @@ MonoBehaviour:
   versionContinue: CONTINUAR
   backAgainNotice: Toque de novo para sair
   exitTitle: SAIR DO JOGO?
-  exitInternFormat: "O estagi\xE1rio continua minerando com o jogo fechado: at\xE9 {0} de offline."
+  exitInternFormat: "O estagi\xE1rio minera com o jogo fechado: at\xE9 {0} de offline."
   exitNoIntern: "Sem o estagi\xE1rio, nada \xE9 minerado com o jogo fechado. Ele aparece na LOJA."
   exitSaved: O progresso fica salvo.
   exitStay: FICAR

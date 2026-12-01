@@ -1,7 +1,7 @@
 # Guia de balanceamento — onde ficam as fórmulas e como mexer
 
 > Para quem vai testar e ajustar a jogabilidade (custos, danos, tempos) sem precisar ler o código todo.
-> Escrito em 2026-11-19 com o jogo no GDD v8.2; **atualizado em 2026-11-25 para o GDD v8.4** (M9j, bloco 1: balanço ativo `Balance_GDD_v84`; M9k, bloco 2: lascas pelo dano, pagas a cada golpe). Os blocos 3 a 7 do v8.4 (estagiário só offline, bomba, raro e anúncios, tiers, automação) ainda não entraram: onde o guia fala deles, vale o v8.2.
+> Escrito em 2026-11-19 com o jogo no GDD v8.2; **atualizado em 2026-11-25 para o GDD v8.4** (M9j, bloco 1: balanço ativo `Balance_GDD_v84`; M9k, bloco 2: lascas pelo dano, pagas a cada golpe) e **em 2026-12-01** para o bloco 3 (M9l: o estagiário só no offline, com o Crítico dele e o COLETAR ×2). Os blocos 4 a 7 do v8.4 (bomba, raro e anúncios, tiers, automação) ainda não entraram: onde o guia fala deles, vale o v8.2.
 
 ## 1. Resumo em 30 segundos
 
@@ -107,8 +107,8 @@ Exemplo da Picareta (dano / custo da próxima): 0 compras → 2 / 5 · 5 → 3,4
 
 | Funcionalidade | Fórmula | Campos (valor atual) | Código |
 |---|---|---|---|
-| **Lascas de um golpe** (v8.4) | `min(dano, vida que restava) × (lascas do cristal ÷ vida dele) × multiplicador de lascas`, na hora do golpe; vale para o golpe do anão, do estagiário na tela e da bomba (D-373). O dano além da vida não paga; o multiplicador é o **de agora** (uma carta ou compra vale já no golpe seguinte) | (vem da vida, §4.1, e do multiplicador abaixo) | `MiningSimulation.PayHit` |
-| **Multiplicador de lascas** | `1 + Mining.Effect × n + Coração Ardente + Mineração do estagiário` × cartas/anúncios | **Mining**: Effect 0,1 (+10%/nível) · Max 200 (sem teto além do nível máximo) | `MinerStats.Compute` |
+| **Lascas de um golpe** (v8.4) | `min(dano, vida que restava) × (lascas do cristal ÷ vida dele) × multiplicador de lascas`, na hora do golpe; vale para o golpe do anão e da bomba (D-373); no v8.4 o estagiário não bate com o jogo aberto (D-354), e nos balanços antigos o golpe dele também paga. O dano além da vida não paga; o multiplicador é o **de agora** (uma carta ou compra vale já no golpe seguinte) | (vem da vida, §4.1, e do multiplicador abaixo) | `MiningSimulation.PayHit` |
+| **Multiplicador de lascas** | `1 + Mining.Effect × n + Coração Ardente` × cartas/anúncios; a Mineração do estagiário **não** entra com o jogo aberto no v8.4 (só vale no offline, D-354; nos balanços antigos ainda soma, D-209) | **Mining**: Effect 0,1 (+10%/nível) · Max 200 (sem teto além do nível máximo) | `MinerStats.Compute` |
 | **Custo da Mineração** | `10 × 2,5^n` | **Mining**: Base Cost 10 · Cost Growth 2,5 | |
 | **Chance de crítico** | `Crit Chance + Critical.Effect × n + Dedos Nervosos + cartas/anúncios` (máx. do v8.4: 50% + 50% = 100%) | **Crit Chance** 0 · **Critical**: Effect 0,01 · Max 50 | `MiningSimulation.CritChance` |
 | **Custo do Crítico** | `10 × 2,5^n` | **Critical**: Base Cost 10 · Cost Growth 2,5 | |
@@ -116,24 +116,26 @@ Exemplo da Picareta (dano / custo da próxima): 0 compras → 2 / 5 · 5 → 3,4
 
 ### 4.4 Estagiário (2º minerador)
 
+No v8.4 (**Intern Offline Only** ligado no `Balance_GDD_v84`, M9l) ele **só trabalha com o app fechado**: com o jogo aberto não aparece, não bate e as melhorias dele não valem (D-354). Tudo desta seção é o que ele leva para o offline (§4.5). Desligar o campo volta ao estagiário na tela dos balanços antigos.
+
 | Funcionalidade | Fórmula | Campos (valor atual) |
 |---|---|---|
 | **Contratar** | compra única, desde o andar 1 (**Intern Floor** 1) | **Intern**: Base Cost 500 · Max 1 (0 = sem estagiário) |
 | **Dano dele** | `Intern Pickaxe.Effect × Intern Pickaxe Damage Growth^n × (1 + Treinar)` | **Intern Pickaxe**: Effect 5 · **Intern Pickaxe Damage Growth** 2 |
 | Custo da Picareta dele | `50 × 1,5^n`, máx. 100 | **Intern Pickaxe**: Base Cost 50 · Cost Growth 1,5 |
 | **Intervalo dele** | `max(Min Hit Interval, Hit Interval − Intern Speed.Effect × n)`; no piso, MÁX | **Intern Speed**: Effect 0,01 · custo `50 × 2,5^n` · máx. 100 |
-| **Mineração dele** | +Effect nas lascas (online soma no multiplicador do anão; offline multiplica o que ele traz) | **Intern Mining**: Effect 0,1 · custo `50 × 2,5^n` · máx. 100 (+1000%) |
+| **Mineração dele** | +Effect no que ele traz do offline (no v8.4, não soma no jogo aberto) | **Intern Mining**: Effect 0,1 · custo `50 × 2,5^n` · máx. 100 (+1000%) |
+| **Crítico dele** (M9l, D-368) | chance = `Intern Critical.Effect × n` (máx. 50%); no offline, entra como média: `dano × (1 + chance × (Crit Multiplier − 1))`, com o ×1,5 de base e **sem** o Dedo Fogoso (D-354). Com 50%: ×1,25 | **Intern Critical**: Effect 0,01 · custo `20 × 2,5^n` · máx. 50 |
 
-O Crítico dele (`20 × 2,5^n`, +1%, 50) entra no bloco 3, com o estagiário só offline (D-368).
-
-Código: `InternStats.Compute`. O crítico e o Sangue da Montanha **não** valem para ele.
+Código: `InternStats.Compute` (e `InternStats.OfflineDamage` para a média). O crítico do anão e o Sangue da Montanha **não** valem para ele.
 
 ### 4.5 Offline (app fechado)
 
 | Funcionalidade | Fórmula | Campos (valor atual) |
 |---|---|---|
 | Teto de tempo que conta | 4 h; 6 h depois de chegar ao andar 20; + horas dos anúncios ativos ao fechar, até o teto dos anúncios | **Offline Max Hours** 4 · **Offline Deep Hours** 6 · **Offline Deep Floor** 20 · **Ad Offline Cap Hours** 8 |
-| O que rende | só o estagiário minera: cristais = tempo ÷ (corrida + ⌈vida ÷ dano⌉ golpes); cada cristal rende as lascas dele inteiro (no v8.4, a vida) × Mineração dele | (vem das linhas do estagiário) |
+| O que rende | só o estagiário minera: cristais = tempo ÷ (corrida + ⌈vida ÷ dano médio⌉ golpes); cada cristal rende as lascas dele inteiro (no v8.4, a vida) × Mineração dele. O dano médio leva o Crítico dele (§4.4) | (vem das linhas do estagiário) |
+| COLETAR ×2 (M9l, D-360, D-378) | depois do anúncio (simulado, 30 s), entram `2 ×` as lascas da volta; os andares descidos e os raros não dobram. Só no balanço com o estagiário só offline | — (o 2 é do código: `OfflineReturnScreen`) |
 
 Código: `OfflineMining.cs`.
 

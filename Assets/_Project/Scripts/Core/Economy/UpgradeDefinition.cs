@@ -39,6 +39,11 @@ namespace MinersIdle.Core
         InternSpeed,
         /// <summary>Mineração do estagiário (§5.4): fração a mais de lascas por nível, só no offline (D-166; GDD v7: 1 = +100%).</summary>
         InternMining,
+        /// <summary>
+        /// Crítico do estagiário (GDD v8.4, M9l, D-368): chance a mais por nível (0,01). Ele só trabalha offline, onde o
+        /// crítico entra como média do dano (D-354). No fim do enum para não mudar a numeração das outras.
+        /// </summary>
+        InternCritical,
     }
 
     /// <summary>Como o custo cresce a cada compra (E3b do M8, D-143). O nível é o número de compras feitas (D-38).</summary>

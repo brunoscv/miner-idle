@@ -85,7 +85,7 @@ MonoBehaviour:
   - locked: 0
     upgrade: 7
     title: "Estagi\xE1rio"
-    effectFormat: Um ajudante que minera junto
+    effectFormat: "Minera enquanto voc\xEA est\xE1 fora"
     style: 0
     iconColor: {r: 0.61960787, g: 0.61960787, b: 0.61960787, a: 1}
     icon: {fileID: 21300000, guid: 7d0c49568ce7df744b9d1fc7e04e6e96, type: 3}
@@ -261,6 +261,7 @@ MonoBehaviour:
   quickLevelFormat: Nv {0}
   quickUpgrades: 00000000010000000200000006000000i
   internTabLabel: "ESTAGI\xC1RIO"
+  internNote: "Ele minera enquanto voc\xEA est\xE1 fora."
   internEntries:
   - locked: 0
     upgrade: 8
@@ -290,5 +291,15 @@ MonoBehaviour:
     iconColor: {r: 0.7607843, g: 0.23529412, b: 1, a: 1}
     icon: {fileID: 21300000, guid: 5ba7230256d10df459817cd45d3ebb99, type: 3}
     frame: {fileID: 21300000, guid: dce503ea852bfdb4ebe2a7963a1bf3b2, type: 3}
+    boughtLabel: 
+    levelFromOne: 0
+  - locked: 0
+    upgrade: 11
+    title: "Cr\xEDtico"
+    effectFormat: "Chance {0} \xBB {1}"
+    style: 3
+    iconColor: {r: 0.84705883, g: 0.25882354, b: 0.20784314, a: 1}
+    icon: {fileID: 21300000, guid: 50cf080a7cf7fb1479b0aca7996f35fe, type: 3}
+    frame: {fileID: 21300000, guid: ebff602741998a844b5753ab6768ee06, type: 3}
     boughtLabel: 
     levelFromOne: 0

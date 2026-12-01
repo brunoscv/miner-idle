@@ -495,6 +495,31 @@ Plano do [M9k](Marco%209k%20-%20Lascas%20pelo%20dano.md) aprovado pelo Bruno com
 | **D-375** | **Sem número "+N" de lascas por golpe (P3):** o contador de LASCAS e a lasca voando mostram o ganho; ficam os números do dano do estagiário e da bomba, como hoje. | M9k, D-346 |
 | **D-376** | **M9k aprovado (bloco 2 do GDD v8.4)** em 2026-11-25, depois da subida do Bruno do andar 1 ao 20 sem DBG ("Subi, aprovo o M9k"): no `Balance_GDD_v84` as lascas do cristal são a vida dele, pagas a cada golpe (anão, estagiário na tela e bomba) pelo dano causado, vezes o multiplicador da hora; a quebra conta e não paga; a lasca voa no ritmo da D-374. Os testes automáticos que medem o pagamento na quebra seguem para a bateria do fim do v8.4. Próximo: o plano do bloco 3 (estagiário só offline). | M9k |
 
+### 1.21 Marco 9l — estagiário offline, em 2026-11-26
+
+Plano do [M9l](Marco%209l%20-%20Estagiario%20offline.md) aprovado pelo Bruno com as duas recomendações ("Aprovo as 2").
+
+| ID | Decisão | Base |
+|---|---|---|
+| **D-377** | **O estagiário que não aparece se explica na LOJA (P1):** uma linha no topo da seção dele, "Ele minera enquanto você está fora." (texto em dados). Nada no HUD; a tela de sair do jogo e o "Bem-vindo de volta" já falam dele. | M9l, D-354 |
+| **D-378** | **COLETAR ×2 na volta do offline (P2):** dois botões lado a lado, COLETAR e ×2 com o ícone de AD (no estilo do botão AD). O ×2 abre o anúncio simulado (D-218, D-360); no RECOMPENSA entra o dobro **das lascas** (os andares descidos e os raros não dobram) e o modal fecha. Fechar o app no meio do anúncio não perde nada: a volta continua esperando. Sem limite por dia por enquanto (o limite, se precisar, vem com o SDK). | M9l, D-360 |
+| **D-387** | **M9l aprovado (bloco 3 do GDD v8.4)** em 2026-12-01, depois da subida do Bruno do andar 1 ao 20 ("fiz a subida, aprovado, segue"): no `Balance_GDD_v84` o estagiário só trabalha com o app fechado (não aparece nem bate, e as melhorias dele não valem online), tem a linha de Crítico (média no offline) e a volta do offline tem o COLETAR ×2 com o anúncio simulado. Os testes automáticos que medem o estagiário online seguem para a bateria do fim do v8.4. Próximo: o [M9m](Marco%209m%20-%20Arte%20nova%20do%20Apellon.md) (D-379), antes do bloco 4. | M9l |
+
+### 1.22 Marco 9m — a arte nova do Apellon, em 2026-12-01
+
+Plano do [M9m](Marco%209m%20-%20Arte%20nova%20do%20Apellon.md): o Bruno respondeu P1…P8 no mesmo dia. Mudaram da recomendação a P2 (a sombra da bomba), a P3 (a terra dos cristais como no arquivo) e a P7 (a parede da descida é regra, não só visual).
+
+| ID | Decisão | Base |
+|---|---|---|
+| **D-379** | **Quando entra o M9m (P1):** depois do M9l aprovado e antes do bloco 4 do v8.4 (a bomba). | M9m |
+| **D-380** | **A sombra das bombas (P2, Bruno: "a sombra da bomba só aparece na exibição delas nos botões, menu, loja"):** os desenhos novos vêm sem sombra. Onde a bomba é **exibida** (a faixa, a linha Bomba do descanso, menus e lojas), o jogo põe embaixo a sombra do `icon_bomb` antigo (`#202E37`, 2 linhas, na largura do desenho). A bomba **lançada** até os cristais vai **sem sombra**. | M9m, D-240, D-315 |
+| **D-381** | **Os cristais com o chãozinho como no arquivo (P3, Bruno: "pode usar exatamente como está no arquivo"):** a folha nova entra inteira, com a terra nas cores do desenho (não segue o chão do andar nem escurece com ele). A sombra oval gerada sai de baixo do cristal (o desenho não tem sombra; a terra assenta). As cores dos cristais não mudam (são as da D-299). | M9m, D-299 |
+| **D-382** | **O escurecimento dos andares 1–10 (P4):** o `ground_01_set` dá o chão (tiles 2–7) e a parede (tiles 0–1) do bioma 1; a linha clara nos andares 1–3, a do meio nos 4–7 e a escura nos 8–10; por cima, **−3% de luz por andar** (o 10 com ~73%) no chão, na parede e na névoa, trocado durante a transição. Do 11 em diante como hoje; se o 11 ficar mais claro que o 10, ganha o mesmo fator. | M9m, D-145, D-176 |
+| **D-383** | **A tela do descanso (P5):** a arte `rest_screen` em 4× na largura, o resto da tela em `#090A14`; as Zs desenhadas ficam e as letras animadas do jogo saem; entra e sai com fade no mesmo 1,5 s, e um toque pula. Pedir ao Apellon as Zs numa camada à parte, para o ZZZ voltar a ser animado (GDD v8.4 §7.4). | M9m, D-279 |
+| **D-384** | **O corte do anão do Apellon (P6, Bruno: "faz do jeito que você cortou, depois modificamos o que ficar ruim"):** `miner-Sheet` em 18 quadros de 36×48: 0–12 a corrida em ciclo, 13–17 o golpe com o impacto no 16, no relógio do jogo (D-126). O corpo mede 1,32 m na tela. Sem as variações de cor (D-76) por enquanto. | M9m, D-75, D-126 |
+| **D-385** | **A parede da descida é regra (P7, Bruno: "ela é o dobro da vida dos cristais atuais do andar"; revê a D-248, que tirou a parede do v7):** ao tocar DESCER, uma parede de cristal aparece à frente e o anão precisa quebrá-la antes da transição. **Vida = 2 × a vida do cristal base do andar em que ele está** (o que está deixando). Como um cristal do v8.4: **cada golpe paga o dano em lascas** (com os multiplicadores, D-348), o crítico vale e **a bomba atinge** a parede (a % sobre a vida dela). Não conta na barra (que já está cheia), não é raro nem tier. Vale no DESCER e no avanço automático; **no offline, cada andar descido custa também a parede** (golpes do estagiário pela vida dela, e ela paga as lascas dele). Os andares pulados no começo do dia (D-362, bloco 7) não têm parede. Nome no projeto: **"parede da descida"** (no GDD, "parede de cristal" é o tier 3). A arte é o `crystal_wall`, recolorido pela cor do cristal do bioma. | M9m, GDD v8.4 §3.1 |
+| **D-386** | **O tier 2 nas 5 cores (P8):** as outras 4 cores saem da azul pela troca de rampa da folha (como o raro dourado, D-302), numa folha `crystal_tier2.png` de 5 linhas, guardada para o bloco 6; 1,5× o cristal base na tela. | M9m, D-302, D-349 |
+
 ## 2. Aguardando aprovação do Bruno (ordenadas pelo que bloqueiam)
 
 Legenda: **Bloq.** = bloqueia a partir de qual marco · **Rec.** = recomendação.

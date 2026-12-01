@@ -69,6 +69,8 @@ namespace MinersIdle.UI
         [SerializeField] TMP_Text internTabLabel;
         [SerializeField] GameObject internTabBadge;
         [SerializeField] Transform internRowsParent;
+        [Tooltip("M9l (D-377): \"Ele minera enquanto você está fora.\" no alto da aba dele, só quando ele trabalha offline.")]
+        [SerializeField] TMP_Text internNote;
 
         readonly List<UpgradeRowView> _rows = new List<UpgradeRowView>();
         readonly List<UpgradeRowView> _internRows = new List<UpgradeRowView>();
@@ -88,6 +90,8 @@ namespace MinersIdle.UI
         public bool IsInternTabShown => internTabButton.gameObject.activeSelf;
         public bool IsInternTabBadgeShown => internTabBadge.activeSelf;
         public bool IsInternListShown => internRowsParent.gameObject.activeInHierarchy;
+        /// <summary>A nota da D-377 está na aba dele (M9l).</summary>
+        public bool IsInternNoteShown => internNote != null && internNote.gameObject.activeInHierarchy;
         public string RedBalanceText => redBalanceValue.text;
         public bool IsConsultNoteShown => consultNote != null && consultNote.gameObject.activeInHierarchy;
         float _scrollTop;
@@ -118,6 +122,7 @@ namespace MinersIdle.UI
             runTabLabel.text = catalog.RunTabLabel;
             permanentsTabLabel.text = catalog.PermanentsTabLabel;
             internTabLabel.text = catalog.InternTabLabel;
+            if (internNote != null) internNote.text = catalog.InternNote;
             ShowTab(Tab.Run);
             screen.SetActive(false);
         }
@@ -251,6 +256,7 @@ namespace MinersIdle.UI
             bool anyRun = AnyPurchasable(simulation, _rows);
             // A aba dele só existe com ele contratado (D-170); antes, as compras dele nem aparecem (Purchases.Blocked).
             bool internShown = simulation.IsInternHired && _internRows.Count > 0;
+            if (internNote != null) SetActive(internNote.gameObject, simulation.Rules.InternOfflineOnly);
             bool anyIntern = internShown && AnyPurchasable(simulation, _internRows);
             bool anyPermanent = false, hasPermanents = false;
             foreach (var row in _permanentRows)

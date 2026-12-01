@@ -9,8 +9,9 @@ namespace MinersIdle.Core
     /// </summary>
     public readonly struct InternStats
     {
-        public InternStats(bool isHired, double damage, double hitInterval, double offlineRewardMultiplier)
+        public InternStats(bool isHired, double damage, double hitInterval, double offlineRewardMultiplier, double critChance = 0)
         {
+            CritChance = Math.Max(0, Math.Min(1, critChance));
             IsHired = isHired;
             Damage = damage;
             HitInterval = hitInterval;
@@ -28,6 +29,15 @@ namespace MinersIdle.Core
         /// entra somada na dos cristais do anão (<see cref="MinerStats.RewardMultiplier"/>, D-209).
         /// </summary>
         public double OfflineRewardMultiplier { get; }
+
+        /// <summary>A chance de crítico dele (GDD v8.4, M9l, D-368): a linha Crítico do estagiário, 0 a 1.</summary>
+        public double CritChance { get; }
+
+        /// <summary>
+        /// O dano médio dele no offline (D-354): <c>dano × (1 + chance × (crítico − 1))</c>, com o multiplicador de crítico de
+        /// base do balanço (1,5) e sem o Dedo Fogoso. Sem a linha de Crítico, o dano.
+        /// </summary>
+        public double OfflineDamage(double critMultiplier) => Damage * (1 + CritChance * Math.Max(0, critMultiplier - 1));
 
         /// <summary>
         /// Fórmulas (GDD v7 §5.4, D-205, D-165): dano = Picareta.efeito × crescimento^(nível − 1) (5 × 2^(nível − 1)), com o
@@ -62,8 +72,8 @@ namespace MinersIdle.Core
                 rules.HitInterval - economy.Get(UpgradeId.InternSpeed).Effect * Level(UpgradeId.InternSpeed));
 
             double offline = 1 + economy.Get(UpgradeId.InternMining).Effect * Level(UpgradeId.InternMining);
-
-            return new InternStats(hired, damage, interval, offline);
+            double crit = economy.Get(UpgradeId.InternCritical).Effect * Level(UpgradeId.InternCritical);
+            return new InternStats(hired, damage, interval, offline, crit);
         }
     }
 }

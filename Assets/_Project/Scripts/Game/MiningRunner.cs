@@ -259,12 +259,13 @@ namespace MinersIdle.Game
 
         /// <summary>
         /// COLETAR do "Bem-vindo de volta" (M9, E2, D-197): as lascas da volta entram e o jogo grava na hora, para que
-        /// fechar logo depois não as traga de novo. Devolve quanto entrou.
+        /// fechar logo depois não as traga de novo. Devolve quanto entrou. M9l E3: o ×2 do anúncio passa
+        /// <paramref name="multiplier"/> 2 (D-378).
         /// </summary>
-        public double CollectOffline()
+        public double CollectOffline(double multiplier = 1)
         {
             if (Simulation == null) return 0;
-            double shards = Simulation.CollectOffline();
+            double shards = Simulation.CollectOffline(multiplier);
             if (shards > 0) SaveNow();
             return shards;
         }

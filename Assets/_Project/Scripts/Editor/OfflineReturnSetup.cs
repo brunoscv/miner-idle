@@ -33,6 +33,9 @@ namespace MinersIdle.EditorTools
         const float ShardIconSize = 14f;
         const float ButtonWidth = 100f;
         const float ButtonHeight = 26f;
+        const float DoubleWidth = 64f; // M9l E3: o ×2 ao lado do COLETAR (100 + 6 + 64 nos 220 do painel)
+        const float ButtonGap = 6f;
+        const float DoubleIconSize = 14f;
 
         // As mesmas fontes e tamanhos do modal de Descansar.
         const float SmallText = 33f / 4f;
@@ -195,6 +198,77 @@ namespace MinersIdle.EditorTools
             row.SetActive(false);
             GrayboxSetup.SetReferences(view, ("floorsRow", row), ("floorsLabel", label), ("floorsValue", value));
             Debug.Log("[Setup] \"Bem-vindo de volta\": a linha dos andares que ele desceu (M9c E4).");
+            return true;
+        }
+
+        /// <summary>
+        /// M9l E3 (D-360, D-378): o COLETAR e o ×2 lado a lado. O ×2 é a madeira do botão AD, com a TV e "×2" em âmbar; abre
+        /// o anúncio simulado e coleta em dobro no RECOMPENSA. Os dois ficam numa fileira centrada: nos balanços sem o ×2
+        /// (o estagiário na tela), o COLETAR volta ao meio sozinho. Roda depois do <see cref="AdSetup"/>, que cria o anúncio.
+        /// </summary>
+        internal static bool EnsureDoubleButton()
+        {
+            var safeArea = GameObject.Find("SafeArea")?.transform;
+            var view = safeArea != null ? safeArea.Find(ModalName)?.GetComponent<OfflineReturnScreen>() : null;
+            var ad = safeArea != null ? safeArea.Find(AdSetup.ScreenName)?.GetComponent<SimulatedAdScreen>() : null;
+            var texts = AssetDatabase.LoadAssetAtPath<FeedbackTexts>(TextsPath);
+            if (view == null || ad == null || texts == null) return false;
+            bool changed = EnsureDoubleTexts(texts);
+
+            var serialized = new SerializedObject(view);
+            if (serialized.FindProperty("doubleButton").objectReferenceValue != null) return changed;
+            var collect = serialized.FindProperty("collectButton").objectReferenceValue as Button;
+            var normal = Load(Wood("buttons/button_square_normal"));
+            if (collect == null || normal == null) return changed;
+            _font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(UiSkinSetup.GameFontPath);
+
+            var buttons = collect.transform.parent;
+            if (!buttons.TryGetComponent<HorizontalLayoutGroup>(out var row))
+                row = buttons.gameObject.AddComponent<HorizontalLayoutGroup>();
+            row.childAlignment = TextAnchor.MiddleCenter;
+            row.spacing = ButtonGap;
+            row.childControlWidth = row.childControlHeight = false;
+            row.childForceExpandWidth = row.childForceExpandHeight = false;
+
+            var go = new GameObject("Double", typeof(RectTransform), typeof(Image), typeof(Button),
+                                    typeof(HorizontalLayoutGroup));
+            go.transform.SetParent(buttons, false);
+            ((RectTransform)go.transform).sizeDelta = new Vector2(DoubleWidth, ButtonHeight);
+            var image = go.GetComponent<Image>();
+            image.sprite = normal;
+            image.type = Image.Type.Sliced;
+            var button = go.GetComponent<Button>();
+            button.targetGraphic = image;
+            button.transition = Selectable.Transition.SpriteSwap;
+            button.spriteState = new SpriteState { pressedSprite = Load(Wood("buttons/button_square_pressed")) };
+            var inner = go.GetComponent<HorizontalLayoutGroup>();
+            inner.childAlignment = TextAnchor.MiddleCenter;
+            inner.spacing = 3f;
+            inner.childControlWidth = inner.childControlHeight = true;
+            inner.childForceExpandWidth = inner.childForceExpandHeight = false;
+
+            var tv = AssetDatabase.LoadAssetAtPath<Sprite>(AdSetup.AdIconPath);
+            if (tv != null) HudSkinSetup.Icon(go.transform, tv, DoubleIconSize, layout: true);
+            var label = Text(go.transform, "Label", SmallText, HudSkinSetup.LabelColor, TextAlignmentOptions.Center, _font);
+            label.text = texts.OfflineCollectDouble;
+
+            GrayboxSetup.SetReferences(view, ("doubleButton", button), ("doubleLabel", label), ("rewardedAd", ad));
+            EditorUtility.SetDirty(view);
+            Debug.Log("[Setup] \"Bem-vindo de volta\": o COLETAR ×2 com o anúncio (M9l E3, D-378).");
+            return true;
+        }
+
+        /// <summary>Os textos do ×2 nos textos do feedback, só se ainda não existirem.</summary>
+        static bool EnsureDoubleTexts(FeedbackTexts texts)
+        {
+            if (!string.IsNullOrEmpty(texts.OfflineCollectDouble)) return false;
+            var so = new SerializedObject(texts);
+            so.FindProperty("offlineCollectDouble").stringValue = "×2";
+            so.FindProperty("offlineDoubleRewardFormat").stringValue = "Lascas em dobro: +{0}";
+            so.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(texts);
+            AssetDatabase.SaveAssets();
+            Debug.Log("[Setup] Textos do COLETAR ×2 (M9l E3).");
             return true;
         }
 

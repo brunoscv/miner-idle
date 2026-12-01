@@ -23,9 +23,21 @@ namespace MinersIdle.EditorTools
             ("Promote", "promote", "Promoção"),
         };
 
-        const string SummaryFormat = "Estagiário: {0} · dano {1} · intervalo {2} · golpes {3}\n" +
-                                     "Picareta {4} · Velocidade {5} · Mineração {6} (offline ×{9})\n" +
+        const string SummaryFormat = "Estagiário: {0} · dano {1} (médio offline {12}) · intervalo {2} · golpes {3}\n" +
+                                     "Picareta {4} · Velocidade {5} · Mineração {6} (offline ×{9}) · Crítico {10} ({11})\n" +
                                      "Treinar {7} · Promoção {8}";
+
+        /// <summary>M9l E1: o resumo de antes ganha o Crítico dele e o dano médio do offline ({10}…{12}).</summary>
+        static bool EnsureCriticalSummary(InternDebugPanel panel)
+        {
+            var so = new UnityEditor.SerializedObject(panel);
+            var format = so.FindProperty("summaryFormat");
+            if (format.stringValue.Contains("{12}")) return false;
+            format.stringValue = SummaryFormat;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            Debug.Log("[Setup] DBG → Estagiário: o Crítico dele e o dano médio do offline (M9l E1).");
+            return true;
+        }
 
         static readonly Color TextColor = new Color32(0xF5, 0xF7, 0xF8, 0xFF);
 
@@ -33,7 +45,9 @@ namespace MinersIdle.EditorTools
         {
             var debugPanel = Object.FindAnyObjectByType<DebugPanel>(FindObjectsInactive.Include);
             var menu = debugPanel != null ? debugPanel.transform.Find(DebugPanelSetup.InternMenuName) : null;
-            if (menu == null || menu.GetComponent<InternDebugPanel>() != null) return false;
+            if (menu == null) return false;
+            var existing = menu.GetComponent<InternDebugPanel>();
+            if (existing != null) return EnsureCriticalSummary(existing);
 
             var grid = menu.Find("Content/Buttons");
             var references = new System.Collections.Generic.List<(string, Object)>

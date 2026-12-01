@@ -161,10 +161,13 @@ namespace MinersIdle.Core
         /// <summary>Uma volta com 60 s ou mais fora (D-195): as lascas esperam o COLETAR (D-197).</summary>
         internal void AddPendingOffline(OfflineReport report) => PendingOffline = PendingOffline.Add(report, Cave);
 
-        /// <summary>COLETAR: as lascas da volta entram como as do offline direto; devolve quanto entrou.</summary>
-        internal double CollectPendingOffline()
+        /// <summary>
+        /// COLETAR: as lascas da volta entram como as do offline direto; devolve quanto entrou. M9l E3 (D-378): o ×2 do
+        /// anúncio passa <paramref name="multiplier"/> 2 e só as lascas dobram.
+        /// </summary>
+        internal double CollectPendingOffline(double multiplier = 1)
         {
-            double shards = PendingOffline.Shards;
+            double shards = PendingOffline.Shards * multiplier;
             PendingOffline = default;
             if (shards > 0) AddOfflineShards(shards);
             return shards;
