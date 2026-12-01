@@ -7,27 +7,29 @@ using UnityEngine;
 namespace MinersIdle.EditorTools
 {
     /// <summary>
-    /// M9m E4 (D-382): o chão e a parede do <c>ground_01_set</c> do Apellon nos andares 1–10, e o escurecimento.
+    /// M9m E4 (D-382) e A1 (D-390): o chão e a parede do <c>ground_01_set</c> do Apellon nos andares 1–30, um tom por bioma.
     /// <list type="bullet">
-    /// <item>O set importado como pixel art e legível (a faixa e a parede são montadas no jogo, pela linha do andar).</item>
-    /// <item>O bioma 1 ganha o set: a linha clara nos andares 1–3, a do meio nos 4–7, a escura nos 8–10, e −3% de luz por
-    /// andar (o 10 com 73%).</item>
-    /// <item>Os biomas seguintes ficam como estão, mas com a luz do andar 10 (73%): sem isso o 11 ficava mais claro que o
-    /// 10 ("se o 11 ficar mais claro que o 10, ganha o mesmo fator").</item>
+    /// <item>O set importado como pixel art e legível (a faixa e a parede são montadas no jogo, pela linha do bioma).</item>
+    /// <item>Os biomas 1, 2 e 3 ganham o set: a linha clara nos andares 1–10, a do meio nos 11–20 e a escura nos 21–30,
+    /// sem escurecer andar a andar (D-390: "só muda a cada 10 andares"; o E4 trocava nos andares 4 e 8, com −3% por andar).
+    /// Esses valores são garantidos a cada setup.</item>
+    /// <item>Os biomas seguintes ficam como estão, com a luz de 73% do E4 (D-382).</item>
     /// <item>DBG → Câmera → "Chão: novo/antigo" (<see cref="GroundSetButton"/>).</item>
     /// </list>
-    /// Só preenche o que falta: um bioma com set ou luz postos à mão fica. Idempotente.
+    /// Idempotente.
     /// </summary>
     static class GroundSetSetup
     {
         internal const string SetPath = "Assets/_Project/Art/Tile/Ground/ground_01_set.png";
-        const int GroundBiome = 0;
+        /// <summary>M9m A1 (D-390): os biomas com o set, um tom cada (o claro nos andares 1–10, o médio nos 11–20, o escuro nos 21–30).</summary>
+        const int GroundBiomes = 3;
         const int LevelsPerBiome = 10;
+        /// <summary>O −3% por andar do E4 (D-382), que ficou só na luz dos biomas depois do set.</summary>
         const float LightStep = 0.03f;
         const string ButtonName = "GroundSet";
         const string ButtonLabel = "Chão: novo";
 
-        /// <summary>A luz do último andar do bioma 1, que os biomas seguintes herdam (D-382).</summary>
+        /// <summary>A luz dos biomas depois do set (D-382: a do andar 10 do E4, 73%; continua do andar 31 em diante, D-390).</summary>
         internal static float LaterBiomesLight => 1f - LightStep * (LevelsPerBiome - 1);
 
         public static void EnsureAssets()
@@ -49,12 +51,21 @@ namespace MinersIdle.EditorTools
                 var biome = AssetDatabase.LoadAssetAtPath<BiomeDefinition>(BiomeArtSetup.BiomePath(cave));
                 if (biome == null) continue;
                 var so = new SerializedObject(biome);
-                if (cave == GroundBiome)
+                if (cave < GroundBiomes)
                 {
+                    // D-390: o set com a linha do bioma, sem o −3% por andar e com a luz inteira. Garante os valores (o E4 punha
+                    // o set só no bioma 1, com a troca nos andares 4 e 8 e o −3%; os biomas 2 e 3 ficavam com 73%).
+                    if (set == null) continue;
+                    bool dirty = false;
                     var field = so.FindProperty("groundSet");
-                    if (set == null || field.objectReferenceValue != null) continue;
-                    field.objectReferenceValue = set;
-                    so.FindProperty("lightStepPerLevel").floatValue = LightStep;
+                    if (field.objectReferenceValue != set) { field.objectReferenceValue = set; dirty = true; }
+                    var row = so.FindProperty("groundSetRow");
+                    if (row.intValue != cave) { row.intValue = cave; dirty = true; }
+                    var step = so.FindProperty("lightStepPerLevel");
+                    if (!Mathf.Approximately(step.floatValue, 0f)) { step.floatValue = 0f; dirty = true; }
+                    var full = so.FindProperty("light");
+                    if (!Mathf.Approximately(full.floatValue, 1f)) { full.floatValue = 1f; dirty = true; }
+                    if (!dirty) continue;
                 }
                 else
                 {
@@ -69,7 +80,7 @@ namespace MinersIdle.EditorTools
             if (changed > 0)
             {
                 AssetDatabase.SaveAssets();
-                Debug.Log($"[Setup] Chão do ground_01_set nos andares 1–10 e a luz dos biomas seguintes: {changed} bioma(s) (M9m E4, D-382).");
+                Debug.Log($"[Setup] Chão do ground_01_set nos andares 1–30, um tom por bioma, e a luz dos biomas seguintes: {changed} bioma(s) (M9m A1, D-390).");
             }
         }
 

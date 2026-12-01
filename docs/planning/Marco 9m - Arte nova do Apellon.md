@@ -186,6 +186,65 @@ Cada etapa termina com o jogo rodando e com um botão no DBG para comparar com o
 - **Capturas:** as de cada etapa foram os testes do Bruno no Editor (E1 a E7 aprovadas). Não há captura automática da descida nova, porque a bateria fica para o fim do v8.4.
 - **A subida do andar 1 ao 12 no Moto G75** foi feita pelo Bruno em 2026-12-01: "fiz aprovado". Ele anotou correções do chão, da parede, do tom por andar e da parede de cristal, que vão para um ajuste à parte.
 
+## Ajustes depois da subida (2026-12-01)
+
+Na subida do andar 1 ao 12 no Moto G75 (M9m aprovado, D-389), o Bruno anotou quatro correções. A investigação e as respostas dele (todas com a recomendação) viraram as decisões D-390…D-393. As quatro etapas são implementadas em sequência e testadas no fim, como as do marco.
+
+**O que estava errado, e por quê:**
+
+- **O chão chapado, com as beiras finas e o miolo largo.** Os tiles do `ground_01_set` têm 16 px; os antigos (`ground_01a…e`) tinham 32. O jogo monta a faixa com tantos tiles quantos cabem a 64 px/m, então saíram 12 colunas (beira e transição com 0,25 m, 8 miolos) em vez de 6. O montinho das beiras (D-146) tem 0,5 m e caiu metade fora do desenho da beira: por isso o chão parecia plano.
+- **As listras na parede.** As peças 0 e 1 do set são a parede vista de cima: da esquerda para a direita, a rocha e a quina escura com o chão. O jogo repetia essa largura ao longo do corredor, então a quina virava uma listra a cada 0,5 m.
+- **O tom trocando nos andares 4 e 8.** Era a regra da D-382 (o tom claro nos andares 1–3, o médio nos 4–7, o escuro nos 8–10, e −3% de luz por andar). O Bruno quer a regra antiga: só muda a cada 10 andares.
+- **A parede de cristal colada no chão.** O `crystal_wall` termina num corte reto, sem a terra que os cristais da fila têm, e o chão dos andares 1–30 sobe 0,2 m em arco perto das paredes (o montinho).
+
+### A1 — Um tom por bioma nos andares 1–30 (D-390)
+
+- O `ground_01_set` passa a valer nos biomas 1, 2 e 3: o tom claro nos andares 1–10, o médio nos 11–20 e o escuro nos 21–30, sem o −3% por andar. Os cristais seguem com a cor de cada bioma (D-299).
+- `BiomeDefinition` ganha a linha fixa do set (`groundSetRow`; −1 = pela lista de antes).
+- Do andar 31 em diante, como hoje (a arte de cada bioma com a luz de 73%).
+
+### A2 — O chão com as 6 peças do Apellon (D-391)
+
+- Com o set, a faixa é sempre as 6 peças do desenho, de parede a parede: beira, transição, miolo, miolo, transição, beira (tiles 2 a 7), com 0,5 m cada no corredor de 3 m, como o chão antigo. O pixel do chão fica 2× maior que o de hoje: é o do desenho do Apellon.
+- O montinho volta a cair sobre a beira.
+
+### A3 — A parede lateral girada (D-392)
+
+- A parede do set é girada: ao longo do corredor, o desenho repete na direção em que foi feito para repetir (a do chão), e a quina escura fica no pé da parede, encostada no chão. Acima da faixa de 1 m da quina, a rocha repete espelhada (sem a quina), até o alto.
+- O pixel da parede fica igual ao do chão (32 px/m).
+
+### A4 — A terra no pé da parede de cristal (D-393)
+
+- O setup gera a parede de cristal com uma faixa de terra no pé, nas 4 cores do chãozinho dos cristais (`#4D2B32`, `#7A4841`, `#AD7757`, `#C09473`), com a borda de cima irregular e uma linha escura de contato com os cristais. Perto das paredes, a terra sobe no arco do montinho (0,2 m), para assentar a parede no chão.
+- A folha nova é a `crystal_wall_ground.png` (5 cores); a sem terra fica para comparar.
+- DBG → Andar → **"Parede de cristal: com terra/sem"**.
+- Na lista de ajustes: pedir ao Apellon a parede já com a terra, no estilo dos cristais.
+
+### Testes dos ajustes (Bruno)
+
+1. Andares 1, 5 e 10: o mesmo tom claro, sem escurecer andar a andar. No 11, o médio; no 21, o escuro (troca no escuro da transição). No 31, a arte do bioma 4, como antes.
+2. O chão tem as beiras largas com o desenho do Apellon e o montinho em cima delas; o miolo liso tem 2 peças, como antes. `DBG → Câmera → Chão` compara com o antigo.
+3. A parede não tem listras; a quina escura fica no pé dela, junto do chão.
+4. DESCER: a parede de cristal assenta numa faixa de terra que sobe nas beiras. `DBG → Andar → Parede de cristal: com terra/sem` compara com a de antes.
+
+### Como ficaram os ajustes (2026-12-01)
+
+- **A1:** `BiomeDefinition.groundSetRow` fixa a linha do set no bioma inteiro. O `GroundSetSetup` põe o set nas cavernas 1, 2 e 3 (linhas 0, 1 e 2), com `lightStepPerLevel` 0 e luz 1, e garante esses valores a cada setup.
+- **A2:** `DescentArt.FloorStrip(set, row)` monta sempre as 6 peças (tiles 2 a 7). O `DescentStage.ApplyFloorStrip` usa 6 colunas com o set, e o cálculo antigo (pelos 64 px/m) só na faixa `ground_01a…e`.
+- **A3:** `DescentArt.GroundSetWall` gira a parede numa textura de 16×128: ao longo do corredor, o comprimento do desenho (repete sem emenda); subindo, a quina escura no pé e a rocha até o tile 0, e daí para cima a rocha espelhada, sem a quina. A textura repete só em u, e o `ApplyBiome` a põe a 32 px/m nas duas direções.
+- **A4:** o `CrystalSheetSetup` gera a `crystal_wall_ground.png` (128×320, as 5 cores) a partir do `crystal_wall`. A terra tem 8 px de altura (≈ 0,2 m, como o chãozinho de um cristal da fila), com calombos de ±2 px. A borda de cima leva a linha `#4D2B32` do contato, depois a terra clara (`#C09473`, `#AD7757`), escurecendo para baixo (`#7A4841`, `#4D2B32`). Perto das paredes, sobe no arco do montinho (0,2 m em 0,5 m). A folha vai para o `DescentStage.floorWallGroundSheet`. DBG → Andar → "Parede de cristal: com terra/sem" (o menu Andar passou a ter 8 fileiras).
+- **A4, contorno e rocha (D-394):** o Bruno escolheu as sugestões 1 e 2, elas foram feitas e saíram depois de ele ver a folha: "quero só a terrinha de baixo mesmo" (a rocha atrás "ficou estranha"). A parede ficou só com a terra.
+- Compila sem erros; o setup roda duas vezes sem mudar nada na segunda.
+- Nos biomas 4 em diante o chão não tem o montinho, então a terra mais alta nas beiras fica como dois montes de terra encostados nas paredes.
+
+**Sugestões para a parede de cristal:** a 1 e a 2 foram testadas e saíram (D-394); as outras não estão decididas.
+
+1. ❌ **Contorno preto em volta da parede**, como o dos cristais da fila.
+2. ❌ **Rocha escura nas frestas** entre os cristais, para ler como uma parede que fecha o corredor.
+3. **A parede subindo do chão** quando aparece (0,3 s, com poeira nas beiras), em vez de surgir pronta.
+4. **A quebra em pedaços:** os cristais voam e a terra fica no chão por um instante. Combina com as rachaduras que o Apellon vai desenhar (item 25 da lista de ajustes).
+5. **Um brilho que corre pela parede** de tempos em tempos, como o do raro, para chamar o golpe.
+
 ## Como testar (Bruno) — ao fim de cada etapa
 
 Cena `Assets/_Project/Scenes/Game.unity`, Play no Editor (ou `Tools → Miners Idle → Build → Rodar no celular (Android)`). Antes, `Tools → Miners Idle → Projeto → Aplicar configuração do projeto`.
@@ -292,3 +351,4 @@ Total: **~23–32 h**.
 | E7 A parede da descida | ✅ aprovada pelo Bruno em 2026-12-01 | Ver "Como ficou" na E7; o que ficou dela em D-388 |
 | E8 Documentos e conferência | ✅ aprovada pelo Bruno em 2026-12-01, depois da subida no Moto G75 | Ver "Como ficou" na E8 |
 | **M9m** | ✅ **aprovado em 2026-12-01 (D-389)** | As correções que o Bruno anotou na subida vão para um ajuste à parte |
+| A1–A4 Ajustes depois da subida | ✅ aprovados pelo Bruno em 2026-12-01 ("testei, aprovado"; D-390…D-394) | Ver "Como ficaram os ajustes" |

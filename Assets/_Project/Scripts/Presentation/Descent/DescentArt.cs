@@ -198,8 +198,20 @@ namespace MinersIdle.Presentation
         /// <summary>Tiles por linha do groundSet: parede, parede, beira, transição, miolo, miolo, transição, beira, parede, parede.</summary>
         public const int GroundSetColumns = 10;
 
-        /// <summary>Os tiles do groundSet que fazem os 5 da faixa: beira (2), transição (3), miolo (4), transição (6), beira (7).</summary>
-        static readonly int[] GroundSetStrip = { 2, 3, 4, 6, 7 };
+        /// <summary>
+        /// M9m A2 (D-391): os tiles do groundSet que fazem o chão, de parede a parede, como o Apellon desenhou: beira (2),
+        /// transição (3), miolo (4), miolo (5), transição (6), beira (7).
+        /// </summary>
+        static readonly int[] GroundSetFloor = { 2, 3, 4, 5, 6, 7 };
+
+        /// <summary>Quantas peças o chão do groundSet tem na largura do corredor (D-391): 6, 0,5 m cada no de 3 m.</summary>
+        public static int GroundSetFloorColumns => GroundSetFloor.Length;
+
+        /// <summary>M9m A3 (D-392): os pixels por metro da parede do groundSet, iguais aos do chão (16 px em 0,5 m).</summary>
+        public const float GroundSetPixelsPerMeter = 32f;
+
+        /// <summary>A altura da parede do groundSet, em pixels: o bastante para os 3,2 m do corredor sem repetir.</summary>
+        public const int GroundSetWallHeight = 128;
 
         /// <summary>Os pixels de um tile do groundSet (linha 0 = a de cima, a clara).</summary>
         static Color[] GroundSetTile(Texture2D set, int row, int column, int width = 1)
@@ -208,12 +220,14 @@ namespace MinersIdle.Presentation
             return set.GetPixels(column * tile, set.height - (row + 1) * tile, width * tile, tile);
         }
 
-        /// <summary>A faixa do chão (como a de 5 tiles) a partir de uma linha do groundSet (D-382).</summary>
-        public static Texture2D FloorStrip(Texture2D set, int row, int columns)
+        /// <summary>
+        /// A faixa do chão a partir de uma linha do groundSet (D-382): as 6 peças do desenho lado a lado (D-391), esticadas
+        /// de parede a parede.
+        /// </summary>
+        public static Texture2D FloorStrip(Texture2D set, int row)
         {
             if (set == null || !set.isReadable) return null;
-            int tile = set.width / GroundSetColumns;
-            columns = Mathf.Max(4, columns);
+            int tile = set.width / GroundSetColumns, columns = GroundSetFloor.Length;
             var texture = new Texture2D(tile * columns, tile, TextureFormat.RGBA32, false)
             {
                 name = $"floor_{set.name}_{row}",
@@ -221,33 +235,47 @@ namespace MinersIdle.Presentation
                 wrapModeU = TextureWrapMode.Clamp,
                 wrapModeV = TextureWrapMode.Repeat,
             };
-            var tiles = new Color[FloorStripTiles][];
-            for (int t = 0; t < tiles.Length; t++) tiles[t] = GroundSetTile(set, row, GroundSetStrip[t]);
             for (int c = 0; c < columns; c++)
-                texture.SetPixels(c * tile, 0, tile, tile, tiles[FloorStripTileAt(c, columns)]);
+                texture.SetPixels(c * tile, 0, tile, tile, GroundSetTile(set, row, GroundSetFloor[c]));
             texture.Apply(false, false);
             return texture;
         }
 
         /// <summary>
-        /// A parede a partir de uma linha do groundSet (D-382): os tiles 0 e 1 lado a lado, duas vezes na altura (o tile
-        /// repete no comprimento do corredor, então emenda em cima e embaixo), num quadrado que repete. A última coluna do
-        /// tile 1 é a linha escura da quina com o chão: repetida na parede viraria listras, então leva a cor da vizinha.
+        /// A parede a partir de uma linha do groundSet (D-382), girada (M9m A3, D-392). Os tiles 0 e 1 são a parede vista de
+        /// cima: da esquerda para a direita, a rocha e a quina escura com o chão; de cima para baixo, o comprimento do
+        /// corredor, que repete sem emenda. Na parede de lado, o comprimento do desenho corre ao longo do corredor (u, com a
+        /// largura de um tile) e a largura dele sobe: a quina escura (a última coluna do tile 1) fica no pé, encostada no
+        /// chão, e a rocha vai até o tile 0. Acima dela, a rocha vai e volta (espelhada) sem as 2 colunas da quina, até
+        /// <see cref="GroundSetWallHeight"/>. Repete só ao longo do corredor.
         /// </summary>
         public static Texture2D GroundSetWall(Texture2D set, int row)
         {
             if (set == null || !set.isReadable) return null;
-            int tile = set.width / GroundSetColumns, width = tile * 2;
-            var pixels = GroundSetTile(set, row, 0, 2);
-            for (int y = 0; y < tile; y++) pixels[y * width + width - 1] = pixels[y * width + width - 2];
-            var texture = new Texture2D(width, width, TextureFormat.RGBA32, false)
+            int tile = set.width / GroundSetColumns, depth = tile * 2, height = GroundSetWallHeight;
+            var source = GroundSetTile(set, row, 0, 2); // depth × tile, linha 0 = a de baixo do desenho
+            int rock = depth - 2;                       // as colunas da rocha, sem a quina
+            var pixels = new Color[tile * height];
+            for (int v = 0; v < height; v++)
+            {
+                int x;
+                if (v < depth) x = depth - 1 - v; // do pé (a quina) até o tile 0
+                else
+                {
+                    int k = (v - depth) % (2 * rock);
+                    x = k < rock ? k : 2 * rock - 1 - k;
+                }
+                for (int u = 0; u < tile; u++)
+                    pixels[v * tile + u] = source[(tile - 1 - u) * depth + x]; // u = o comprimento do desenho, de cima para baixo
+            }
+            var texture = new Texture2D(tile, height, TextureFormat.RGBA32, false)
             {
                 name = $"wall_{set.name}_{row}",
                 filterMode = FilterMode.Point,
-                wrapMode = TextureWrapMode.Repeat,
+                wrapModeU = TextureWrapMode.Repeat,
+                wrapModeV = TextureWrapMode.Clamp,
             };
-            texture.SetPixels(0, 0, width, tile, pixels);
-            texture.SetPixels(0, tile, width, tile, pixels);
+            texture.SetPixels(pixels);
             texture.Apply(false, false);
             return texture;
         }

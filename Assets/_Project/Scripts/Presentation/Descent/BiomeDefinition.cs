@@ -46,6 +46,8 @@ namespace MinersIdle.Presentation
         [Tooltip("O andar do bioma (1 = o primeiro) em que cada linha do groundSet começa: 1, 4, 8 = a clara nos andares " +
                  "1–3, a do meio nos 4–7 e a escura nos 8–10.")]
         [SerializeField] int[] groundSetRowFrom = { 1, 4, 8 };
+        [Tooltip("M9m A1 (D-390): a linha do groundSet no bioma inteiro (0 = a clara). −1 = pela lista acima.")]
+        [SerializeField] int groundSetRow = -1;
         [Tooltip("Com o groundSet: quanto de luz o chão, a parede e a névoa perdem a cada andar do bioma (0,03 = −3%).")]
         [SerializeField, Range(0f, 0.1f)] float lightStepPerLevel = 0.03f;
         [Tooltip("Sem o groundSet: a luz do bioma inteiro no chão, na parede e na névoa (1 = como desenhado).")]
@@ -90,6 +92,7 @@ namespace MinersIdle.Presentation
         public int GroundRowOf(int level)
         {
             int rows = HasGroundSet ? groundSet.height / GroundSetTilePixels : 1, row = 0;
+            if (groundSetRow >= 0) return Mathf.Min(groundSetRow, rows - 1); // um tom por bioma (D-390)
             if (groundSetRowFrom != null)
                 for (int i = 0; i < groundSetRowFrom.Length; i++)
                     if (level >= groundSetRowFrom[i]) row = i;

@@ -31,5 +31,6 @@ MonoBehaviour:
   crystalRow: 0
   groundSet: {fileID: 2800000, guid: e56e448be05810f4084b1a269f625e56, type: 3}
   groundSetRowFrom: 010000000400000008000000i
-  lightStepPerLevel: 0.03
+  groundSetRow: 0
+  lightStepPerLevel: 0
   light: 1

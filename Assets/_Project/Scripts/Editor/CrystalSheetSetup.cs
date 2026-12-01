@@ -157,6 +157,8 @@ namespace MinersIdle.EditorTools
         internal const string Tier2ColorsPath = CrystalArtSetup.Folder + "/crystal_tier2_colors.png";
         internal const string WallPath = CrystalArtSetup.Folder + "/crystal_wall.png";
         internal const string WallColorsPath = CrystalArtSetup.Folder + "/crystal_wall_colors.png";
+        /// <summary>M9m A4 (D-393): a parede nas 5 cores com o chãozinho dos cristais no pé.</summary>
+        internal const string WallGroundPath = CrystalArtSetup.Folder + "/crystal_wall_ground.png";
         /// <summary>A linha da folha com terra em que o <c>crystal_wall</c> foi desenhado (a amarela: as 7 cores dele estão nela).</summary>
         const int WallSourceRow = 1;
         const string GroundButton = "CrystalGround";
@@ -210,25 +212,112 @@ namespace MinersIdle.EditorTools
                 if (!File.Exists(WallColorsPath) && File.Exists(WallPath))
                 {
                     var wall = Load(WallPath);
-                    var source = wall.GetPixels32();
-                    int rows = ground.height / Frame, size = wall.width * wall.height;
-                    var pixels = new Color32[size * rows];
-                    var yellow = Row(ground, WallSourceRow);
-                    for (int row = 0; row < rows; row++)
-                    {
-                        var colored = Recolor(source, Map(yellow, Row(ground, row)));
-                        System.Array.Copy(colored, 0, pixels, (rows - 1 - row) * size, size);
-                    }
-                    Save(WallColorsPath, wall.width, wall.height * rows, pixels);
+                    int rows = SaveWallRows(WallColorsPath, wall.GetPixels32(), wall.width, wall.height, ground);
                     Object.DestroyImmediate(wall);
                     Debug.Log($"[Setup] Parede da descida nas {rows} cores em {WallColorsPath} (M9m E7, D-385).");
                 }
                 if (File.Exists(WallColorsPath)) configured += CrystalArtSetup.Configure(WallColorsPath) + KeepSize(WallColorsPath);
+
+                // M9m A4 (D-393): a mesma parede com o chãozinho dos cristais no pé, também nas 5 cores (a terra é igual em
+                // todas as linhas da folha, então a troca de paleta não mexe nela).
+                if (!File.Exists(WallGroundPath) && File.Exists(WallPath))
+                {
+                    var wall = Load(WallPath);
+                    var source = WithGround(wall.GetPixels32(), wall.width, wall.height);
+                    int rows = SaveWallRows(WallGroundPath, source, wall.width, wall.height, ground);
+                    Object.DestroyImmediate(wall);
+                    Debug.Log($"[Setup] Parede da descida com a terra no pé, nas {rows} cores, em {WallGroundPath} (M9m A4, D-393).");
+                }
+                if (File.Exists(WallGroundPath)) configured += CrystalArtSetup.Configure(WallGroundPath) + KeepSize(WallGroundPath);
                 if (configured > 0) Debug.Log($"[Setup] Cristais com terra configurados (pixel art): {configured}.");
             }
             finally
             {
                 Object.DestroyImmediate(ground);
+            }
+        }
+
+        /// <summary>A parede numa linha por cor da folha com terra (a amarela, em que ela foi desenhada → cada linha).</summary>
+        static int SaveWallRows(string path, Color32[] source, int width, int height, Texture2D ground)
+        {
+            int rows = ground.height / Frame, size = width * height;
+            var pixels = new Color32[size * rows];
+            var yellow = Row(ground, WallSourceRow);
+            for (int row = 0; row < rows; row++)
+            {
+                // A linha de cima da folha (y alto na textura) é a primeira cor.
+                var colored = Recolor(source, Map(yellow, Row(ground, row)));
+                System.Array.Copy(colored, 0, pixels, (rows - 1 - row) * size, size);
+            }
+            Save(path, width, height * rows, pixels);
+            return rows;
+        }
+
+        // A terra do pé da parede (D-393): as 4 cores do chãozinho dos cristais (D-381), da mais escura à mais clara.
+        static readonly Color32 DirtDark = new Color32(0x4D, 0x2B, 0x32, 255);
+        static readonly Color32 DirtShadow = new Color32(0x7A, 0x48, 0x41, 255);
+        static readonly Color32 Dirt = new Color32(0xAD, 0x77, 0x57, 255);
+        static readonly Color32 DirtLight = new Color32(0xC0, 0x94, 0x73, 255);
+        /// <summary>A altura da terra, em pixels do desenho (≈ 0,2 m, como o chãozinho de um cristal da fila).</summary>
+        const int DirtHeight = 8;
+        /// <summary>
+        /// O montinho das beiras (D-146), que a terra acompanha perto das paredes: a largura e a altura no corredor de 3 m
+        /// (os valores do <c>DescentStage</c>), em que a parede é desenhada de lado a lado.
+        /// </summary>
+        const float WallMeters = 3f, MoundMeters = 0.5f, MoundRise = 0.2f;
+
+        /// <summary>
+        /// A parede com o chãozinho dos cristais no pé (M9m A4, D-393): uma faixa de terra que cobre o corte reto do
+        /// desenho, com a borda de cima irregular, a linha escura do contato com os cristais, a terra clara em cima e
+        /// escurecendo para baixo (como a dos cristais da fila). Perto das paredes ela sobe no arco do montinho do chão.
+        /// </summary>
+        static Color32[] WithGround(Color32[] source, int width, int height)
+        {
+            var pixels = (Color32[])source.Clone();
+            float pixelsPerMeter = width / WallMeters, edge = MoundMeters * pixelsPerMeter;
+            int TopOf(int x)
+            {
+                // Os calombos: duas ondas que, arredondadas, viram degraus de pixel art.
+                int bump = Mathf.RoundToInt(1.2f * Mathf.Sin(x * 2f * Mathf.PI / 23f) + 0.8f * Mathf.Sin(x * 2f * Mathf.PI / 9f + 1.3f));
+                float mound = 0f;
+                foreach (float fromWall in new[] { x + 0.5f, width - x - 0.5f })
+                    if (fromWall < edge) mound = Mathf.Max(mound, MoundRise * pixelsPerMeter * Mathf.Sin(Mathf.PI * fromWall / edge));
+                return Mathf.Min(height - 1, DirtHeight + bump + Mathf.RoundToInt(mound));
+            }
+
+            for (int x = 0; x < width; x++)
+            {
+                int top = TopOf(x);
+                // A linha de contato desce nos degraus da borda (até o alto da coluna vizinha), sem deixar buraco.
+                int neighbour = Mathf.Min(x > 0 ? TopOf(x - 1) : top, x < width - 1 ? TopOf(x + 1) : top);
+                for (int y = 0; y <= top; y++) // y = 0 é a linha de baixo da textura
+                {
+                    int depth = top - y;
+                    pixels[y * width + x] = depth == 0 || y > neighbour ? DirtDark : DirtAt(x, y, depth);
+                }
+            }
+            return pixels;
+        }
+
+        /// <summary>A cor da terra a <paramref name="depth"/> pixels da borda: clara em cima, escura embaixo, salpicada.</summary>
+        static Color32 DirtAt(int x, int y, int depth)
+        {
+            int speck = Speck(x / 2, y) % 8; // salpicos de 2 px, como os torrões dos cristais
+            if (depth == 1) return speck < 2 ? Dirt : DirtLight;
+            if (depth == 2) return speck < 3 ? DirtLight : Dirt;
+            if (depth <= 4) return speck < 2 ? DirtShadow : Dirt;
+            if (depth <= 6) return speck < 2 ? Dirt : DirtShadow;
+            if (y == 0) return DirtDark;
+            return speck < 3 ? DirtDark : DirtShadow;
+        }
+
+        static int Speck(int x, int y)
+        {
+            unchecked
+            {
+                uint v = (uint)x * 73856093u ^ (uint)y * 19349663u;
+                v = (v ^ (v >> 13)) * 1274126177u;
+                return (int)((v ^ (v >> 16)) & 0xFFFF);
             }
         }
 
@@ -289,11 +378,12 @@ namespace MinersIdle.EditorTools
             changed |= SetIfEmpty(so, "groundCrystalSheet", GroundPath);
             changed |= SetIfEmpty(so, "groundRareCrystalSheet", GroundRarePath);
             bool wallSheet = SetIfEmpty(so, "floorWallSheet", WallColorsPath);
+            wallSheet |= SetIfEmpty(so, "floorWallGroundSheet", WallGroundPath); // M9m A4 (D-393)
             if (changed || wallSheet)
             {
                 so.ApplyModifiedPropertiesWithoutUndo();
                 if (changed) Debug.Log("[Setup] Cristais da fila com a terra do Apellon, sem a sombra oval (M9m E3, D-381).");
-                if (wallSheet) Debug.Log("[Setup] A parede da descida nas cores do bioma no DescentStage (M9m E7, D-385).");
+                if (wallSheet) Debug.Log("[Setup] A parede da descida nas cores do bioma (e com a terra no pé) no DescentStage (M9m E7, A4).");
                 changed = true;
             }
 

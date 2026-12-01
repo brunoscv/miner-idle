@@ -163,6 +163,8 @@ namespace MinersIdle.Presentation
         [Header("Parede da descida (M9m E7, D-385)")]
         [Tooltip("O crystal_wall do Apellon nas 5 cores do cristal (uma linha de 128×64 por cor, na ordem das linhas da folha).")]
         [SerializeField] Texture2D floorWallSheet;
+        [Tooltip("M9m A4 (D-393): a mesma folha com o chãozinho dos cristais no pé (crystal_wall_ground). Vazio = a sem terra.")]
+        [SerializeField] Texture2D floorWallGroundSheet;
         [Tooltip("Quantas cores a folha da parede tem (uma por linha).")]
         [SerializeField, Min(1)] int floorWallRows = 5;
         [Tooltip("Altura ÷ largura do desenho da parede (128×64: 0,5). A largura é a do corredor, de lado a lado.")]
@@ -630,6 +632,12 @@ namespace MinersIdle.Presentation
             bool set = DrawsGroundSetOf(biome);
             var wall = set ? GroundWall(biome) : null;
             SetSurfaceTexture(_wall, wall != null ? wall : wallTexture, _art.Wall);
+            if (wall != null)
+            {
+                // M9m A3 (D-392): a parede girada não é quadrada; 32 px/m nas duas direções, com o pé da textura no chão.
+                float tile = DescentArt.CorridorTileMeters, ppm = DescentArt.GroundSetPixelsPerMeter;
+                _wall.SetTextureScale(BaseMapId, new Vector2(tile * ppm / wall.width, tile * ppm / wall.height));
+            }
             float light = LightOf(biome);
             _floor.SetColor(BaseColorId, Lit(Color.white, light));
             _wall.SetColor(BaseColorId, Lit(wall != null ? Color.white : biome.WallTint, light));
@@ -709,20 +717,21 @@ namespace MinersIdle.Presentation
 
         /// <summary>
         /// A faixa na largura do corredor de agora: tantos tiles quantos cabem com <see cref="texturePixelsPerMeter"/> (3 m e
-        /// tiles de 32 px = 6), esticada para a beira esquerda e a direita caírem certinho nas paredes. Refeita só quando o
-        /// bioma ou a largura muda.
+        /// tiles de 32 px = 6), esticada para a beira esquerda e a direita caírem certinho nas paredes; com o groundSet, as 6
+        /// peças do desenho (D-391). Refeita só quando o bioma, a linha ou a largura muda.
         /// </summary>
         bool ApplyFloorStrip(BiomeDefinition biome)
         {
             bool set = DrawsGroundSetOf(biome);
             int row = set ? biome.GroundRowOf(_levelInBiome) : -1;
-            int tilePixels = set ? biome.GroundSetTilePixels : biome.FloorTiles[0].width;
             float width = framing.corridorWidth;
-            int columns = Mathf.Max(4, Mathf.RoundToInt(width * texturePixelsPerMeter / tilePixels));
+            // M9m A2 (D-391): o set tem sempre as 6 peças do desenho; a faixa antiga, tantas quantas cabem a 64 px/m.
+            int columns = set ? DescentArt.GroundSetFloorColumns
+                              : Mathf.Max(4, Mathf.RoundToInt(width * texturePixelsPerMeter / biome.FloorTiles[0].width));
             if (_floorStrip == null || _floorStripBiome != biome || _floorStripColumns != columns || _floorStripRow != row)
             {
                 if (_floorStrip != null) Destroy(_floorStrip);
-                _floorStrip = set ? DescentArt.FloorStrip(biome.GroundSet, row, columns)
+                _floorStrip = set ? DescentArt.FloorStrip(biome.GroundSet, row)
                                   : DescentArt.FloorStrip(biome.FloorTiles, columns);
                 _floorStripBiome = biome;
                 _floorStripColumns = columns;
@@ -1294,6 +1303,12 @@ namespace MinersIdle.Presentation
         /// <summary>A folha da parede nas cores do bioma existe (senão, ela aparece como um cristal).</summary>
         public bool DrawsFloorWall => floorWallSheet != null;
 
+        /// <summary>DBG → Andar → "Parede de cristal: com terra/sem" (M9m A4, D-393). Não fica salvo.</summary>
+        public bool UseFloorWallGround { get; set; } = true;
+
+        /// <summary>A parede aparece com a terra no pé (D-393).</summary>
+        public bool DrawsFloorWallGround => UseFloorWallGround && floorWallGroundSheet != null;
+
         /// <summary>O alto do capacete do anão na tela do jogo (o crítico e os ganhos aparecem em volta dele).</summary>
         public Vector3 MinerOnScreen => ToScreenWorld(new Vector3(0f, DescentFraming.DwarfHeight, framing.distance));
 
@@ -1583,7 +1598,7 @@ namespace MinersIdle.Presentation
                 // A parede da descida (M9m E7, D-385): um quadro só, na cor do cristal do bioma; as rachaduras são do Apellon.
                 var wallBiome = Biome;
                 int row = wallBiome != null ? Mathf.Clamp(wallBiome.CrystalRow, 0, floorWallRows - 1) : 0;
-                piece.SetFrame(floorWallSheet, row, 1, floorWallRows);
+                piece.SetFrame(DrawsFloorWallGround ? floorWallGroundSheet : floorWallSheet, row, 1, floorWallRows);
                 if (isTarget) TargetCrystalFrame = TargetCrackStage = -1;
                 return;
             }

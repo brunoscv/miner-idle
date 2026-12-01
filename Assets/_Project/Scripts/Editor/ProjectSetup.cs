@@ -128,7 +128,7 @@ namespace MinersIdle.EditorTools
             CrystalSheetSetup.EnsureAssets(); // a folha rachando do v8 nos biomas (M9f), depois dos biomas e dos cristais
             BombArtSetup.EnsureAssets(); // as 8 bombas a partir do icon_bomb do Bruno (M9g, D-315)
             CrystalSheetSetup.EnsureGroundAssets(); // M9m E3: os cristais com a terra do Apellon, o raro e o tier 2 (D-381, D-386)
-            GroundSetSetup.EnsureAssets(); // M9m E4: o chão e a parede do ground_01_set nos andares 1-10 e o escurecimento (D-382)
+            GroundSetSetup.EnsureAssets(); // M9m E4 e A1: o chão e a parede do ground_01_set nos andares 1-30, um tom por bioma (D-382, D-390)
             DwarfArtSetup.EnsureAssets();
             DwarfVariantsSetup.EnsureAssets();
             GrayboxSetup.Ensure();
