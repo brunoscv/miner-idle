@@ -47,4 +47,11 @@ Detalhe em [Arquitetura Técnica](docs/planning/Arquitetura%20Tecnica.md). Em re
   `Unity.exe -batchmode -nographics -projectPath <pasta> -executeMethod MinersIdle.EditorTools.ProjectSetup.RunBatch -logFile Logs/setup.log`. Depois, conferir as linhas `[Setup]` e procurar `error CS`.
 - APK de desenvolvimento: `bash tools/build/build-android.sh` (saída em `tools/build/out/`, ignorada pelo git) ou menu `Tools → Miners Idle → Build`.
 - **Rodar no celular num passo** (gera, instala e abre no aparelho conectado): menu `Tools → Miners Idle → Build → Rodar no celular (Android)` ou, com o Editor fechado, `bash tools/build/run-android.sh` (`--no-build` só reinstala o último APK). Todo build aplica antes o setup do projeto (cena e prefabs na versão do código). O build por linha de comando roda no Terminal do app, não no shell restrito do Claude (lá o Gradle falha na conexão local).
+- **Arte em SVG do Apellon → PNG:** quando um asset chegar em `.svg`, converter com
+  `python -I tools/art/svg_to_png.py <arquivo.svg | pasta> --out <pasta do jogo em Assets/_Project/Art/...>` antes de usar.
+  Os SVGs dele são pixel art em `<rect>` (um pixel por unidade); o script grava o PNG em 1×, pixel a pixel, com fundo
+  transparente e só com a biblioteca padrão do Python (conferido igual aos PNGs que ele exporta). SVG com outra coisa
+  (path, transform, stroke) é recusado com aviso, para nunca sair uma conversão aproximada. Não sobrescreve sem `--force`;
+  `--scale N` só para prévias. O `.svg` original vai para `ArtSource/` e a importação (Point, sem compressão) fica no Setup
+  que usa a arte.
 - **Nunca** commitar: `Library/`, `Temp/`, builds, **keystore/senhas** e **tokens de API** (PixelLab etc.). Segredos ficam em variável de ambiente ou na configuração do usuário.
