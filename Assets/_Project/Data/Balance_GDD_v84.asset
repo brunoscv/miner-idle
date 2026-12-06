@@ -35,6 +35,31 @@ MonoBehaviour:
   rareFloor: 10
   internOfflineOnly: 1
   floorWallLifeFactor: 2
+  crystalTiers:
+  - tier: 3
+    healthFactor: 4
+    barWeight: 10
+    bands:
+    - fromFloor: 1
+      chance: 0.1
+    - fromFloor: 31
+      chance: 0.2
+    - fromFloor: 51
+      chance: 0.4
+    - fromFloor: 81
+      chance: 0.5
+  - tier: 2
+    healthFactor: 2
+    barWeight: 4
+    bands:
+    - fromFloor: 1
+      chance: 0.2
+    - fromFloor: 20
+      chance: 0.4
+    - fromFloor: 50
+      chance: 0.8
+    - fromFloor: 60
+      chance: 1
   damage: 1
   hitInterval: 2
   walkSpeed: 4
@@ -267,6 +292,10 @@ MonoBehaviour:
   bombFloor: 5
   bombTier2Floor: 50
   bombTier2Level: 4
+  autoBombFloor: 25
+  autoBuyFloor: 30
+  internAutoBuyFloor: 40
+  skipFreeFloorsAtStart: 1
   fieryFinger:
     costFormula: 2
     baseCost: 10

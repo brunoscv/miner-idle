@@ -22,6 +22,7 @@ MonoBehaviour:
   nextFloorTargetFormat: ANDAR {0}
   nextFloorHeart: "CORA\xC7\xC3O"
   nextFloorAuto: AUTO
+  nextFloorTierGainFormat: +{0}
   heartTitle: "Cora\xE7\xE3o da montanha"
   heartBodyFormat: "Voc\xEA desceu os 100 andares.\n\nTempo de jogo: {0}\nLascas coletadas: {1}"
   heartContinue: CONTINUAR
@@ -102,6 +103,48 @@ MonoBehaviour:
   settingsBombSwipe: DESLIZAR
   settingsBombTap: TOCAR
   settingsKeepScreenLabel: Tela sempre acesa
+  settingsAutoBombLabel: "Bomba autom\xE1tica"
+  settingsAutoBuyLabel: "Compra autom\xE1tica"
+  settingsInternAutoBuyLabel: "Compra do estagi\xE1rio"
+  settingsAutoBuyModes:
+  - SEMPRE
+  - "S\xD3 OFFLINE"
+  - NUNCA
+  autoBuyBatchFormat: "Compra autom\xE1tica: {0} melhorias"
+  autoBuyBatchOne: "Compra autom\xE1tica: 1 melhoria"
+  caveBannerDetailFormat: 'ANDAR {0}
+
+    <size=50%>{1}
+
+    {2}</size>'
+  caveBannerSkippedFormat: +{0} andares
+  caveBannerUnlockedFormat: 'Liberou: {0}!'
+  milestonesTitle: MARCOS
+  milestonesNext: "PR\xD3XIMO"
+  milestoneNames:
+  - "Avan\xE7o autom\xE1tico"
+  - A bomba
+  - O cristal raro
+  - "O estagi\xE1rio todo dia"
+  - Offline de 6 h
+  - "Bomba autom\xE1tica"
+  - "Compra autom\xE1tica"
+  - "Compra do estagi\xE1rio"
+  - Vermelhas em dobro
+  - Bomba tier 2
+  - Atalho dos andares
+  milestoneDescriptions:
+  - O andar seguinte desce sozinho com a barra cheia
+  - 'Uma bomba por carga: deslize ou toque para jogar'
+  - A cada minuto, um raro com duas cartas
+  - "O dia j\xE1 come\xE7a com o estagi\xE1rio contratado"
+  - "O estagi\xE1rio trabalha at\xE9 6 h com o jogo fechado"
+  - A bomba sai sozinha quando enche
+  - "O jogo compra as melhorias do an\xE3o"
+  - "O jogo compra as melhorias do estagi\xE1rio"
+  - "O descanso d\xE1 o dobro de lascas vermelhas"
+  - A Dinamite e as seguintes pegam todos no alcance
+  - Todo andar pede 100 cristais a menos
   credits:
   - header: 1
     text: Jogo

@@ -159,9 +159,9 @@ MonoBehaviour:
     tier: 30
     icon: {fileID: 21300000, guid: 3f37cdf31a2109147a9e6846c9807b4b, type: 3}
     title: Descanso
-    description: '{0} de offline'
-    gain: '{0} de offline'
-    cardText: '{0} de offline'
+    description: "{0} de offline \xB7 compra sozinho"
+    gain: "{0} de offline \xB7 compra sozinho"
+    cardText: "{0} de offline \xB7 compra sozinho"
     cardNote: 
     forIntern: 0
   secondsFormat: '{0}s'
