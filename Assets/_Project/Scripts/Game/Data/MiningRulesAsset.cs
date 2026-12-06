@@ -143,7 +143,8 @@ namespace MinersIdle.Game
         [Tooltip("Segundos de run entre um raro e o próximo (GDD v8: 60, D-283); no zero, o próximo cristal que nasce é raro. " +
                  "0 = pela chance acima (o v7).")]
         [SerializeField] double rareInterval;
-        [Tooltip("As cartas no tier 2 (GDD v8, D-243): Damage ×4, Shards ×4, Critical +0,20 e CritDamage ×4, 30 s. Vazio = sem tier 2.")]
+        [Tooltip("As cartas no tier 2 (GDD v8, D-243): Damage ×4, Shards ×4, Critical +0,20 e CritDamage ×4, 30 s. GDD v8.4 " +
+                 "(D-357): Damage ×4, Shards ×4, CritDamage ×4, BombCharge 2 e FloorCount 2 (esta só no tier 2). Vazio = sem tier 2.")]
         [SerializeField] RareCardValues[] rareTier2Cards = new RareCardValues[0];
 
         [Header("Boost do AD (M9b E5; GDD v7 §7.2, D-187, D-188)")]
@@ -158,13 +159,23 @@ namespace MinersIdle.Game
         [SerializeField] AdOfferValues[] adOffers = new AdOfferValues[0];
         [Tooltip("Minutos do 4º anúncio, as cartas do raro no tier 2 (D-250: 60). 0 = sem ele.")]
         [SerializeField] double adRareTier2Minutes;
-        [Tooltip("O teto do offline com as horas extras dos anúncios (D-244: 8 h).")]
+        [Tooltip("O teto do offline com as horas extras dos anúncios (D-244: 8 h). Vale também para os temas do v8.4.")]
         [SerializeField] double adOfflineCapHours;
+
+        [Header("Anúncios em temas (M9o; GDD v8.4 §3.5, D-358, D-401)")]
+        [Tooltip("Os 3 passos (Curto, Médio, Longo) de cada tema. GDD v8.4: Greed lascas ×2 / ×2 / ×4; Fury dano e dano do " +
+                 "crítico ×2 / ×2 / ×4; Rest +1 / +2 / +4 h de offline; 20 / 40 / 80 min. Vazio = os anúncios do v8.2 acima.")]
+        [SerializeField] AdThemeValues[] adThemes = new AdThemeValues[0];
 
         [Header("Bomba (M9g; GDD v8 §2.1, D-240, D-307, D-308, D-313)")]
         [Tooltip("A fração da vida máxima que cada bomba tira, na ordem da compra. GDD v8: Pequena 0,1, Pequena Vermelha 0,2, " +
-                 "Normal 0,3, Normal Vermelha 0,4, Dinamite 0,5, Pacote 0,6, Caixa 0,7, Barril 1. Vazio = sem bomba (até o v7).")]
+                 "Normal 0,3, Normal Vermelha 0,4, Dinamite 0,5, Pacote 0,6, Caixa 0,7, Barril 1. GDD v8.4 (D-352): 1,1 … 1,7 e " +
+                 "1,9 (até 2). Vazio = sem bomba (até o v7).")]
         [SerializeField] double[] bombFractions = new double[0];
+        [Tooltip("Quanto a força da bomba perde por andar (GDD v8.4, D-352: 0,01; a Pequena no andar 11 tira 99%). 0 = a mesma em todo andar (v8.2).")]
+        [SerializeField] double bombFloorDecay;
+        [Tooltip("O piso da força depois da perda por andar (M9n: 0,01, só de guarda; com 100 andares a menor é a Pequena no 100, 10%).")]
+        [SerializeField] double bombMinFraction;
         [Tooltip("Segundos de jogo para a bomba encher (GDD v8: 5). Para no descanso e na transição; a run começa cheia (D-313).")]
         [SerializeField] double bombChargeSeconds = 5;
         [Tooltip("Segundos da bomba no ar; o dano entra na chegada (D-308: 0,4).")]
@@ -210,6 +221,13 @@ namespace MinersIdle.Game
         [SerializeField] int floorDiscountFloor;
         [Tooltip("Os cristais a menos no requisito de todo andar depois do marco acima (GDD v8.4: 100; soma com a Memória).")]
         [SerializeField] double floorDiscount;
+        [Tooltip("Marco (GDD v8.4: 5): com o recorde neste andar, a bomba aparece, com a Pequena (M9n, D-351). 0 = desde o começo (v8.2).")]
+        [SerializeField] int bombFloor;
+        [Tooltip("Marco (GDD v8.4: 50): com o recorde neste andar, abre a compra das bombas do tier 2 (D-351). 0 = sem tranca.")]
+        [SerializeField] int bombTier2Floor;
+        [Tooltip("A primeira bomba do tier 2 (GDD v8.4: 4, a Dinamite): pede o andar acima e acerta todos os cristais no alcance; " +
+                 "as de antes acertam 1 cristal (D-350, D-395). 0 = todas em área (v8.2).")]
+        [SerializeField] int bombTier2Level;
         [Tooltip("Dedo Fogoso (M9d). Efeito: soma no dano do crítico por nível (GDD v8.2: 0,5, até o nível 10). 0 níveis desliga.")]
         [SerializeField] UpgradeLineValues fieryFinger = new UpgradeLineValues(10, 2, 0, 0.5, CostFormula.OffsetExponential);
         [Tooltip("Atalho (M9d). Efeito: metros a menos entre cristais por nível (D-252: 0,5, até o nível 5; 1 m = 2 unidades). 0 níveis desliga.")]
@@ -262,7 +280,8 @@ namespace MinersIdle.Game
             var table = new RedShardTable(restLevel, redShardMilestoneStep, redShardMilestone, redShardBigMilestoneFrom,
                                           redShardBigMilestone, redShardPerLevel);
             // Na ordem do PermanentId.
-            var milestones = new FloorMilestones(internStartFloor, redShardsDoubleFloor, floorDiscountFloor, floorDiscount);
+            var milestones = new FloorMilestones(internStartFloor, redShardsDoubleFloor, floorDiscountFloor, floorDiscount,
+                                                 bombFloor, bombTier2Floor, bombTier2Level);
             return new PermanentRules(restLevel, table, internPromotionTrainingLevel, rareFloor, milestones,
                                       memory.ToDefinition(), mountainBlood.ToDefinition(),
                                       burningHeart.ToDefinition(), nervousFingers.ToDefinition(), dwarfSoul.ToDefinition(),
@@ -279,25 +298,52 @@ namespace MinersIdle.Game
         public double RareInterval => rareInterval;
 
         public StrikeRules ToStrike() =>
-            new StrikeRules(critChance, critMultiplier, Rare(), Ad(), Ads(), Bombs());
+            new StrikeRules(critChance, critMultiplier, Rare(), Ad(), Ads(), Bombs(), Themes());
+
+        /// <summary>Os temas do asset (M9o); um tema sem os 3 passos válidos fica de fora, com aviso.</summary>
+        AdThemes Themes()
+        {
+            if (adThemes == null || adThemes.Length == 0) return AdThemes.None();
+            var steps = new List<AdThemeStep>();
+            foreach (var values in adThemes)
+            {
+                if (values == null) continue;
+                if (!values.IsValid || steps.Exists(s => s.Theme == values.Theme && s.Step == values.Step))
+                {
+                    Debug.LogWarning($"[Valores] Passo {values.Step} do tema {values.Theme} inválido ou repetido em {name}: ignorado.", this);
+                    continue;
+                }
+                steps.Add(values.ToStep());
+            }
+            foreach (AdTheme theme in Enum.GetValues(typeof(AdTheme)))
+                if (steps.Exists(s => s.Theme == theme) && steps.FindAll(s => s.Theme == theme).Count != AdThemes.StepCount)
+                {
+                    Debug.LogWarning($"[Valores] O tema {theme} não tem os {AdThemes.StepCount} passos em {name}: ignorado.", this);
+                    steps.RemoveAll(s => s.Theme == theme);
+                }
+            double cap = double.IsNaN(adOfflineCapHours) || adOfflineCapHours < 0 ? 0 : adOfflineCapHours * 3600;
+            return steps.Count == 0 ? AdThemes.None() : new AdThemes(steps, cap);
+        }
 
         /// <summary>A Bomba do asset; números inválidos desligam a bomba, com aviso.</summary>
         BombRules Bombs()
         {
             if (bombFractions == null || bombFractions.Length == 0) return BombRules.None();
             foreach (var f in bombFractions)
-                if (double.IsNaN(f) || f <= 0 || f > 1)
+                if (double.IsNaN(f) || f <= 0 || f > BombRules.MaxFraction)
                 {
-                    Debug.LogWarning($"[Valores] Bomba com fração {f} fora de 0–1 em {name}: sem bomba.", this);
+                    Debug.LogWarning($"[Valores] Bomba com fração {f} fora de 0–2 em {name}: sem bomba.", this);
                     return BombRules.None();
                 }
             if (double.IsNaN(bombChargeSeconds) || bombChargeSeconds <= 0 || double.IsNaN(bombFlightSeconds) || bombFlightSeconds < 0
-                || double.IsNaN(bombReach) || bombReach < 0)
+                || double.IsNaN(bombReach) || bombReach < 0 || double.IsNaN(bombFloorDecay) || bombFloorDecay < 0
+                || bombFloorDecay >= 1 || double.IsNaN(bombMinFraction) || bombMinFraction < 0
+                || bombMinFraction > BombRules.MaxFraction)
             {
-                Debug.LogWarning($"[Valores] Carga, voo ou alcance da bomba inválidos em {name}: sem bomba.", this);
+                Debug.LogWarning($"[Valores] Carga, voo, alcance ou perda por andar da bomba inválidos em {name}: sem bomba.", this);
                 return BombRules.None();
             }
-            return new BombRules(bombFractions, bombChargeSeconds, bombFlightSeconds, bombReach);
+            return new BombRules(bombFractions, bombChargeSeconds, bombFlightSeconds, bombReach, bombFloorDecay, bombMinFraction);
         }
 
         /// <summary>Os anúncios do Boost do asset; os mal preenchidos ou repetidos ficam de fora, com aviso.</summary>
@@ -348,7 +394,10 @@ namespace MinersIdle.Game
             return new RareRules(rareChance, rareSlowChance, rareChooseSeconds, cards, rareInterval, Cards(rareTier2Cards, cards));
         }
 
-        /// <summary>As cartas de uma lista do asset; mal preenchidas, repetidas ou (no tier 2) fora do tier 1 ficam de fora.</summary>
+        /// <summary>
+        /// As cartas de uma lista do asset; mal preenchidas ou repetidas ficam de fora. No tier 2, desde o v8.4 (D-357), uma
+        /// carta pode ser só dele (os "Cristais ×2"); o parâmetro <paramref name="tier1"/> fica para o aviso.
+        /// </summary>
         List<RareCardRule> Cards(RareCardValues[] values, List<RareCardRule> tier1)
         {
             var cards = new List<RareCardRule>();
@@ -356,9 +405,9 @@ namespace MinersIdle.Game
             foreach (var item in values)
             {
                 if (item == null) continue;
-                if (!item.IsValid || cards.Exists(c => c.Card == item.Card) || (tier1 != null && !tier1.Exists(c => c.Card == item.Card)))
+                if (!item.IsValid || cards.Exists(c => c.Card == item.Card))
                 {
-                    Debug.LogWarning($"[Valores] Carta do raro {item.Card} inválida, repetida ou fora do tier 1 em {name}: ignorada.", this);
+                    Debug.LogWarning($"[Valores] Carta do raro {item.Card} inválida ou repetida{(tier1 != null ? " no tier 2" : "")} em {name}: ignorada.", this);
                     continue;
                 }
                 cards.Add(item.ToRule());
@@ -432,6 +481,40 @@ namespace MinersIdle.Game
         public bool IsValid => kind >= AdKind.Short && kind <= AdKind.Big && multiplier >= 1 && critChance >= 0 && minutes > 0
                                && offlineHours >= 0;
         public AdOffer ToOffer() => new AdOffer(kind, multiplier, critChance, minutes * 60, offlineHours * 3600);
+    }
+
+    /// <summary>Um passo de um tema dos anúncios do v8.4 no Inspector (vira um <see cref="AdThemeStep"/> do Núcleo).</summary>
+    [Serializable]
+    public sealed class AdThemeValues
+    {
+        [Tooltip("Greed (Ganância), Fury (Fúria) ou Rest (Descanso).")]
+        [SerializeField] AdTheme theme = AdTheme.Greed;
+        [Tooltip("1 = Curto, 2 = Médio, 3 = Longo.")]
+        [SerializeField] int step = 1;
+        [Tooltip("Greed: lascas ×isto; Fury: dano e dano do crítico ×isto (GDD v8.4: 2, 2, 4). Rest: 1.")]
+        [SerializeField] double multiplier = 1;
+        [Tooltip("Quanto dura, em minutos de jogo (GDD v8.4: 20, 40, 80).")]
+        [SerializeField] double minutes;
+        [Tooltip("Rest: horas a mais no teto do offline (GDD v8.4: 1, 2, 4). Os outros: 0.")]
+        [SerializeField] double offlineHours;
+
+        /// <summary>Para o serializador do Unity.</summary>
+        public AdThemeValues() { }
+
+        public AdThemeValues(AdTheme theme, int step, double multiplier, double minutes, double offlineHours)
+        {
+            this.theme = theme;
+            this.step = step;
+            this.multiplier = multiplier;
+            this.minutes = minutes;
+            this.offlineHours = offlineHours;
+        }
+
+        public AdTheme Theme => theme;
+        public int Step => step;
+        public bool IsValid => Enum.IsDefined(typeof(AdTheme), theme) && step >= 1 && step <= AdThemes.StepCount && multiplier >= 1
+                               && minutes > 0 && offlineHours >= 0;
+        public AdThemeStep ToStep() => new AdThemeStep(theme, step, multiplier, minutes * 60, offlineHours * 3600);
     }
 
     /// <summary>Uma carta do cristal raro no Inspector (vira uma <see cref="RareCardRule"/> do Núcleo).</summary>

@@ -197,16 +197,30 @@ namespace MinersIdle.Core
         /// Os anúncios do Boost (M9e E2): cada um ativo no <paramref name="state"/> soma as horas dele (+1, +2, +4 h, D-254),
         /// com o teto deles (8 h, D-244), também depois do andar 20. <c>null</c> = sem anúncios.
         /// </param>
-        public static double MaxSeconds(MiningRules rules, GameState state, Permanents permanents, AdOffers ads = null)
+        /// <param name="themes">
+        /// Os temas do v8.4 (M9o, D-358): o Descanso ativo soma as horas do passo dele (+1, +2, +4 h), com o mesmo teto.
+        /// <c>null</c> = sem temas.
+        /// </param>
+        public static double MaxSeconds(MiningRules rules, GameState state, Permanents permanents, AdOffers ads = null,
+                                        AdThemes themes = null)
         {
             if (rules == null) throw new ArgumentNullException(nameof(rules));
             int deepest = Math.Max(state?.Cave ?? 1, permanents?.State.DeepestFloor ?? 1);
             double max = rules.OfflineMaxSecondsFor(deepest);
-            if (ads == null || !ads.IsEnabled || state == null) return max;
-            double extra = 0;
-            foreach (var offer in ads.All)
-                if (state.Bonuses.AdSecondsLeft(offer.Kind) > 0) extra += offer.OfflineSeconds;
-            return extra > 0 ? Math.Min(max + extra, Math.Max(max, ads.OfflineCapSeconds)) : max;
+            if (state == null) return max;
+            double extra = 0, cap = 0;
+            if (ads != null && ads.IsEnabled)
+            {
+                foreach (var offer in ads.All)
+                    if (state.Bonuses.AdSecondsLeft(offer.Kind) > 0) extra += offer.OfflineSeconds;
+                cap = ads.OfflineCapSeconds;
+            }
+            if (themes != null && themes.IsEnabled)
+            {
+                extra += state.Bonuses.OfflineSeconds;
+                cap = Math.Max(cap, themes.OfflineCapSeconds);
+            }
+            return extra > 0 ? Math.Min(max + extra, Math.Max(max, cap)) : max;
         }
 
         /// <summary>
@@ -219,10 +233,11 @@ namespace MinersIdle.Core
         /// As descidas do automático têm a parede (M9m E7, D-385: o balanço tem e o DBG não desligou). A parede de pé na
         /// saída conta mesmo sem ele.
         /// </param>
+        /// <param name="themes">Os temas do v8.4 (M9o): as horas do Descanso no teto (<see cref="MaxSeconds"/>).</param>
         public static OfflineReport Compute(MiningRules rules, EconomyRules economy, GameState state, Permanents permanents,
                                             double secondsAway, bool autoAdvance = false, AdOffers ads = null,
                                             IReadOnlyList<OfflineRareCard> rareCards = null, double critMultiplier = 1.5,
-                                            bool floorWall = false)
+                                            bool floorWall = false, AdThemes themes = null)
         {
             if (rules == null) throw new ArgumentNullException(nameof(rules));
             if (economy == null) throw new ArgumentNullException(nameof(economy));
@@ -231,7 +246,7 @@ namespace MinersIdle.Core
 
             var intern = InternStats.Compute(rules, economy, state, permanents);
             double internDamage = intern.OfflineDamage(critMultiplier); // o crítico dele como média (M9l, D-354)
-            double max = MaxSeconds(rules, state, permanents, ads);
+            double max = MaxSeconds(rules, state, permanents, ads, themes);
             double extra = Math.Max(0, max - MaxSeconds(rules, state, permanents));
             double counted = secondsAway <= 0 ? 0 : Math.Min(secondsAway, max);
             int floor = state.Cave;
@@ -276,8 +291,9 @@ namespace MinersIdle.Core
                 }
                 if (from >= counted - Epsilon) break;
 
-                double until = counted, damage = 1, divisor = 1, multiplier = 1;
-                if (effects != null) until = Factors(effects, cardMax, from, until, out damage, out divisor, out multiplier);
+                double until = counted, damage = 1, divisor = 1, multiplier = 1, count = 1;
+                if (effects != null) until = Factors(effects, cardMax, from, until, out damage, out divisor, out multiplier, out count);
+                long perBreak = Math.Max(1, (long)Math.Round(count)); // a carta "Cristais ×2" (D-357): cada quebra conta 2
 
                 if (wallLeft > 0)
                 {
@@ -313,21 +329,21 @@ namespace MinersIdle.Core
                 var stretch = Stretch(floorPerCrystal, floorReward, until - from, carried);
 
                 long missing = autoAdvance && floor < rules.CaveCount
-                    ? Requirement(rules, permanents, floor) - breaks
+                    ? (Requirement(rules, permanents, floor) - breaks + perBreak - 1) / perBreak
                     : long.MaxValue;
                 if (stretch.Crystals >= missing)
                 {
                     // A barra enche neste trecho: conta só até o cristal que a enche; o resto do tempo é do andar seguinte.
                     crystals += missing;
                     shards += missing * floorReward;
-                    breaks += missing;
+                    breaks += missing * perBreak;
                     from = Math.Min(until, from + Math.Max(0, missing * floorPerCrystal - carried));
                     carried = 0;
                     continue;
                 }
                 crystals += stretch.Crystals;
                 shards += stretch.Shards;
-                breaks += stretch.Crystals;
+                breaks += stretch.Crystals * perBreak;
                 carried = stretch.LeftoverSeconds;
                 from = until;
             }
@@ -402,7 +418,7 @@ namespace MinersIdle.Core
         /// Devolve até quando eles valem (o próximo começo ou fim).
         /// </summary>
         static double Factors(List<InternEffect> effects, double[] cardMax, double from, double until,
-                              out double damage, out double divisor, out double multiplier)
+                              out double damage, out double divisor, out double multiplier, out double count)
         {
             Array.Clear(cardMax, 0, cardMax.Length);
             double adDamage = 1, adDivisor = 1, adShards = 1;
@@ -420,7 +436,7 @@ namespace MinersIdle.Core
                 {
                     if (effect.Kind == BonusKind.DamageMultiplier) adDamage = Math.Max(adDamage, effect.Value);
                     else if (effect.Kind == BonusKind.IntervalDivisor) adDivisor = Math.Max(adDivisor, effect.Value);
-                    else adShards = Math.Max(adShards, effect.Value);
+                    else if (effect.Kind == BonusKind.ShardsMultiplier) adShards = Math.Max(adShards, effect.Value);
                 }
                 else if (effect.Group >= 0 && effect.Group < cardMax.Length)
                     cardMax[effect.Group] = Math.Max(cardMax[effect.Group], effect.Value);
@@ -428,6 +444,7 @@ namespace MinersIdle.Core
             damage = adDamage;
             divisor = adDivisor;
             multiplier = adShards;
+            count = 1;
             for (int card = 0; card < cardMax.Length; card++)
             {
                 if (cardMax[card] <= 0) continue;
@@ -435,12 +452,18 @@ namespace MinersIdle.Core
                 if (kind == BonusKind.DamageMultiplier) damage *= cardMax[card];
                 else if (kind == BonusKind.IntervalDivisor) divisor *= cardMax[card];
                 else if (kind == BonusKind.ShardsMultiplier) multiplier *= cardMax[card];
+                else if (kind == BonusKind.FloorCountMultiplier) count *= cardMax[card];
             }
             return until;
         }
 
+        /// <summary>
+        /// Um tipo que muda o offline: o dano, o intervalo e as lascas dele e, no v8.4, quanto cada quebra conta na barra (a
+        /// carta "Cristais ×2" vale no offline, D-405).
+        /// </summary>
         static bool IsInternKind(BonusKind kind) =>
-            kind == BonusKind.DamageMultiplier || kind == BonusKind.IntervalDivisor || kind == BonusKind.ShardsMultiplier;
+            kind == BonusKind.DamageMultiplier || kind == BonusKind.IntervalDivisor || kind == BonusKind.ShardsMultiplier ||
+            kind == BonusKind.FloorCountMultiplier;
 
         /// <summary>Os cristais que o andar pede (D-239): com a Memória, se houver permanentes.</summary>
         static long Requirement(MiningRules rules, Permanents permanents, int floor) =>

@@ -43,6 +43,9 @@ MonoBehaviour:
   summaryTimeLabel: Tempo do dia
   summaryGainedLabel: Lascas vermelhas
   summaryGainedFormat: +{0}
+  summaryGainedDoubleFormat: "+{0} (\xD72)"
+  restDoubleFormat: "\xD72 com an\xFAncio \xB7 leva {0}"
+  restDoubleRewardFormat: 'Lascas vermelhas em dobro: {0}'
   summaryBankLabel: No banco
   summaryStart: "COME\xC7AR"
   summaryPermanents: PERMANENTES

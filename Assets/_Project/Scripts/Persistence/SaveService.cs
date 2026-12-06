@@ -183,7 +183,7 @@ namespace MinersIdle.Persistence
             if (data.version >= 9 && rest != null && rest.resting)
                 LoadedRest = new RestSummary(Math.Max(1, rest.day), Math.Max(1, rest.level), Math.Max(0, rest.playSeconds),
                                              Math.Max(0, rest.shardsEarned), Math.Max(0, rest.redShardsGained),
-                                             Math.Max(0, rest.redShardsBank));
+                                             Math.Max(0, rest.redShardsBank), Math.Max(1, rest.redMultiplier));
 
             if (data.version < SaveData.FirstV8Version)
             {
@@ -261,6 +261,7 @@ namespace MinersIdle.Persistence
         {
             if (data.version < 4 || data.permanent == null)
                 return PermanentState.Restore(0, 1, _ => 0, rules, deepestFloor);
+            bool thrownBomb = data.permanent.thrownBomb;
 
             var levels = new Dictionary<string, int>();
             foreach (var saved in data.permanent.levels ?? new List<SavedLevel>())
@@ -278,7 +279,8 @@ namespace MinersIdle.Persistence
                           "lascas vermelhas de volta (D-367).");
             }
             return PermanentState.Restore(redShards, data.permanent.day,
-                                          id => levels.TryGetValue(id.ToString(), out int level) ? level : 0, rules, deepestFloor);
+                                          id => levels.TryGetValue(id.ToString(), out int level) ? level : 0, rules, deepestFloor,
+                                          thrownBomb);
         }
 
         /// <summary>O preço da Promoção no GDD v8.2 (50 lascas vermelhas, compra única): o que volta a quem tinha (D-367).</summary>
@@ -333,6 +335,7 @@ namespace MinersIdle.Persistence
                 data.permanent.redShards = permanent.RedShards;
                 data.permanent.day = permanent.Day;
                 data.permanent.deepestFloor = permanent.DeepestFloor;
+                data.permanent.thrownBomb = permanent.HasThrownBomb;
                 foreach (var id in PermanentLines)
                     data.permanent.levels.Add(new SavedLevel { upgrade = id.ToString(), level = permanent.LevelOf(id) });
             }
@@ -343,7 +346,7 @@ namespace MinersIdle.Persistence
                 data.rest = new SavedRest
                 {
                     resting = true, day = r.Day, level = r.Level, playSeconds = r.PlaySeconds, shardsEarned = r.ShardsEarned,
-                    redShardsGained = r.RedShardsGained, redShardsBank = r.RedShardsBank,
+                    redShardsGained = r.RedShardsGained, redShardsBank = r.RedShardsBank, redMultiplier = r.RedMultiplier,
                 };
             }
 

@@ -158,7 +158,10 @@ namespace MinersIdle.UI
             title.text = string.Format(texts.SummaryTitleFormat, summary.Day);
             levelValue.text = summary.Level.ToString();
             timeValue.text = NumberFormatter.FormatDuration(summary.PlaySeconds);
-            gainedValue.text = string.Format(texts.SummaryGainedFormat, NumberFormatter.FormatShards(summary.RedShardsGained));
+            // M9o (D-360): com o ×2 do anúncio, o resumo diz que dobrou.
+            string gainedFormat = summary.IsDoubled && !string.IsNullOrEmpty(texts.SummaryGainedDoubleFormat)
+                ? texts.SummaryGainedDoubleFormat : texts.SummaryGainedFormat;
+            gainedValue.text = string.Format(gainedFormat, NumberFormatter.FormatShards(summary.RedShardsGained));
             screen.SetActive(true);
             ApplyBackground();
             if (scroll != null) scroll.verticalNormalizedPosition = 1f;

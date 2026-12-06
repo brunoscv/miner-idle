@@ -8,9 +8,10 @@ namespace MinersIdle.Core
     public readonly struct PermanentPreview
     {
         PermanentPreview(PermanentId id, int level, int maxLevel, double? nextCost, UpgradeButtonState state,
-                         double currentValue, double nextValue, int requiredLevel)
+                         double currentValue, double nextValue, int requiredLevel, double perFloor = 0)
         {
             RequiredLevel = requiredLevel;
+            PerFloor = perFloor;
             Id = id;
             Level = level;
             MaxLevel = maxLevel;
@@ -43,11 +44,17 @@ namespace MinersIdle.Core
         public int RequiredLevel { get; }
 
         /// <summary>
+        /// Quanto o valor perde por andar (a Bomba do GDD v8.4, M9n E2, D-398: 0,01, "−1% por andar"); 0 = o mesmo em todo
+        /// andar.
+        /// </summary>
+        public double PerFloor { get; }
+
+        /// <summary>
         /// A mesma prévia com outros valores de agora e de depois (M9g, D-314): a linha Bomba mostra a fração da bomba em
         /// uso e a da próxima, que só a simulação conhece (as regras da bomba ficam no golpe, não nas permanentes).
         /// </summary>
-        public PermanentPreview WithValues(double currentValue, double nextValue) =>
-            new PermanentPreview(Id, Level, MaxLevel, NextCost, State, currentValue, nextValue, RequiredLevel);
+        public PermanentPreview WithValues(double currentValue, double nextValue, double perFloor = 0) =>
+            new PermanentPreview(Id, Level, MaxLevel, NextCost, State, currentValue, nextValue, RequiredLevel, perFloor);
 
         public bool IsMaxed => State == UpgradeButtonState.Maxed;
         /// <summary>Linha desligada no balanço ativo (limite 0, o GDD v5): some da aba.</summary>

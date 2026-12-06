@@ -71,3 +71,7 @@ desktop.ini
 # Saída de scripts (tools/)
 tools/ci/out/
 tools/build/out/
+
+# Relatórios de crash do Java (Gradle/JDK do build Android)
+hs_err_pid*.log
+replay_pid*.log

@@ -163,6 +163,8 @@ namespace MinersIdle.EditorTools
             changed |= GroundSetSetup.EnsureInScene(); // M9m E4: DBG → Câmera → Chão: novo/antigo (D-382)
             changed |= RestNightSetup.EnsureInScene(); // M9m E5: a noite do Apellon no descanso e DBG → Dia (D-383)
             changed |= FloorWallSetup.EnsureInScene(); // M9m E7: DBG → Andar → Parede na descida e Quebrar parede (D-385)
+            changed |= BombV84Setup.EnsureInScene(); // M9n E2: "Bomba liberada!", a loja trancada até o 5/50 e o DBG → Bomba
+            changed |= RareAdsV84Setup.EnsureInScene(); // M9o E2: a ampulheta, a janela que fecha, os temas do Boost, o Descansar ×2
 
             if (changed) EditorSceneManager.SaveScene(scene);
         }

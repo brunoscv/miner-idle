@@ -16,6 +16,10 @@ namespace MinersIdle.UI
     /// (destacada, a outra apagada) até o FECHAR. Como a loja, escurece e bloqueia os toques no mapa sem pausar o jogo
     /// (D-223). O tempo e a regra são do Núcleo (<see cref="MiningSimulation.RareWindow"/>); aqui só se desenha. Textos no
     /// <see cref="BuffCatalog"/>.
+    ///
+    /// M9o E2 (D-356): com <see cref="autoClose"/>, a carta escolhida (ou sorteada) acende por <see cref="glowSeconds"/> e
+    /// a janela fecha sozinha, sem o FECHAR; a fila abre a próxima. O tempo da luz é só da tela: a carta já entrou na
+    /// escolha. A janela do sorteio que o save trouxe também fecha sozinha.
     /// </summary>
     public sealed class RareWindowView : MiningViewBase, IBackHandler
     {
@@ -70,9 +74,22 @@ namespace MinersIdle.UI
         [Tooltip("A transparência da carta que não saiu no sorteio.")]
         [SerializeField, Range(0f, 1f)] float dimAlpha = 0.4f;
 
+        [Header("Fecha sozinha (M9o E2, D-356)")]
+        [Tooltip("A carta escolhida ou sorteada acende e a janela fecha sozinha (sem o FECHAR).")]
+        [SerializeField] bool autoClose;
+        [Tooltip("Quanto a carta fica acesa antes de a janela fechar, em segundos reais.")]
+        [SerializeField] float glowSeconds = 0.6f;
+
         UnityAction[] _choose = Array.Empty<UnityAction>();
         int _shownSeconds = -1;
         RareWindow _window;
+        /// <summary>Tempo que falta da luz da carta (M9o); &gt; 0 = a janela mostra a carta acesa e espera.</summary>
+        float _glowLeft;
+        /// <summary>A luz é de um sorteio do Núcleo (a janela dele continua aberta): no fim, o FECHAR.</summary>
+        bool _glowClosesCore;
+
+        /// <summary>A carta está acesa, esperando a janela fechar sozinha (M9o).</summary>
+        public bool IsGlowing => _glowLeft > 0f;
 
         public bool IsOpen => screen.activeSelf;
         public bool IsChoosing => IsOpen && choosing.activeSelf;
@@ -115,10 +132,34 @@ namespace MinersIdle.UI
         protected override void Unsubscribe(MiningSimulation simulation) => simulation.RareWindowChanged -= Show;
 
         /// <summary>Uma partida nova: a janela que o save trouxe (D-222), ou nenhuma (o descanso a apaga, D-224).</summary>
-        protected override void Rebuild(MiningSimulation simulation) => Show(simulation.RareWindow);
+        protected override void Rebuild(MiningSimulation simulation)
+        {
+            _glowLeft = 0f;
+            Show(simulation.RareWindow);
+        }
 
-        /// <summary>Tocou na carta: ela entra (o Núcleo fecha a janela ou abre a próxima da fila).</summary>
-        public void Choose(int index) => Simulation?.ChooseRareCard(index);
+        /// <summary>
+        /// Tocou na carta: ela entra (o Núcleo fecha a janela ou abre a próxima da fila). Com o fechar sozinho (M9o), a
+        /// janela segura a carta acesa antes.
+        /// </summary>
+        public void Choose(int index)
+        {
+            var simulation = Simulation;
+            if (simulation == null || IsGlowing) return;
+            var window = _window;
+            if (!simulation.ChooseRareCard(index) || !autoClose) return;
+            Glow(window, index, closesCore: false);
+        }
+
+        /// <summary>A carta <paramref name="index"/> acesa (a outra apagada), esperando a janela fechar.</summary>
+        void Glow(RareWindow window, int index, bool closesCore)
+        {
+            _glowLeft = Mathf.Max(0.01f, glowSeconds);
+            _glowClosesCore = closesCore;
+            Draw(window, index);
+            closeButton.gameObject.SetActive(false);
+            screen.SetActive(true);
+        }
 
         /// <summary>FECHAR depois do sorteio.</summary>
         public void Close() => Simulation?.CloseRareWindow();
@@ -127,12 +168,23 @@ namespace MinersIdle.UI
         public bool HandleBack()
         {
             if (!IsOpen) return false;
+            if (IsGlowing) return true; // a carta acesa fecha sozinha em seguida
             Close(); // na escolha, não fecha (a simulação recusa)
             return true;
         }
 
         void Update()
         {
+            if (IsGlowing)
+            {
+                _glowLeft -= Time.unscaledDeltaTime;
+                if (_glowLeft > 0f) return;
+                _glowLeft = 0f;
+                // A luz acabou: o sorteio do Núcleo fecha (abre a próxima da fila); depois de uma escolha, o que ele já tem.
+                if (_glowClosesCore && Simulation != null && Simulation.CloseRareWindow()) return;
+                if (Simulation != null) Show(Simulation.RareWindow);
+                return;
+            }
             if (Simulation == null || !_window.IsChoosing) return;
             // O tempo corre no Núcleo; a barra e o número só leem (o evento não sai a cada quadro).
             var window = Simulation.RareWindow;
@@ -141,19 +193,34 @@ namespace MinersIdle.UI
 
         void Show(RareWindow window)
         {
+            if (IsGlowing) return; // a carta acesa termina antes; o Update mostra o que vier depois
             _window = window;
             if (!window.IsOpen || catalog == null)
             {
                 screen.SetActive(false);
                 return;
             }
+            if (autoClose && !window.IsChoosing)
+            {
+                // O sorteio dos 30 s (D-186): a carta que saiu acende e a janela fecha sozinha (D-356).
+                Glow(window, window.Chosen, closesCore: true);
+                return;
+            }
+            Draw(window, -1);
+        }
+
+        /// <summary>A janela com as cartas; <paramref name="lit"/> &gt;= 0 = essa carta acesa (escolhida ou sorteada).</summary>
+        void Draw(RareWindow window, int lit)
+        {
 
             queue.gameObject.SetActive(window.Queued > 0);
             if (window.Queued > 0) queue.SetText(catalog.RareQueueFormat, (float)window.Queued);
 
-            bool picking = window.IsChoosing;
-            subtitle.color = picking ? subtitleColor : pickedColor;
-            if (picking) subtitle.text = string.Format(catalog.RareChooseFormat, CardSecondsText(window.First));
+            bool picking = window.IsChoosing && lit < 0;
+            int chosenIndex = lit >= 0 ? lit : window.Chosen;
+            // Escolhida pelo jogador (M9o): o subtítulo fica o da escolha; sorteada, "O jogo escolheu por você".
+            subtitle.color = window.IsChoosing ? subtitleColor : pickedColor;
+            if (window.IsChoosing) subtitle.text = string.Format(catalog.RareChooseFormat, CardSecondsText(window.First));
             else subtitle.text = catalog.RarePicked;
 
             for (int i = 0; i < cards.Length; i++)
@@ -170,14 +237,14 @@ namespace MinersIdle.UI
                 slot.note.text = entry != null ? entry.CardNote : "";
                 slot.note.color = entry != null && entry.ForIntern ? internNoteColor : dwarfNoteColor;
                 slot.seconds.text = CardSecondsText(card);
-                bool chosen = !picking && window.Chosen == i;
+                bool chosen = !picking && chosenIndex == i;
                 slot.frame.sprite = chosen && chosenFrame != null ? chosenFrame : cardFrame;
                 slot.group.alpha = picking || chosen ? 1f : dimAlpha;
                 slot.button.interactable = picking;
             }
 
             choosing.SetActive(picking);
-            closeButton.gameObject.SetActive(!picking);
+            closeButton.gameObject.SetActive(!picking && !autoClose);
             _shownSeconds = -1;
             if (picking) ShowSeconds(window.SecondsLeft);
             screen.SetActive(true);

@@ -199,8 +199,8 @@ Mesmo processo da D-298: blocos em sequência, cada um com plano de marco aprova
 | **1. Números e marcos** ([M9j](Marco%209j%20-%20Numeros%20e%20marcos%20do%20v8.4.md), ✅ aprovado em 2026-11-25, D-372) | tabela da §4 (anão, estagiário, permanentes), `andar × 5`, Tempo Curto, Bombardeador, Olho Treinado, sai a Promoção, marcos 3/15/45/60 (sem os de automação), crítico >100% sai, loja rápida ligada | médio (quase tudo no `Balance_GDD_v8` + 3 permanentes) |
 | **2. Lascas pelo dano** ([M9k](Marco%209k%20-%20Lascas%20pelo%20dano.md), ✅ aprovado em 2026-11-25, D-376) | pagamento por golpe, bomba paga, offline novo | médio (mexe no núcleo da economia e em muitos testes) |
 | **3. Estagiário offline** ([M9l](Marco%209l%20-%20Estagiario%20offline.md), plano aprovado em 2026-11-26, ✅ aprovado em 2026-12-01, D-387) | online só corre atrás, Crítico dele, anúncio que dobra o offline | médio |
-| **4. Bomba do v8.4** | andar 5/50, 110%…190% − 1%/andar, 1 cristal → área, permanente nova, Bombardeador na carga | médio |
-| **5. Raro e anúncios do v8.4** | contador visível, cartas novas, modal fecha sozinho, 9 anúncios em abas, Ganância com tier 2, anúncio que dobra o descanso | médio |
+| **4. Bomba do v8.4** ([M9n](Marco%209n%20-%20Bomba%20do%20v8.4.md), plano aprovado em 2026-12-01, D-395…D-399; ✅ fechado em 2026-12-06, D-409) | andar 5/50, 110%…190% − 1%/andar, 1 cristal → área, permanente nova, Bombardeador na carga | médio |
+| **5. Raro e anúncios do v8.4** ([M9o](Marco%209o%20-%20Raro%20e%20anuncios%20do%20v8.4.md), plano aprovado em 2026-12-02, D-400…D-406; ✅ fechado em 2026-12-06, D-410) | contador visível, cartas novas, modal fecha sozinho, 3 temas de anúncio com passos (D-358, no lugar dos 9 em abas), Ganância com tier 2, anúncio que dobra o descanso | médio |
 | **6. Cristais tier 2 e 3** | sorteio por andar, vida, lascas, peso na barra; arte provisória | médio, depende de arte |
 | **7. Automação e progressão** | compra automática (30, 40), bomba automática (25), Auto Upgrade do Descanso, pular andares no começo do dia, lista dos marcos | médio/grande |
 

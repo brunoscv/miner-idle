@@ -22,6 +22,12 @@ namespace MinersIdle.Core
         /// </summary>
         public int DeepestFloor { get; private set; } = 1;
 
+        /// <summary>
+        /// O jogador já lançou uma bomba neste save (M9n E2, D-397): até lá, a faixa da bomba mostra "Bomba liberada!".
+        /// Sobrevive ao descanso; Apagar save zera.
+        /// </summary>
+        public bool HasThrownBomb { get; private set; }
+
         /// <summary>Nível da melhoria permanente = compras feitas (D-38).</summary>
         public int LevelOf(PermanentId id) => _levels[(int)id];
 
@@ -32,7 +38,7 @@ namespace MinersIdle.Core
         /// balanço que a tem.
         /// </summary>
         public static PermanentState Restore(double redShards, int day, Func<PermanentId, int> levelOf, PermanentRules rules,
-                                             int deepestFloor = 1)
+                                             int deepestFloor = 1, bool hasThrownBomb = false)
         {
             if (levelOf == null) throw new ArgumentNullException(nameof(levelOf));
             if (rules == null) throw new ArgumentNullException(nameof(rules));
@@ -42,6 +48,7 @@ namespace MinersIdle.Core
                 RedShards = double.IsNaN(redShards) || double.IsInfinity(redShards) || redShards < 0 ? 0 : redShards,
                 Day = Math.Max(1, day),
                 DeepestFloor = Math.Max(1, deepestFloor),
+                HasThrownBomb = hasThrownBomb,
             };
             foreach (PermanentId id in Enum.GetValues(typeof(PermanentId)))
             {
@@ -68,12 +75,16 @@ namespace MinersIdle.Core
         /// <summary>Atalho do debug (DBG → Andar → Recorde, M9c E3): o recorde direto, também para baixo.</summary>
         internal void SetDeepestFloor(int floor) => DeepestFloor = Math.Max(1, floor);
 
+        /// <summary>A primeira bomba saiu: o aviso "Bomba liberada!" não volta (M9n E2).</summary>
+        internal void MarkBombThrown() => HasThrownBomb = true;
+
         /// <summary>Atalho do debug: banco, níveis e dia do zero.</summary>
         internal void Clear()
         {
             RedShards = 0;
             Day = 1;
             DeepestFloor = 1;
+            HasThrownBomb = false;
             Array.Clear(_levels, 0, _levels.Length);
         }
     }

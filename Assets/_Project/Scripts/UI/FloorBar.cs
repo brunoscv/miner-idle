@@ -67,7 +67,7 @@ namespace MinersIdle.UI
         protected override void Rebuild(MiningSimulation simulation)
         {
             BuildSegments(simulation.Rules);
-            BuildTicks(simulation.Rules);
+            BuildTicks(simulation.Rules, simulation.Permanents.Rules.Milestones);
             Refresh();
         }
 
@@ -145,11 +145,13 @@ namespace MinersIdle.UI
             }
         }
 
-        void BuildTicks(MiningRules rules)
+        void BuildTicks(MiningRules rules, FloorMilestones milestones)
         {
             if (ticks == null || tickTemplate == null) return;
             var floors = new SortedSet<int>();
-            foreach (int floor in new[] { rules.AutoAdvanceFloor, rules.InternFloor, rules.RareFloor, rules.OfflineDeepFloor })
+            // GDD v8.4 (M9n E2): mais o andar da bomba (5) e o do tier 2 dela (50); sem o marco no balanço, 0 fica de fora.
+            foreach (int floor in new[] { rules.AutoAdvanceFloor, rules.InternFloor, rules.RareFloor, rules.OfflineDeepFloor,
+                                          milestones.BombFloor, milestones.BombTier2Floor })
                 if (floor > 1 && floor <= _floorCount) floors.Add(floor);
 
             while (_ticks.Count < floors.Count)

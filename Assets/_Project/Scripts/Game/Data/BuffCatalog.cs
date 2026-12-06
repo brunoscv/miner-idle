@@ -11,7 +11,9 @@ namespace MinersIdle.Game
     /// raro (origem <see cref="BonusSource.Rare"/>, tier = a <see cref="RareCard"/>) com o texto da carta, para quem vale e
     /// o texto que sobe ao escolher, e os textos da janela (D-225). Desde a E5, o boost do AD (origem
     /// <see cref="BonusSource.Ad"/>, tier 0) e os textos do anúncio simulado e do botão (D-218, D-230). Desde o M9e E3, os
-    /// anúncios do Boost (origem Ad, tier = o <see cref="AdKind"/>) e os textos do menu.
+    /// anúncios do Boost (origem Ad, tier = o <see cref="AdKind"/>) e os textos do menu. Desde o M9o E2, os temas do v8.4
+    /// (origem Ad, tier = 10 × o <see cref="AdTheme"/>: 10, 20, 30; os bônus de cada passo acham a linha do tema) e os textos
+    /// das linhas dos temas.
     /// </summary>
     [CreateAssetMenu(menuName = "Miners Idle/Catálogo dos bônus", fileName = "BuffCatalog")]
     public sealed class BuffCatalog : ScriptableObject
@@ -20,7 +22,7 @@ namespace MinersIdle.Game
         public sealed class Entry
         {
             [SerializeField] BonusSource source;
-            [Tooltip("A carta do raro (RareCard) ou o anúncio (AdKind; 0 = o boost do v7).")]
+            [Tooltip("A carta do raro (RareCard) ou o anúncio (AdKind; 0 = o boost do v7; 10, 20, 30 = os temas do v8.4).")]
             [SerializeField] int tier;
             [SerializeField] Sprite icon;
             [Tooltip("A primeira linha do detalhe (âmbar).")]
@@ -29,7 +31,8 @@ namespace MinersIdle.Game
             [SerializeField] string description;
             [Tooltip("Raro: o texto que sobe do anão ao escolher a carta (\"DANO ×2\").")]
             [SerializeField] string gain;
-            [Tooltip("Raro: o efeito escrito na carta da janela (pode ter quebra de linha).")]
+            [Tooltip("Raro: o efeito escrito na carta da janela (pode ter quebra de linha). Tema do v8.4: o efeito sem o raro " +
+                     "tier 2, para quem já tem o Raro Dourado.")]
             [SerializeField, TextArea(2, 4)] string cardText;
             [Tooltip("Raro: a linha de baixo da carta, para quem vale (\"Vale p/ o estagiário\").")]
             [SerializeField] string cardNote;
@@ -121,6 +124,36 @@ namespace MinersIdle.Game
         [Tooltip("A terceira linha do detalhe de um anúncio na coluna. {0} = o tempo que falta.")]
         [SerializeField] string adOfferFooterFormat;
 
+        [Header("Temas do Boost (M9o E2, D-358, D-401, D-402)")]
+        [Tooltip("A linha debaixo do título, com os temas.")]
+        [SerializeField] string boostThemeNote;
+        [Tooltip("O botão de um tema ativo no Curto ou no Médio (o próximo anúncio sobe o passo).")]
+        [SerializeField] string boostUp;
+        [Tooltip("Os nomes dos passos: Curto, Médio, Longo.")]
+        [SerializeField] string[] boostStepNames = new string[0];
+        [Tooltip("Ao lado do nome, com o tema ativo. {0} = o passo · {1} = o tempo que falta (\"32m\").")]
+        [SerializeField] string boostThemeLeftFormat;
+        [Tooltip("Sem o tema. {0} = o efeito do Curto · {1} = a duração.")]
+        [SerializeField] string boostWatchLineFormat;
+        [Tooltip("Com o tema. {0} = o efeito do passo de agora · {1} = a duração dele.")]
+        [SerializeField] string boostNowLineFormat;
+        [Tooltip("Com o tema no Curto ou no Médio. {0} = o efeito do passo seguinte · {1} = a duração dele.")]
+        [SerializeField] string boostUpLineFormat;
+        [Tooltip("Com o tema no Longo: assistir de novo renova.")]
+        [SerializeField] string boostRenewLine;
+
+        public string BoostThemeNote => boostThemeNote;
+        public string BoostUp => boostUp;
+        public string BoostThemeLeftFormat => boostThemeLeftFormat;
+        public string BoostWatchLineFormat => boostWatchLineFormat;
+        public string BoostNowLineFormat => boostNowLineFormat;
+        public string BoostUpLineFormat => boostUpLineFormat;
+        public string BoostRenewLine => boostRenewLine;
+
+        /// <summary>O nome do passo (1 = Curto, 2 = Médio, 3 = Longo); vazio fora deles.</summary>
+        public string StepName(int step) =>
+            boostStepNames != null && step >= 1 && step <= boostStepNames.Length ? boostStepNames[step - 1] : "";
+
         public string BoostTitle => boostTitle;
         public string BoostNote => boostNote;
         public string BoostWatch => boostWatch;
@@ -151,13 +184,20 @@ namespace MinersIdle.Game
 
         public string SecondsFormat => secondsFormat;
 
-        /// <summary>A linha de um bônus; <c>null</c> se o catálogo não o tem (aparece sem ícone).</summary>
+        /// <summary>
+        /// A linha de um bônus; <c>null</c> se o catálogo não o tem (aparece sem ícone). Um bônus de tema do v8.4 (o tier com
+        /// o passo, <see cref="AdThemes.TierOf"/>) acha a linha do tema (tier 10 × o tema).
+        /// </summary>
         public Entry Find(BonusSource source, int tier)
         {
             if (entries == null) return null;
+            if (source == BonusSource.Ad && AdThemes.ThemeOf(tier) > 0) tier = 10 * AdThemes.ThemeOf(tier);
             for (int i = 0; i < entries.Length; i++)
                 if (entries[i] != null && entries[i].Source == source && entries[i].Tier == tier) return entries[i];
             return null;
         }
+
+        /// <summary>A linha do tema do v8.4; <c>null</c> se o catálogo não o tem.</summary>
+        public Entry Find(AdTheme theme) => Find(BonusSource.Ad, 10 * (int)theme);
     }
 }

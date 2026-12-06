@@ -87,6 +87,8 @@ namespace MinersIdle.Core
             // Sem economia, o mínimo do intervalo é o próprio intervalo base: os atributos ficam iguais aos valores base.
             _economy = economy ?? EconomyRules.None(minHitInterval: rules.HitInterval);
             _permanents = permanents ?? Permanents.None();
+            // M9o (D-406): num balanço com os temas do v8.4, os anúncios do v8.2 de um save antigo somem ao abrir.
+            if (_strike.Themes.IsEnabled) _state.Bonuses.RemoveLegacyAdOffers();
             _bombCharge = BombChargeSeconds; // D-313: a run começa com a bomba cheia
             _permanents.State.ReachFloor(_state.Cave); // uma partida aberta num andar já conta para o recorde
             _stats = ComputeStats();
@@ -178,6 +180,12 @@ namespace MinersIdle.Core
         public event Action<AdKind> AdWatched;
 
         /// <summary>
+        /// Um anúncio de tema do v8.4 foi assistido e os bônus do passo novo entraram (M9o, D-358); o passo se lê em
+        /// <see cref="AdThemeStep"/>.
+        /// </summary>
+        public event Action<AdTheme> AdThemeWatched;
+
+        /// <summary>
         /// A transição de andar começou (M9c E0, D-266): a caverna já é a nova (sai antes do <see cref="CaveChanged"/>) e,
         /// até <see cref="FloorTransitionEnded"/>, nada corre. O número é a caverna nova.
         /// </summary>
@@ -241,6 +249,15 @@ namespace MinersIdle.Core
         /// <summary>Os segundos de run entre um raro e o próximo agora (o do DBG ou o das regras); 0 sem contador.</summary>
         public double RareInterval =>
             !_strike.Rare.UsesCounter ? 0 : RareIntervalOverride > 0 ? RareIntervalOverride : _strike.Rare.Interval;
+
+        /// <summary>
+        /// Um raro nasceu e ainda não virou carta: está na fila esperando quebrar, ou a janela dele está aberta (M9o, D-400).
+        /// O contador fica parado (a ampulheta cheia; com o raro na fila, ela pisca).
+        /// </summary>
+        public bool IsRareWaiting => _track.HasRare || _state.RareWindow.IsOpen;
+
+        /// <summary>Um raro está na fila esperando quebrar (a ampulheta pisca, M9o).</summary>
+        public bool IsRareOnTrack => _track.HasRare;
 
         /// <summary>O contador do raro anda: balanço com contador, raro no balanço e o andar dele alcançado (D-283).</summary>
         public bool IsRareCounting => _strike.Rare.IsEnabled && _strike.Rare.UsesCounter && IsRareUnlocked;
@@ -525,7 +542,7 @@ namespace MinersIdle.Core
             double counted = secondsAway <= 0 || double.IsInfinity(secondsAway) ? 0 : Math.Min(secondsAway, OfflineMaxSeconds);
             var rares = OfflineRareCards(counted);
             var report = OfflineMining.Compute(_rules, _economy, _state, _permanents, secondsAway, IsAutoAdvancing, _strike.Ads, rares,
-                                               _strike.CritMultiplier, IsFloorWallOn);
+                                               _strike.CritMultiplier, IsFloorWallOn, _strike.Themes);
 
             // Os bônus com tempo correm com o app fechado (D-181, D-214), sem o teto do offline; relógio voltado não devolve tempo.
             if (secondsAway > 0 && !double.IsInfinity(secondsAway)) AdvanceBonuses(secondsAway);
@@ -561,11 +578,13 @@ namespace MinersIdle.Core
                 if (all[i].Kind == BonusKind.RareTier2) tier2AdLeft = Math.Max(tier2AdLeft, all[i].SecondsLeft);
 
             var cards = new List<OfflineRareCard>((int)Math.Min(count, 100_000));
+            int filledTier = 0;
             for (long k = 1; k <= count && k <= 100_000; k++)
             {
                 double at = k * interval;
-                var card = rare.Cards[_rareRandom.NextInt(0, rare.Cards.Count)].Card;
                 int tier = permanentTier2 || (rare.HasTier2 && tier2AdLeft > at) ? 2 : 1;
+                if (tier != filledTier) FillDrawable(filledTier = tier); // as cartas do tier (v8.4: o tier 2 tem mais, D-357)
+                var card = _drawable[_rareRandom.NextInt(0, _drawable.Count)];
                 cards.Add(new OfflineRareCard(at, rare.Get(card, tier)));
             }
             return cards;
@@ -638,21 +657,71 @@ namespace MinersIdle.Core
         /// <summary>As regras da bomba deste balanço (<see cref="BombRules.None"/> sem bomba).</summary>
         public BombRules Bombs => _strike.Bombs;
 
-        /// <summary>O balanço tem bomba (GDD v8).</summary>
-        public bool HasBomb => _strike.Bombs.IsEnabled;
+        /// <summary>O balanço tem bomba (GDD v8), liberada ou não.</summary>
+        public bool HasBombRules => _strike.Bombs.IsEnabled;
+
+        /// <summary>
+        /// A bomba já apareceu (GDD v8.4, M9n, D-351): o recorde chegou no andar dela (5), para sempre. Sem o marco no
+        /// balanço (v8.2), desde o começo. A carga fica cheia enquanto ela não existe, então ela aparece cheia (D-397).
+        /// </summary>
+        public bool IsBombUnlocked => _permanents.Rules.Milestones.IsBombUnlocked(DeepestFloor);
+
+        /// <summary>A bomba existe agora: o balanço tem bomba e ela já foi liberada (<see cref="IsBombUnlocked"/>).</summary>
+        public bool HasBomb => HasBombRules && IsBombUnlocked;
+
+        /// <summary>
+        /// A faixa mostra "Bomba liberada!" (M9n E2, D-397): a bomba chegou pelo marco do andar e o jogador ainda não lançou
+        /// nenhuma neste save. Sem o marco no balanço (v8.2), a bomba existe desde o começo e não há aviso.
+        /// </summary>
+        public bool ShowsBombUnlockedHint =>
+            HasBomb && _permanents.Rules.Milestones.BombFloor > 0 && !_permanents.State.HasThrownBomb;
+
+        /// <summary>
+        /// Atalho do debug (DBG → Bomba → Liberar, M9n E2): o recorde vai ao andar da bomba, se estiver abaixo; a bomba
+        /// aparece cheia. <c>false</c> se ela já existia.
+        /// </summary>
+        public bool UnlockBombForDebug()
+        {
+            if (!HasBombRules || IsBombUnlocked) return false;
+            SetDeepestFloor(_permanents.Rules.Milestones.BombFloor);
+            _bombCharge = BombChargeSeconds;
+            return true;
+        }
 
         /// <summary>A bomba em uso: 0 = a Pequena; cada compra da linha Bomba passa para a próxima (D-240).</summary>
         public int BombIndex => Math.Max(0, Math.Min(_strike.Bombs.Count - 1, _permanents.BombLevel));
 
-        /// <summary>A fração da vida máxima que a bomba em uso tira (a Pequena: 0,1).</summary>
-        public double BombFraction => HasBomb ? _strike.Bombs.FractionAt(BombIndex) : 0;
+        /// <summary>
+        /// A fração da vida máxima que a bomba em uso tira no andar de agora (v8.2: a Pequena, 0,1; v8.4, D-352: a
+        /// Pequena tira 1,1 − 0,01 × andar, 1,09 no andar 1).
+        /// </summary>
+        public double BombFraction => HasBomb ? _strike.Bombs.FractionAt(BombIndex, _state.Cave) : 0;
+
+        /// <summary>
+        /// A bomba em uso acerta todos os cristais no alcance (o tier 2 do v8.4, da Dinamite em diante, e toda bomba do
+        /// v8.2); senão, só um: o alvo do anão (D-350, D-395, D-396).
+        /// </summary>
+        public bool IsBombArea => _permanents.Rules.Milestones.IsBombArea(BombIndex);
 
         /// <summary>
         /// Quanto a bomba leva para carregar: a carga do balanço (5 s) menos o Bombardeador (GDD v8.4, M9j E3: 0,5 s por
-        /// nível), nunca abaixo de um décimo da do balanço.
+        /// nível), nunca abaixo de um décimo da do balanço; e, com a carta "Bomba mais rápida" do raro (M9o, D-357), menos os
+        /// segundos dela, com o piso de <see cref="BombCardMinChargeSeconds"/> (D-405).
         /// </summary>
-        public double BombChargeSeconds =>
-            Math.Max(_strike.Bombs.ChargeSeconds * 0.1, _strike.Bombs.ChargeSeconds - _permanents.BombChargeReduction);
+        public double BombChargeSeconds
+        {
+            get
+            {
+                double charge = _strike.Bombs.ChargeSeconds;
+                double afterPermanent = Math.Max(charge * 0.1, charge - _permanents.BombChargeReduction);
+                double card = _state.Bonuses.BombChargeReduction;
+                if (card <= 0) return afterPermanent;
+                return Math.Max(Math.Min(afterPermanent, BombCardMinChargeSeconds), afterPermanent - card);
+            }
+        }
+
+        /// <summary>O piso da carga com a carta da bomba (D-405): 5 s − 2 s do Bombardeador − 2 s da carta = 1 s.</summary>
+        public const double BombCardMinChargeSeconds = 1;
 
         /// <summary>A carga da bomba, de 0 a 1.</summary>
         public double BombCharge => HasBomb ? Math.Min(1, _bombCharge / BombChargeSeconds) : 0;
@@ -705,6 +774,7 @@ namespace MinersIdle.Core
             _bombInFlight = true;
             _bombFlightLeft = _strike.Bombs.FlightSeconds;
             _bombFlightFraction = BombFraction;
+            _permanents.State.MarkBombThrown();
             CollectBombTargets();
             BombThrown?.Invoke(_bombTargets);
             if (_bombFlightLeft <= Epsilon) LandBomb();
@@ -717,10 +787,20 @@ namespace MinersIdle.Core
             if (HasBomb) _bombCharge = BombChargeSeconds;
         }
 
-        /// <summary>Os cristais no alcance da bomba agora, do mais perto ao mais longe, na lista reaproveitada.</summary>
+        /// <summary>
+        /// Os cristais que a bomba acerta agora, do mais perto ao mais longe, na lista reaproveitada: em área, todos no
+        /// alcance; no tier 1 do v8.4, só o alvo do anão (sem alvo, o primeiro da fila), se estiver no alcance (D-396). A
+        /// parede da descida está na fila, então na frente ela é o alvo (D-385).
+        /// </summary>
         void CollectBombTargets()
         {
             _bombTargets.Clear();
+            if (!IsBombArea)
+            {
+                var target = _miner.Target ?? _track.Front;
+                if (target != null && InBombReach(target)) _bombTargets.Add(target);
+                return;
+            }
             var crystals = _track.Crystals;
             for (int i = 0; i < crystals.Count && InBombReach(crystals[i]); i++) _bombTargets.Add(crystals[i]);
         }
@@ -859,12 +939,18 @@ namespace MinersIdle.Core
         {
             if (!crystal.IsWall)
             {
-                _state.RegisterBreak(BreakReward(crystal));
+                _state.RegisterBreak(BreakReward(crystal), FloorCountPerBreak);
                 return;
             }
             double reward = BreakReward(crystal);
             if (reward > 0) _state.AddMinedShards(reward);
         }
+
+        /// <summary>
+        /// Quanto cada cristal quebrado conta na barra do andar agora: 1, ou 2 com a carta "Cristais ×2" do raro (M9o,
+        /// D-357). A parede da descida não conta (D-385, D-405).
+        /// </summary>
+        public long FloorCountPerBreak => Math.Max(1, (long)Math.Round(_state.Bonuses.FloorCountMultiplier));
 
         /// <summary>Atalho do debug (DBG → Andar → Encher a barra): os cristais do andar contados, sem quebrar.</summary>
         public void FillFloorBar()
@@ -906,11 +992,15 @@ namespace MinersIdle.Core
         /// <see cref="Core.Permanents.NewRun"/>). <paramref name="force"/> = o atalho do debug, em qualquer nível. <c>null</c>
         /// se não dá para descansar.
         /// </summary>
-        public RestSummary? Rest(bool force = false)
+        /// <param name="redMultiplier">
+        /// O ×2 com anúncio do Descansar (M9o, D-360): 2 dobra as lascas vermelhas do dia (o resumo diz que dobrou).
+        /// </param>
+        public RestSummary? Rest(bool force = false, double redMultiplier = 1)
         {
+            if (double.IsNaN(redMultiplier) || redMultiplier < 1) throw new ArgumentOutOfRangeException(nameof(redMultiplier));
             if (_rested || IsResting || (!force && !CanRest)) return null;
             _rested = true;
-            return _permanents.Rest(_state);
+            return _permanents.Rest(_state, redMultiplier);
         }
 
         /// <summary>
@@ -1190,7 +1280,57 @@ namespace MinersIdle.Core
         /// O teto do offline agora (D-253, D-254): 4 h (6 h a partir do andar 20) e, com anúncios ativos, as horas extras
         /// deles, até 8 h. É o que conta se o app fechar agora.
         /// </summary>
-        public double OfflineMaxSeconds => OfflineMining.MaxSeconds(_rules, _state, _permanents, _strike.Ads);
+        public double OfflineMaxSeconds => OfflineMining.MaxSeconds(_rules, _state, _permanents, _strike.Ads, _strike.Themes);
+
+        // ── Os anúncios em temas do v8.4 (M9o, GDD v8.4 §3.5, D-358) ────────────────────────────────────────────────
+
+        /// <summary>O tema pode ser assistido: o balanço tem ele. Com ele ativo, sobe um passo; no Longo, renova (D-401).</summary>
+        public bool CanWatch(AdTheme theme) => _strike.Themes.Has(theme);
+
+        /// <summary>O passo de agora do tema: 1 = Curto, 2 = Médio, 3 = Longo; 0 sem ele ativo.</summary>
+        public int AdThemeStep(AdTheme theme) => _state.Bonuses.AdThemeStep(theme);
+
+        /// <summary>O passo que o próximo anúncio do tema dá (D-401): um acima do de agora, até o Longo.</summary>
+        public int NextAdThemeStep(AdTheme theme) => Math.Min(AdThemes.StepCount, AdThemeStep(theme) + 1);
+
+        /// <summary>Segundos que faltam do tema; 0 sem ele.</summary>
+        public double AdThemeSecondsLeft(AdTheme theme) => _state.Bonuses.AdThemeSecondsLeft(theme);
+
+        /// <summary>
+        /// O anúncio do tema terminou (o RECOMPENSA, D-218) ou o atalho do debug: o tema sobe um passo (o 1º dá o Curto; no
+        /// Longo, renova) e os bônus do passo novo entram com o tempo cheio dele, no lugar dos do passo anterior (D-401).
+        /// Ganância: lascas × e, sem o Raro Dourado, o raro no tier 2 enquanto durar; Fúria: dano e dano do crítico ×;
+        /// Descanso: as horas a mais no teto do offline. Valem para o estagiário, menos o crítico (D-246); entre anúncios e
+        /// cartas, o maior (D-251). <c>false</c> se o balanço não tem o tema.
+        /// </summary>
+        public bool WatchAd(AdTheme theme)
+        {
+            if (!CanWatch(theme)) return false;
+            int step = NextAdThemeStep(theme);
+            var rule = _strike.Themes.Get(theme, step);
+            double seconds = rule.Seconds / _adDurationDivisor;
+            int tier = AdThemes.TierOf(theme, step);
+            var bonuses = _state.Bonuses;
+            bonuses.RemoveAdTheme(theme);
+            switch (theme)
+            {
+                case AdTheme.Greed:
+                    bonuses.AddOrRenew(new ActiveBonus(BonusKind.ShardsMultiplier, rule.Multiplier, seconds, seconds, BonusSource.Ad, tier));
+                    if (_strike.Rare.HasTier2 && !_permanents.HasGoldenRare) // com o Raro Dourado, só as lascas (M9o)
+                        bonuses.AddOrRenew(new ActiveBonus(BonusKind.RareTier2, 1, seconds, seconds, BonusSource.Ad, tier));
+                    break;
+                case AdTheme.Fury:
+                    bonuses.AddOrRenew(new ActiveBonus(BonusKind.DamageMultiplier, rule.Multiplier, seconds, seconds, BonusSource.Ad, tier));
+                    bonuses.AddOrRenew(new ActiveBonus(BonusKind.CritDamageMultiplier, rule.Multiplier, seconds, seconds, BonusSource.Ad, tier));
+                    break;
+                default:
+                    bonuses.AddOrRenew(new ActiveBonus(BonusKind.OfflineSeconds, rule.OfflineSeconds, seconds, seconds, BonusSource.Ad, tier));
+                    break;
+            }
+            OnBonusesChanged();
+            AdThemeWatched?.Invoke(theme);
+            return true;
+        }
 
         /// <summary>Atalho do debug (D-226): a carta direto, sem janela. <c>false</c> se o balanço não tem essa carta.</summary>
         public bool GrantRareCard(RareCard card)
@@ -1200,15 +1340,35 @@ namespace MinersIdle.Core
             return true;
         }
 
-        /// <summary>2 cartas diferentes das que o balanço tem, sorteadas (D-190).</summary>
+        /// <summary>
+        /// 2 cartas diferentes das que o balanço tem no tier de agora, sorteadas (D-190; no v8.4 o tier 2 tem mais uma,
+        /// D-357), sem a da bomba antes de ela ser liberada (D-405).
+        /// </summary>
         RareWindow DrawWindow(int queued)
         {
-            var cards = _strike.Rare.Cards;
-            int count = cards.Count;
+            FillDrawable(RareTier);
+            int count = _drawable.Count;
             int first = _rareRandom.NextInt(0, count);
             int second = _rareRandom.NextInt(0, count - 1);
             if (second >= first) second++;
-            return new RareWindow(cards[first].Card, cards[second].Card, _strike.Rare.ChooseSeconds, queued: queued);
+            return new RareWindow(_drawable[first], _drawable[second], _strike.Rare.ChooseSeconds, queued: queued);
+        }
+
+        readonly List<RareCard> _drawable = new List<RareCard>();
+
+        /// <summary>
+        /// As cartas que podem sair no <paramref name="tier"/> agora, em <see cref="_drawable"/>: as do tier, menos a "Bomba
+        /// mais rápida" sem a bomba liberada (D-405). Se sobrar menos de 2, todas (a janela mostra 2 diferentes).
+        /// </summary>
+        void FillDrawable(int tier)
+        {
+            var cards = _strike.Rare.CardsFor(tier);
+            _drawable.Clear();
+            for (int i = 0; i < cards.Count; i++)
+                if (cards[i].Card != RareCard.BombCharge || HasBomb) _drawable.Add(cards[i].Card);
+            if (_drawable.Count >= 2) return;
+            _drawable.Clear();
+            for (int i = 0; i < cards.Count; i++) _drawable.Add(cards[i].Card);
         }
 
         void NextRareWindow(int queued)
@@ -1461,10 +1621,13 @@ namespace MinersIdle.Core
         public PermanentPreview PreviewPermanent(PermanentId id)
         {
             var preview = PermanentPreview.For(_permanents, id, shopOpen: IsResting);
-            // A Bomba (M9g, D-314): o valor é a fração da bomba em uso e a da próxima (a Pequena: 0,1 » 0,2), não o nível.
-            if (id != PermanentId.Bomb || !HasBomb) return preview;
-            int index = BombIndex;
-            return preview.WithValues(_strike.Bombs.FractionAt(index), _strike.Bombs.FractionAt(preview.IsMaxed ? index : index + 1));
+            // A Bomba (M9g, D-314): o valor é a fração da bomba em uso e a da próxima (a Pequena: 0,1 » 0,2), não o nível;
+            // no v8.4, a força no andar de agora (D-398: 0,98 » 1,08 no andar 12). Vale também antes de a bomba aparecer.
+            if (id != PermanentId.Bomb || !HasBombRules) return preview;
+            int index = BombIndex, floor = _state.Cave;
+            return preview.WithValues(_strike.Bombs.FractionAt(index, floor),
+                                      _strike.Bombs.FractionAt(preview.IsMaxed ? index : index + 1, floor),
+                                      _strike.Bombs.FloorDecay);
         }
 
         /// <summary>Resolve tudo o que vence agora, na ordem: nascimento, alvo (o primeiro da fila), golpe.</summary>
@@ -1593,8 +1756,9 @@ namespace MinersIdle.Core
             _state.Bonuses.Advance(step); // o fim de cada um é evento: some no ProcessDueEvents
             // Os 30 s da janela do raro só correm com o jogo aberto (D-222): o offline não passa por aqui.
             if (_state.RareWindow.IsChoosing) _state.RareWindow = _state.RareWindow.WithSecondsLeft(_state.RareWindow.SecondsLeft - step);
-            // O contador do raro (D-283) só anda aqui: parado no descanso, na transição de andar e com o app fechado.
-            if (IsRareCounting) _state.AdvanceRareTimer(step, RareInterval);
+            // O contador do raro (D-283) só anda aqui: parado no descanso, na transição de andar e com o app fechado. No v8.4
+            // (M9o, D-400) para também com um raro na fila ou a janela aberta: a ampulheta fica cheia até a carta entrar.
+            if (IsRareCounting && !IsRareWaiting) _state.AdvanceRareTimer(step, RareInterval);
 
             // A bomba (D-313): a carga anda com a run (parada no descanso e na transição, que não passam por aqui) e a do
             // ar chega mais perto.

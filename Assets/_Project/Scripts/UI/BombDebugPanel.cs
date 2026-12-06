@@ -9,7 +9,8 @@ namespace MinersIdle.UI
     /// <summary>
     /// DBG → Bomba (M9g E1): Encher, Lançar, Próxima bomba (troca a bomba sem comprar; no Barril, volta à Pequena), Bomba
     /// automática (lança sempre que enche: atalho para pular a repetição) e o Estilo da faixa (o trilho no quadrado, A+C, ou
-    /// o destravar, C; pedido do Bruno para comparar no jogo). Não fica salvo. Está dentro do painel de debug: no release
+    /// o destravar, C; pedido do Bruno para comparar no jogo). M9n E2 (D-398): o rótulo mostra a força no andar de agora e
+    /// se a bomba acerta 1 cristal ou a tela, e o Liberar põe o recorde no andar da bomba. Não fica salvo. Está dentro do painel de debug: no release
     /// some junto com ele.
     /// </summary>
     public sealed class BombDebugPanel : MonoBehaviour
@@ -20,11 +21,17 @@ namespace MinersIdle.UI
         [SerializeField] Button nextButton;
         [SerializeField] Button autoButton;
         [SerializeField] Button styleButton;
+        [Tooltip("M9n E2: o recorde vai ao andar da bomba (5) e ela aparece cheia.")]
+        [SerializeField] Button unlockButton;
         [Tooltip("As duas faixas: a do trilho no quadrado (A+C) e a de destravar (C). Só uma fica ligada.")]
         [SerializeField] GameObject trackSlider;
         [SerializeField] GameObject unlockSlider;
-        [Tooltip("{0} = o nome da bomba em uso, {1} = a % dela.")]
-        [SerializeField] string nextFormat = "Bomba: {0} {1}";
+        [Tooltip("{0} = o nome da bomba em uso, {1} = a % dela no andar de agora, {2} = o alvo (1 cristal ou a tela).")]
+        [SerializeField] string nextFormat = "{0} {1} · {2}";
+        [Tooltip("O alvo no tier 1 (D-350).")]
+        [SerializeField] string singleTargetName = "1 cristal";
+        [Tooltip("O alvo no tier 2, em área (D-350).")]
+        [SerializeField] string areaTargetName = "tela";
         [Tooltip("Os nomes das 8 bombas, na ordem da compra (D-240).")]
         [SerializeField] string[] bombNames =
             { "Pequena", "Pequena Vermelha", "Normal", "Normal Vermelha", "Dinamite", "Pacote", "Caixa", "Barril" };
@@ -38,6 +45,7 @@ namespace MinersIdle.UI
         [SerializeField] string noName = "não";
 
         TMP_Text _nextLabel, _autoLabel, _styleLabel;
+        double _shownFraction = -1;
 
         /// <summary>A faixa em uso é a de destravar (C); senão, a do trilho (A+C).</summary>
         public bool UsesUnlockStyle => unlockSlider != null && unlockSlider.activeSelf;
@@ -56,6 +64,7 @@ namespace MinersIdle.UI
             if (nextButton != null) nextButton.onClick.AddListener(Next);
             if (autoButton != null) autoButton.onClick.AddListener(ToggleAuto);
             if (styleButton != null) styleButton.onClick.AddListener(ToggleStyle);
+            if (unlockButton != null) unlockButton.onClick.AddListener(Unlock);
             Refresh();
         }
 
@@ -66,6 +75,14 @@ namespace MinersIdle.UI
             if (nextButton != null) nextButton.onClick.RemoveListener(Next);
             if (autoButton != null) autoButton.onClick.RemoveListener(ToggleAuto);
             if (styleButton != null) styleButton.onClick.RemoveListener(ToggleStyle);
+            if (unlockButton != null) unlockButton.onClick.RemoveListener(Unlock);
+        }
+
+        /// <summary>A força muda com o andar: com o menu aberto, o rótulo acompanha.</summary>
+        void Update()
+        {
+            var simulation = Simulation;
+            if (simulation != null && simulation.BombFraction != _shownFraction) Refresh();
         }
 
         MiningSimulation Simulation => runner != null ? runner.Simulation : null;
@@ -84,6 +101,13 @@ namespace MinersIdle.UI
         public void Next()
         {
             Simulation?.CyclePermanent(PermanentId.Bomb);
+            Refresh();
+        }
+
+        /// <summary>M9n E2: a bomba aparece sem subir até o andar 5 (o recorde vai até lá).</summary>
+        public void Unlock()
+        {
+            Simulation?.UnlockBombForDebug();
             Refresh();
         }
 
@@ -113,7 +137,9 @@ namespace MinersIdle.UI
             {
                 int index = simulation.BombIndex;
                 string name = bombNames != null && index < bombNames.Length ? bombNames[index] : (index + 1).ToString();
-                _nextLabel.text = string.Format(nextFormat, name, NumberFormatter.FormatPercent(simulation.BombFraction));
+                _shownFraction = simulation.BombFraction;
+                _nextLabel.text = string.Format(nextFormat, name, NumberFormatter.FormatPercent(_shownFraction),
+                                                simulation.IsBombArea ? areaTargetName : singleTargetName);
             }
         }
     }

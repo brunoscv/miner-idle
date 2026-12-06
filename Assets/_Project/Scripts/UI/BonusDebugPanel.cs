@@ -15,7 +15,9 @@ namespace MinersIdle.UI
     /// (D-285): Raro agora, Contador 5 s, Tier 2 e a carta Dano de Crítico; no alto, os segundos até o raro e o tier. As
     /// cartas que o balanço não tem ficam escondidas. M9e E2: um botão por anúncio do Boost (curto, médio, grande e o do
     /// tier 2, direto, sem o modal), "Anúncios curtos" (as durações ÷ 60) e cada anúncio ativo no alto, com o tempo que
-    /// falta e as horas de offline de agora. Fica no painel de debug: no release
+    /// falta e as horas de offline de agora. M9o E1: um botão por tema do v8.4 ("+1 passo", direto, sem o modal), o Descansar
+    /// ×2 e as cartas novas (Bomba, Cristais); os anúncios do v8.2 somem num balanço com os temas, e o alto mostra cada tema
+    /// com o passo. Fica no painel de debug: no release
     /// some junto. Só manda comandos à simulação do <see cref="MiningRunner"/>. Os textos ficam na cena.
     /// </summary>
     public sealed class BonusDebugPanel : MonoBehaviour
@@ -60,6 +62,18 @@ namespace MinersIdle.UI
         [Tooltip("A linha do offline. {0} o teto se o app fechar agora")]
         [SerializeField] string offlineFormat;
 
+        [Header("Temas dos anúncios do v8.4 (M9o E1, D-358)")]
+        [Tooltip("Um passo a mais no tema, direto, sem o modal, na ordem do AdTheme (Ganância, Fúria, Descanso).")]
+        [SerializeField] Button[] themes = Array.Empty<Button>();
+        [Tooltip("O nome de cada tema no alto, na ordem do AdTheme.")]
+        [SerializeField] string[] themeLabels = Array.Empty<string>();
+        [Tooltip("O nome de cada passo: Curto, Médio, Longo.")]
+        [SerializeField] string[] stepLabels = Array.Empty<string>();
+        [Tooltip("Um tema ativo. {0} o nome · {1} o passo · {2} o efeito (×2, +1 h) · {3} o tempo que falta")]
+        [SerializeField] string themeFormat;
+        [Tooltip("Descansa agora com as lascas vermelhas em dobro (o ×2 com anúncio, D-360), em qualquer andar.")]
+        [SerializeField] Button restDouble;
+
         [Header("Contador do raro (M9e E1, D-283, D-285)")]
         [Tooltip("Um raro já, num cristal que nasce agora (sem esperar o contador).")]
         [SerializeField] Button rareNow;
@@ -101,6 +115,7 @@ namespace MinersIdle.UI
         UnityEngine.Events.UnityAction[] _cards = Array.Empty<UnityEngine.Events.UnityAction>();
         TMP_Text _counterLabel, _tier2Label, _shortAdsLabel;
         UnityEngine.Events.UnityAction[] _ads = Array.Empty<UnityEngine.Events.UnityAction>();
+        UnityEngine.Events.UnityAction[] _themes = Array.Empty<UnityEngine.Events.UnityAction>();
         DebugMenu _menu;
         float _refresh;
 
@@ -122,6 +137,12 @@ namespace MinersIdle.UI
                 var kind = (AdKind)(i + 1);
                 _ads[i] = () => WatchAd(kind);
             }
+            _themes = new UnityEngine.Events.UnityAction[themes.Length];
+            for (int i = 0; i < themes.Length; i++)
+            {
+                var theme = (AdTheme)(i + 1);
+                _themes[i] = () => WatchTheme(theme);
+            }
         }
 
         void OnEnable()
@@ -139,6 +160,9 @@ namespace MinersIdle.UI
             for (int i = 0; i < ads.Length; i++)
                 if (ads[i] != null) ads[i].onClick.AddListener(_ads[i]);
             if (shortAds != null) shortAds.onClick.AddListener(ToggleShortAds);
+            for (int i = 0; i < themes.Length; i++)
+                if (themes[i] != null) themes[i].onClick.AddListener(_themes[i]);
+            if (restDouble != null) restDouble.onClick.AddListener(RestDouble);
             _refresh = 0f;
             RefreshButtons();
         }
@@ -158,6 +182,9 @@ namespace MinersIdle.UI
             for (int i = 0; i < ads.Length; i++)
                 if (ads[i] != null) ads[i].onClick.RemoveListener(_ads[i]);
             if (shortAds != null) shortAds.onClick.RemoveListener(ToggleShortAds);
+            for (int i = 0; i < themes.Length; i++)
+                if (themes[i] != null) themes[i].onClick.RemoveListener(_themes[i]);
+            if (restDouble != null) restDouble.onClick.RemoveListener(RestDouble);
         }
 
         void Update()
@@ -222,6 +249,21 @@ namespace MinersIdle.UI
             RefreshButtons();
         }
 
+        /// <summary>Um passo a mais no tema (M9o E1): o 1º dá o Curto; depois Médio e Longo; no Longo, renova (D-401).</summary>
+        public void WatchTheme(AdTheme theme)
+        {
+            runner.Simulation?.WatchAd(theme);
+            _refresh = 0f;
+            RefreshButtons();
+        }
+
+        /// <summary>Descansar ×2 (M9o E1, D-360): o descanso agora, em qualquer andar, com as vermelhas do dia em dobro.</summary>
+        public void RestDouble()
+        {
+            runner.Rest(force: true, redMultiplier: 2);
+            _refresh = 0f;
+        }
+
         /// <summary>Anúncios curtos (M9e E2): as durações dos próximos anúncios ÷ 60, para ver acabar; de novo, volta.</summary>
         public void ToggleShortAds()
         {
@@ -258,8 +300,19 @@ namespace MinersIdle.UI
                 _tier2Label.text = string.Format(tier2ButtonFormat, simulation.RareTier >= 2 ? yesLabel : noLabel);
             if (_shortAdsLabel != null && !string.IsNullOrEmpty(shortAdsFormat))
                 _shortAdsLabel.text = string.Format(shortAdsFormat, simulation.AdDurationDivisor > 1 ? yesLabel : noLabel);
+            // Os anúncios do v8.2 só no balanço que os tem; os temas, só no do v8.4 (M9o).
+            bool legacyAds = simulation.Strike.Ads.IsEnabled;
             for (int i = 0; i < ads.Length; i++)
-                if (ads[i] != null) ads[i].interactable = simulation.CanWatch((AdKind)(i + 1));
+            {
+                if (ads[i] == null) continue;
+                if (ads[i].gameObject.activeSelf != legacyAds) ads[i].gameObject.SetActive(legacyAds);
+                ads[i].interactable = simulation.CanWatch((AdKind)(i + 1));
+            }
+            for (int i = 0; i < themes.Length; i++)
+            {
+                bool has = simulation.CanWatch((AdTheme)(i + 1));
+                if (themes[i] != null && themes[i].gameObject.activeSelf != has) themes[i].gameObject.SetActive(has);
+            }
             // O boost de velocidade do v7 (D-234) só no balanço que o tem; no v8 ele saiu (D-290).
             bool speedAd = simulation.Strike.Ad.IsEnabled;
             if (adNow != null && adNow.gameObject.activeSelf != speedAd) adNow.gameObject.SetActive(speedAd);
@@ -309,13 +362,15 @@ namespace MinersIdle.UI
             for (int i = 0; i < bonuses.Count; i++)
             {
                 var bonus = bonuses.All[i];
-                if (ActiveBonuses.IsAdOffer(bonus) && bonus.Kind != BonusKind.DamageMultiplier && bonus.Kind != BonusKind.RareTier2)
-                    continue;
+                if (ActiveBonuses.IsAdOffer(bonus) && !IsShownAdBonus(bonus)) continue;
                 if (!first) _text.Append(separator);
                 first = false;
                 if (bonus.Source == BonusSource.Rare)
                     _text.AppendFormat(rareCardFormat ?? "{0} {1}", CardLabel((RareCard)bonus.Tier), Seconds(bonus.SecondsLeft),
                                        Effect(bonus));
+                else if (AdThemes.ThemeOf(bonus.Tier) > 0)
+                    _text.AppendFormat(themeFormat ?? "{0} {1} {2} {3}", ThemeLabel(AdThemes.ThemeOf(bonus.Tier)),
+                                       StepLabel(AdThemes.StepOf(bonus.Tier)), Effect(bonus), Seconds(bonus.SecondsLeft));
                 else if (ActiveBonuses.IsAdOffer(bonus))
                 {
                     // Um anúncio do v8 é um bônus por atributo: o alto mostra um só, o do dano (ou o do tier 2).
@@ -334,7 +389,7 @@ namespace MinersIdle.UI
             else if (window.IsOpen && !string.IsNullOrEmpty(windowPickedFormat))
                 _text.Append('\n').AppendFormat(windowPickedFormat, CardLabel(window.CardAt(window.Chosen)), window.Queued);
             if (simulation.ForceNextRare && !string.IsNullOrEmpty(nextRareLabel)) _text.Append('\n').Append(nextRareLabel);
-            if (simulation.Strike.Ads.IsEnabled && !string.IsNullOrEmpty(offlineFormat))
+            if (simulation.Strike.HasBoostMenu && !string.IsNullOrEmpty(offlineFormat))
                 _text.Append('\n').AppendFormat(offlineFormat, NumberFormatter.FormatDuration(simulation.OfflineMaxSeconds, trimWholeHours: true));
             var rare = simulation.Strike.Rare;
             if (rare.IsEnabled && rare.UsesCounter)
@@ -354,6 +409,25 @@ namespace MinersIdle.UI
         static string WholeSeconds(double seconds) => Math.Round(seconds).ToString("0", PtBr) + " s";
 
         string AdLabel(int tier) => tier >= 1 && tier <= adLabels.Length ? adLabels[tier - 1] : ((AdKind)tier).ToString();
+
+        string ThemeLabel(int theme) => theme >= 1 && theme <= themeLabels.Length ? themeLabels[theme - 1] : ((AdTheme)theme).ToString();
+
+        string StepLabel(int step) => step >= 1 && step <= stepLabels.Length ? stepLabels[step - 1] : step.ToString();
+
+        /// <summary>
+        /// Um anúncio é um bônus por atributo: o alto mostra um só por anúncio. Do v8.2, o do dano (ou o do tier 2); de um
+        /// tema do v8.4, o principal (Ganância: as lascas; Fúria: o dano; Descanso: as horas).
+        /// </summary>
+        static bool IsShownAdBonus(ActiveBonus bonus)
+        {
+            switch ((AdTheme)AdThemes.ThemeOf(bonus.Tier))
+            {
+                case AdTheme.Greed: return bonus.Kind == BonusKind.ShardsMultiplier;
+                case AdTheme.Fury: return bonus.Kind == BonusKind.DamageMultiplier;
+                case AdTheme.Rest: return bonus.Kind == BonusKind.OfflineSeconds;
+                default: return bonus.Kind == BonusKind.DamageMultiplier || bonus.Kind == BonusKind.RareTier2;
+            }
+        }
 
         string CardLabel(RareCard card) => (int)card < cardLabels.Length ? cardLabels[(int)card] : card.ToString();
 

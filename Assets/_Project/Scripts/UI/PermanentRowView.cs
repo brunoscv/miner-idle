@@ -113,10 +113,13 @@ namespace MinersIdle.UI
                 return;
             }
 
-            // Espera outra linha (a Promoção antes do Treinar no limite, M7): o motivo no lugar do efeito, o preço apagado.
+            // Espera outra linha (a Promoção antes do Treinar no limite, M7) ou um andar (a Bomba e o Bombardeador, M9n): o
+            // motivo no lugar do efeito, o preço apagado. Uma compra depois da primeira diz qual ("Dinamite: libera no andar 50").
             if (preview.State == UpgradeButtonState.Locked && !string.IsNullOrEmpty(_entry.LockedFormat))
             {
-                effect.text = string.Format(_entry.LockedFormat, preview.RequiredLevel);
+                effect.text = _entry.HasLevelNames && preview.Level > 0 && !string.IsNullOrEmpty(_entry.LockedNextFormat)
+                    ? string.Format(_entry.LockedNextFormat, preview.RequiredLevel, LevelName(preview.Level + 1))
+                    : string.Format(_entry.LockedFormat, preview.RequiredLevel);
                 buyLabel.text = NumberFormatter.FormatShards(preview.NextCost.Value);
                 return;
             }
@@ -132,13 +135,21 @@ namespace MinersIdle.UI
             buyLabel.text = NumberFormatter.FormatShards(preview.NextCost.Value);
         }
 
+        /// <summary>O efeito e, se o valor muda com o andar (a Bomba do v8.4, D-398), a linha "−1% por andar" embaixo.</summary>
+        string Effect(string format, PermanentPreview preview)
+        {
+            string text = EffectOnly(format, preview);
+            if (preview.PerFloor <= 0 || string.IsNullOrEmpty(_entry.PerFloorFormat)) return text;
+            return text + "\n" + string.Format(_entry.PerFloorFormat, Format(preview.PerFloor));
+        }
+
         string Format(double value) => _catalog.FormatValue(_entry.Style, value);
 
         /// <summary>
         /// O texto do efeito: {0} = o valor de agora e {1} = o de depois; numa linha com nomes por nível (a Bomba), {0} = o
         /// nome de agora, {1} = o valor de agora, {2} = o de depois e {3} = o nome de depois.
         /// </summary>
-        string Effect(string format, PermanentPreview preview)
+        string EffectOnly(string format, PermanentPreview preview)
         {
             if (!_entry.HasLevelNames) return string.Format(format, Format(preview.CurrentValue), Format(preview.NextValue));
             return string.Format(format, LevelName(preview.Level), Format(preview.CurrentValue), Format(preview.NextValue),

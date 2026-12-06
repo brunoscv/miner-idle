@@ -129,10 +129,14 @@ namespace MinersIdle.Core
         /// <summary>Atalho do debug (M7): a linha volta ao zero (Demitir o estagiário).</summary>
         internal void ResetLevel(UpgradeId id) => _levels[(int)id] = 0;
 
-        internal void RegisterBreak(double reward)
+        /// <param name="count">
+        /// Quanto a quebra conta na barra do andar (a carta "Cristais ×2" do v8.4, D-357: 2); a sobra além do requisito se
+        /// perde na troca de andar.
+        /// </param>
+        internal void RegisterBreak(double reward, long count = 1)
         {
             Breaks++;
-            CaveBreaks++;
+            CaveBreaks += Math.Max(1, count);
             Shards += reward;
             ShardsEarned += reward;
         }

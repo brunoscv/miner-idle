@@ -36,7 +36,7 @@ namespace MinersIdle.EditorTools
             var current = menu.GetComponent<BonusDebugPanel>();
             if (current != null)
                 return RemoveCombo(menu, current) | EnsureRare(menu, current) | EnsureAd(menu, current)
-                       | EnsureRareV8(menu, current) | EnsureAdsV8(menu, current);
+                       | EnsureRareV8(menu, current) | EnsureAdsV8(menu, current) | EnsureRareAdsV84(menu, current);
 
             var grid = menu.Find("Content/Buttons");
             var clearButton = grid.Find(ClearName);
@@ -211,6 +211,64 @@ namespace MinersIdle.EditorTools
 
         /// <summary>Os nomes das cartas no alto do menu, na ordem do enum RareCard; o efeito vem do bônus ativo.</summary>
         static readonly string[] CardLabelsV8 = { "Dano", "Rápido", "Lascas", "Crítico", "Dano de crítico" };
+
+        /// <summary>Os mesmos, com as cartas do v8.4 (M9o): a Bomba e os Cristais.</summary>
+        static readonly string[] CardLabelsV84 = { "Dano", "Rápido", "Lascas", "Crítico", "Dano de crítico", "Bomba", "Cristais" };
+
+        /// <summary>
+        /// M9o E1 (D-358, D-360, D-357): "Ganância / Fúria / Descanso +1 passo" (direto, sem o modal), "Descansar ×2" e as
+        /// cartas Bomba e Cristais, antes do Fechar. O menu não cresce: no v8.4 somem os 4 anúncios do v8.2 e as cartas
+        /// Rápido e Crítico, que o balanço não tem (a grade não conta os escondidos).
+        /// </summary>
+        static bool EnsureRareAdsV84(Transform menu, BonusDebugPanel panel)
+        {
+            var grid = menu.Find("Content/Buttons");
+            if (grid == null) return false;
+            bool changed = false;
+            Button Ensure(string name, string label)
+            {
+                var found = grid.Find(name);
+                if (found != null) return found.GetComponent<Button>();
+                changed = true;
+                return DebugPanelSetup.CreateButton(grid, name, label);
+            }
+            var bombCard = Ensure("CardBombCharge", "Carta Bomba");
+            var floorCard = Ensure("CardFloorCount", "Carta Cristais");
+            var themes = new[]
+            {
+                Ensure("ThemeGreed", "Ganância +1 passo"), Ensure("ThemeFury", "Fúria +1 passo"),
+                Ensure("ThemeRest", "Descanso +1 passo"),
+            };
+            var restDouble = Ensure("RestDouble", "Descansar ×2");
+            grid.Find("Close")?.SetAsLastSibling();
+
+            var so = new SerializedObject(panel);
+            if (so.FindProperty("restDouble").objectReferenceValue != restDouble)
+            {
+                so.FindProperty("restDouble").objectReferenceValue = restDouble;
+                var list = so.FindProperty("themes");
+                list.arraySize = themes.Length;
+                for (int i = 0; i < themes.Length; i++) list.GetArrayElementAtIndex(i).objectReferenceValue = themes[i];
+                SetStrings(so.FindProperty("themeLabels"), "Ganância", "Fúria", "Descanso");
+                SetStrings(so.FindProperty("stepLabels"), "Curto", "Médio", "Longo");
+                so.FindProperty("themeFormat").stringValue = "{0} {1} {2}, {3}";
+                var cards = so.FindProperty("cards");
+                if (cards.arraySize < 7) cards.arraySize = 7;
+                cards.GetArrayElementAtIndex(5).objectReferenceValue = bombCard;
+                cards.GetArrayElementAtIndex(6).objectReferenceValue = floorCard;
+                SetStrings(so.FindProperty("cardLabels"), CardLabelsV84);
+                so.ApplyModifiedPropertiesWithoutUndo();
+                changed = true;
+            }
+            if (changed) Debug.Log("[Setup] Painel de debug: no menu Bônus, os temas +1 passo, Descansar ×2 e as cartas Bomba e Cristais (M9o E1).");
+            return changed;
+        }
+
+        static void SetStrings(SerializedProperty list, params string[] values)
+        {
+            list.arraySize = values.Length;
+            for (int i = 0; i < values.Length; i++) list.GetArrayElementAtIndex(i).stringValue = values[i];
+        }
 
         /// <summary>M9b E5 (D-234): AD agora e Pular espera, antes do Fechar; o menu cresce para 5 fileiras.</summary>
         static bool EnsureAd(Transform menu, BonusDebugPanel panel)

@@ -111,6 +111,59 @@ MonoBehaviour:
     cardText: 
     cardNote: 
     forIntern: 0
+  - source: 1
+    tier: 5
+    icon: {fileID: 21300000, guid: 8e2ff29eee51b34458b3e09c9601a81a, type: 3}
+    title: BOMBA {0}
+    description: Carga da bomba {0}
+    gain: BOMBA {0}
+    cardText: 'Carga da
+
+      bomba
+
+      {0}'
+    cardNote: "S\xF3 o an\xE3o"
+    forIntern: 0
+  - source: 1
+    tier: 6
+    icon: {fileID: 21300000, guid: 479bf1bbd5819124fb14f1b799646fac, type: 3}
+    title: CRISTAIS {0}
+    description: Cada quebra conta {0} na barra
+    gain: CRISTAIS {0}
+    cardText: 'Cada quebra
+
+      conta {0}
+
+      na barra'
+    cardNote: Vale no offline
+    forIntern: 1
+  - source: 2
+    tier: 10
+    icon: {fileID: 21300000, guid: 58c949c3238505244accd7d125e2c926, type: 3}
+    title: "Gan\xE2ncia"
+    description: "Lascas {0} \xB7 raro tier 2"
+    gain: Lascas {0}
+    cardText: Lascas {0}
+    cardNote: 
+    forIntern: 1
+  - source: 2
+    tier: 20
+    icon: {fileID: 21300000, guid: 627fcb7a19ce55c4b976b8ebd64baec1, type: 3}
+    title: "F\xFAria"
+    description: "Dano e dano cr\xEDt. {0}"
+    gain: "Dano e dano cr\xEDt. {0}"
+    cardText: "Dano e dano cr\xEDt. {0}"
+    cardNote: 
+    forIntern: 1
+  - source: 2
+    tier: 30
+    icon: {fileID: 21300000, guid: 3f37cdf31a2109147a9e6846c9807b4b, type: 3}
+    title: Descanso
+    description: '{0} de offline'
+    gain: '{0} de offline'
+    cardText: '{0} de offline'
+    cardNote: 
+    forIntern: 0
   secondsFormat: '{0}s'
   rareFooterFormat: "Cristal raro \xB7 {0}s"
   rareTitle: CRISTAL RARO!
@@ -137,3 +190,14 @@ MonoBehaviour:
   boostBack: VOLTAR
   adOfferRewardFormat: 'Recompensa: {0} por {1}'
   adOfferFooterFormat: "An\xFAncio \xB7 falta {0}"
+  boostThemeNote: Assista de novo o mesmo tema para subir o passo.
+  boostUp: SUBIR
+  boostStepNames:
+  - Curto
+  - "M\xE9dio"
+  - Longo
+  boostThemeLeftFormat: "{0} \xB7 falta {1}"
+  boostWatchLineFormat: "Assistir: {0} \xB7 {1}"
+  boostNowLineFormat: "Agora: {0} \xB7 {1}"
+  boostUpLineFormat: "Subir: {0} \xB7 {1}"
+  boostRenewLine: 'De novo: renova o Longo'

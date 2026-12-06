@@ -12,9 +12,11 @@ namespace MinersIdle.Core
         /// <param name="ad">O boost do AD (M9b E5); <c>null</c> = sem AD (o jogo até o raro).</param>
         /// <param name="ads">Os anúncios do Boost (M9e E2, GDD v8); <c>null</c> = nenhum (o jogo até o v7).</param>
         /// <param name="bombs">A Bomba (M9g, GDD v8); <c>null</c> = sem bomba (o jogo até o v7).</param>
+        /// <param name="themes">Os anúncios em temas do v8.4 (M9o, D-358); <c>null</c> = nenhum (o jogo até o v8.2).</param>
         public StrikeRules(double critChance, double critMultiplier, RareRules rare = null, AdRules ad = null,
-                           AdOffers ads = null, BombRules bombs = null)
+                           AdOffers ads = null, BombRules bombs = null, AdThemes themes = null)
         {
+            Themes = themes ?? AdThemes.None();
             Bombs = bombs ?? BombRules.None();
             Rare = rare ?? RareRules.None();
             Ad = ad ?? AdRules.None();
@@ -39,6 +41,12 @@ namespace MinersIdle.Core
 
         /// <summary>Os anúncios do Boost (M9e E2, GDD v8); <see cref="AdOffers.None"/> sem eles.</summary>
         public AdOffers Ads { get; }
+
+        /// <summary>Os anúncios em temas do v8.4 (M9o, D-358); <see cref="AdThemes.None"/> sem eles.</summary>
+        public AdThemes Themes { get; }
+
+        /// <summary>O balanço tem o menu do Boost: os anúncios do v8.2 ou os temas do v8.4.</summary>
+        public bool HasBoostMenu => Ads.IsEnabled || Themes.IsEnabled;
 
         /// <summary>A Bomba (M9g, GDD v8); <see cref="BombRules.None"/> sem ela.</summary>
         public BombRules Bombs { get; }

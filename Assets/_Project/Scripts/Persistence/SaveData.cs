@@ -152,6 +152,8 @@ namespace MinersIdle.Persistence
         public double shardsEarned;
         public double redShardsGained;
         public double redShardsBank;
+        /// <summary>O ×2 com anúncio do Descansar (M9o, D-360): 2; 0 ou 1 = sem ele (os saves de antes têm 0).</summary>
+        public double redMultiplier;
     }
 
     /// <summary>A parte permanente do save (Marco 8b): banco de lascas vermelhas, dia e níveis das permanentes, pelo nome.</summary>
@@ -167,6 +169,12 @@ namespace MinersIdle.Persistence
         /// D-253). Num save até a 7, o andar da run antiga (D-263).
         /// </summary>
         public int deepestFloor = 1;
+
+        /// <summary>
+        /// M9n E2 (D-397): o jogador já lançou uma bomba; até lá, a faixa mostra "Bomba liberada!". Sem o campo (saves
+        /// antigos), falso: o aviso aparece uma vez.
+        /// </summary>
+        public bool thrownBomb;
     }
 
     [Serializable]

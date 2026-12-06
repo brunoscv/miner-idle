@@ -105,8 +105,26 @@ namespace MinersIdle.UI
         /// Um anúncio do Boost dá quatro bônus (dano, lascas, dano e chance do crítico): a coluna mostra só o do dano, com
         /// o selo do efeito (P7). O do tier 2 do raro é um bônus só.
         /// </summary>
-        static bool Shows(ActiveBonus bonus) =>
-            !ActiveBonuses.IsAdOffer(bonus) || bonus.Kind == BonusKind.DamageMultiplier || bonus.Kind == BonusKind.RareTier2;
+        static bool Shows(ActiveBonus bonus)
+        {
+            if (!ActiveBonuses.IsAdOffer(bonus)) return true;
+            // M9o: um tema do v8.4 é um ícone só, o do bônus principal (Ganância: lascas; Fúria: dano; Descanso: horas).
+            switch ((AdTheme)AdThemes.ThemeOf(bonus.Tier))
+            {
+                case AdTheme.Greed: return bonus.Kind == BonusKind.ShardsMultiplier;
+                case AdTheme.Fury: return bonus.Kind == BonusKind.DamageMultiplier;
+                case AdTheme.Rest: return bonus.Kind == BonusKind.OfflineSeconds;
+                default: return bonus.Kind == BonusKind.DamageMultiplier || bonus.Kind == BonusKind.RareTier2;
+            }
+        }
+
+        /// <summary>O selo de um anúncio: o efeito ("×2"; no Descanso, "+1h"); nada para as cartas e o tier 2.</summary>
+        static string Badge(ActiveBonus bonus)
+        {
+            if (!ActiveBonuses.IsAdOffer(bonus) || bonus.Kind == BonusKind.RareTier2) return null;
+            if (AdThemes.ThemeOf(bonus.Tier) > 0) return NumberFormatter.FormatEffect(bonus.Kind, bonus.Value).Replace(" ", "");
+            return bonus.Kind == BonusKind.DamageMultiplier ? NumberFormatter.FormatEffect(bonus.Kind, bonus.Value) : null;
+        }
 
         /// <summary>Os ícones dos bônus de agora, na ordem da lista (entrou, acabou, o save trouxe, o DBG limpou).</summary>
         void Refresh()
@@ -124,8 +142,7 @@ namespace MinersIdle.UI
                 if (show)
                 {
                     var bonus = bonuses.All[_visible[i]];
-                    string badge = ActiveBonuses.IsAdOffer(bonus) && bonus.Kind == BonusKind.DamageMultiplier
-                        ? NumberFormatter.FormatEffect(bonus.Kind, bonus.Value) : null;
+                    string badge = Badge(bonus);
                     _pool[i].Bind(catalog != null ? catalog.Find(bonus.Source, bonus.Tier)?.Icon : null, badge);
                 }
                 if (_pool[i].gameObject.activeSelf != show) _pool[i].gameObject.SetActive(show);

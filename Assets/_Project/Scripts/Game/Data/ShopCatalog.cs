@@ -78,8 +78,15 @@ namespace MinersIdle.Game
             [SerializeField] Sprite icon;
             [Tooltip("Moldura do ícone (cor de raridade). Vazio = sem moldura.")]
             [SerializeField] Sprite frame;
-            [Tooltip("Linha que espera outra (a Promoção, M7): {0} = o nível que a outra precisa ter.")]
+            [Tooltip("Linha que espera outra (a Promoção, M7): {0} = o nível que a outra precisa ter. A Bomba e o Bombardeador " +
+                     "(M9n, D-397): {0} = o andar que libera.")]
             [SerializeField] string lockedFormat;
+            [Tooltip("Com nomes por nível, a trava de uma compra depois da primeira (a Bomba do v8.4, D-398: a Dinamite pede o " +
+                     "andar 50): {0} = o andar, {1} = o nome da próxima. Vazio = o lockedFormat.")]
+            [SerializeField] string lockedNextFormat;
+            [Tooltip("Uma linha a mais embaixo do efeito quando o valor muda com o andar (a Bomba do v8.4, D-398): {0} = quanto " +
+                     "perde por andar. Vazio = sem a linha.")]
+            [SerializeField] string perFloorFormat;
             [Tooltip("Um nome por nível (a Bomba, M9g, D-314: o nível 0 é a Pequena). Com nomes, os textos recebem {0} = o " +
                      "nome de agora, {1} = o valor de agora, {2} = o de depois, {3} = o nome de depois. Vazio = sem nomes.")]
             [SerializeField] string[] levelNames = Array.Empty<string>();
@@ -95,6 +102,8 @@ namespace MinersIdle.Game
             public Sprite Icon => icon;
             public Sprite Frame => frame;
             public string LockedFormat => lockedFormat;
+            public string LockedNextFormat => lockedNextFormat;
+            public string PerFloorFormat => perFloorFormat;
             public System.Collections.Generic.IReadOnlyList<string> LevelNames => levelNames ?? Array.Empty<string>();
             public bool HasLevelNames => levelNames != null && levelNames.Length > 0;
             public Texture2D LevelSheet => levelSheet;

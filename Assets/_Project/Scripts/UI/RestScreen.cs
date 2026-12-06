@@ -12,7 +12,9 @@ namespace MinersIdle.UI
     /// do dia, as lascas da run, as lascas vermelhas que o jogador leva e quanto o próximo nível somaria, para ele decidir
     /// se para ou continua. CONTINUAR fecha sem mudar nada; DESCANSAR pede o descanso ao <see cref="MiningRunner"/> (a regra
     /// é da simulação) e abre o resumo do dia. Como a loja, escurece e bloqueia o mapa, mas não pausa a mineração
-    /// (REQ-UI-04): os números acompanham a run enquanto ele está aberto. Textos em dados.
+    /// (REQ-UI-04): os números acompanham a run enquanto ele está aberto. Textos em dados. M9o E2 (D-360, D-404, D-408):
+    /// no v8.4, uma fileira larga embaixo, "×2 com anúncio · leva 14": o modal sai da frente, o anúncio simulado abre e, no
+    /// RECOMPENSA, o descanso acontece com as vermelhas em dobro. Fechar o app no meio não perde nada (não descansou).
     /// </summary>
     public sealed class RestScreen : MiningViewBase, IBackHandler
     {
@@ -35,6 +37,13 @@ namespace MinersIdle.UI
         [SerializeField] TMP_Text continueLabel;
         [SerializeField] Button confirmButton;
         [SerializeField] TMP_Text confirmLabel;
+        [Tooltip("M9o E2: o ×2 com anúncio (a fileira de baixo). Vazio = sem ele.")]
+        [SerializeField] Button doubleButton;
+        [SerializeField] TMP_Text doubleLabel;
+        [Tooltip("Quem mostra o anúncio: um componente que implementa IRewardedAd (hoje o SimulatedAdScreen).")]
+        [SerializeField] MonoBehaviour rewardedAd;
+
+        IRewardedAd _ad;
 
         int _shownSecond = -1;
 
@@ -45,6 +54,8 @@ namespace MinersIdle.UI
         public string TakeText => takeValue.text;
         public string NextText => next.text;
         public string DayText => day.text;
+        public bool ShowsDouble => doubleButton != null && doubleButton.gameObject.activeSelf;
+        public string DoubleText => doubleLabel != null ? doubleLabel.text : "";
 
         void Awake()
         {
@@ -56,6 +67,7 @@ namespace MinersIdle.UI
             note.text = texts.RestNote;
             continueLabel.text = texts.RestContinue;
             confirmLabel.text = texts.RestLabel;
+            _ad = rewardedAd as IRewardedAd;
             screen.SetActive(false);
         }
 
@@ -64,6 +76,7 @@ namespace MinersIdle.UI
             base.OnEnable();
             continueButton.onClick.AddListener(Close);
             confirmButton.onClick.AddListener(Confirm);
+            if (doubleButton != null) doubleButton.onClick.AddListener(WatchDouble);
         }
 
         protected override void OnDisable()
@@ -71,6 +84,7 @@ namespace MinersIdle.UI
             base.OnDisable();
             continueButton.onClick.RemoveListener(Close);
             confirmButton.onClick.RemoveListener(Confirm);
+            if (doubleButton != null) doubleButton.onClick.RemoveListener(WatchDouble);
         }
 
         protected override void Subscribe(MiningSimulation simulation)
@@ -126,6 +140,23 @@ namespace MinersIdle.UI
             runner.Rest();
         }
 
+        /// <summary>O ×2 só no v8.4 (os anúncios em temas) e com quem mostre o anúncio.</summary>
+        bool OffersDouble => doubleButton != null && _ad != null && Simulation != null && Simulation.Strike.Themes.IsEnabled;
+
+        /// <summary>
+        /// ×2 (D-360): o modal sai da frente e o anúncio simulado abre; no RECOMPENSA, o descanso com as vermelhas em dobro.
+        /// </summary>
+        public void WatchDouble()
+        {
+            var simulation = Simulation;
+            if (!OffersDouble || _ad.IsShowing || !simulation.CanRest) return;
+            double doubled = simulation.PendingRedShards * 2;
+            Close();
+            _ad.Show(OnDoubleRewarded, string.Format(texts.RestDoubleRewardFormat ?? "{0}", NumberFormatter.FormatShards(doubled)));
+        }
+
+        void OnDoubleRewarded() => runner.Rest(redMultiplier: 2);
+
         void Refresh()
         {
             var simulation = Simulation;
@@ -143,6 +174,10 @@ namespace MinersIdle.UI
             timeValue.text = NumberFormatter.FormatDuration(state.PlaySeconds);
             shardsValue.text = NumberFormatter.FormatShards(state.ShardsEarned);
             takeValue.text = NumberFormatter.FormatShards(simulation.PendingRedShards);
+            bool offers = OffersDouble;
+            if (doubleButton != null && doubleButton.gameObject.activeSelf != offers) doubleButton.gameObject.SetActive(offers);
+            if (offers && doubleLabel != null)
+                doubleLabel.text = string.Format(texts.RestDoubleFormat ?? "{0}", NumberFormatter.FormatShards(simulation.PendingRedShards * 2));
             double nextShards = simulation.NextLevelRedShards;
             next.text = state.Cave < simulation.Rules.CaveCount
                 ? string.Format(texts.RestNextFormat, NumberFormatter.FormatShards(nextShards))

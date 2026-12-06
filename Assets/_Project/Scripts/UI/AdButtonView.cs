@@ -64,7 +64,7 @@ namespace MinersIdle.UI
         void Update() => Refresh();
 
         /// <summary>O balanço tem o menu do Boost (v8): o botão abre o menu em vez do anúncio.</summary>
-        bool UsesBoost => boost != null && Simulation != null && Simulation.Strike.Ads.IsEnabled;
+        bool UsesBoost => boost != null && Simulation != null && Simulation.Strike.HasBoostMenu;
 
         /// <summary>Tocou no AD livre: no v8, abre o menu do Boost; no v7, o anúncio abre e a recompensa é o boost.</summary>
         public void Watch()

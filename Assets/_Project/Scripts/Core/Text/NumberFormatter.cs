@@ -115,8 +115,17 @@ namespace MinersIdle.Core
         /// O efeito de um bônus ou carta do raro (M9e E1): "×2" nos multiplicadores (e no divisor do intervalo), "+10%" na
         /// chance de crítico e no dano a mais. É o <c>{0}</c> dos textos das cartas no catálogo (D-243: ×2 no tier 1, ×4 no 2).
         /// </summary>
-        public static string FormatEffect(BonusKind kind, double value) =>
-            kind == BonusKind.CritChance || kind == BonusKind.DamagePercent ? "+" + FormatPercent(value) : "×" + Format(value);
+        public static string FormatEffect(BonusKind kind, double value)
+        {
+            switch (kind)
+            {
+                case BonusKind.CritChance:
+                case BonusKind.DamagePercent: return "+" + FormatPercent(value);
+                case BonusKind.BombChargeReduction: return "−" + Format(value) + " s"; // a carta da bomba do v8.4 (M9o)
+                case BonusKind.OfflineSeconds: return "+" + FormatSpan(value); // o tema Descanso do v8.4 (M9o)
+                default: return "×" + Format(value);
+            }
+        }
 
         /// <summary>
         /// O tempo curto dos bônus (M9e E3, P7): "45s" no último minuto, "19m" até uma hora, "1h18" depois. Os segundos

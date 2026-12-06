@@ -123,11 +123,11 @@ MonoBehaviour:
   - card: 2
     value: 2
     seconds: 30
-  - card: 3
-    value: 0.1
-    seconds: 30
   - card: 4
     value: 2
+    seconds: 30
+  - card: 5
+    value: 1
     seconds: 30
   rareInterval: 60
   rareTier2Cards:
@@ -137,41 +137,77 @@ MonoBehaviour:
   - card: 2
     value: 4
     seconds: 30
-  - card: 3
-    value: 0.2
-    seconds: 30
   - card: 4
     value: 4
     seconds: 30
+  - card: 5
+    value: 2
+    seconds: 30
+  - card: 6
+    value: 2
+    seconds: 30
   adSpeedDivisor: 0
   adBoostSeconds: 0
-  adOffers:
-  - kind: 1
+  adOffers: []
+  adRareTier2Minutes: 0
+  adOfflineCapHours: 8
+  adThemes:
+  - theme: 1
+    step: 1
     multiplier: 2
-    critChance: 0.1
+    minutes: 20
+    offlineHours: 0
+  - theme: 1
+    step: 2
+    multiplier: 2
+    minutes: 40
+    offlineHours: 0
+  - theme: 1
+    step: 3
+    multiplier: 4
+    minutes: 80
+    offlineHours: 0
+  - theme: 2
+    step: 1
+    multiplier: 2
+    minutes: 20
+    offlineHours: 0
+  - theme: 2
+    step: 2
+    multiplier: 2
+    minutes: 40
+    offlineHours: 0
+  - theme: 2
+    step: 3
+    multiplier: 4
+    minutes: 80
+    offlineHours: 0
+  - theme: 3
+    step: 1
+    multiplier: 1
     minutes: 20
     offlineHours: 1
-  - kind: 2
-    multiplier: 3
-    critChance: 0.15
+  - theme: 3
+    step: 2
+    multiplier: 1
     minutes: 40
     offlineHours: 2
-  - kind: 3
-    multiplier: 4
-    critChance: 0.2
+  - theme: 3
+    step: 3
+    multiplier: 1
     minutes: 80
     offlineHours: 4
-  adRareTier2Minutes: 60
-  adOfflineCapHours: 8
   bombFractions:
-  - 0.1
-  - 0.2
-  - 0.3
-  - 0.4
-  - 0.5
-  - 0.6
-  - 0.7
-  - 1
+  - 1.1
+  - 1.2
+  - 1.3
+  - 1.4
+  - 1.5
+  - 1.6
+  - 1.7
+  - 1.9
+  bombFloorDecay: 0.01
+  bombMinFraction: 0.01
   bombChargeSeconds: 5
   bombFlightSeconds: 0.4
   bombReach: 7
@@ -228,6 +264,9 @@ MonoBehaviour:
   redShardsDoubleFloor: 45
   floorDiscountFloor: 60
   floorDiscount: 100
+  bombFloor: 5
+  bombTier2Floor: 50
+  bombTier2Level: 4
   fieryFinger:
     costFormula: 2
     baseCost: 10
@@ -249,7 +288,7 @@ MonoBehaviour:
   bomb:
     costFormula: 2
     baseCost: 10
-    costGrowth: 2
+    costGrowth: 3
     maxLevel: 7
     effect: 1
   shortTime:

@@ -527,6 +527,36 @@ Plano do [M9m](Marco%209m%20-%20Arte%20nova%20do%20Apellon.md): o Bruno responde
 | **D-393** | **A terra no pé da parede de cristal (Bruno, a recomendação):** o setup gera a parede com uma faixa de terra nas 4 cores do chãozinho dos cristais (D-381), que sobe no arco do montinho perto das paredes; a sem terra fica no DBG para comparar. Pedir ao Apellon a parede com a terra. | M9m A4, D-381, D-385 |
 | **D-394** | **A parede de cristal só com a terra (Bruno):** o contorno preto e a rocha escura nas frestas (sugestões do A4) foram feitos a pedido dele ("Faz contorno e rocha") e saíram depois de ele ver a folha: "quero só a terrinha de baixo mesmo" (a rocha atrás "ficou estranha"). A `crystal_wall_ground.png` fica como na D-393. | M9m A4, D-393 |
 
+### 1.23 Marco 9n — a bomba do v8.4, em 2026-12-01
+
+Plano do [M9n](Marco%209n%20-%20Bomba%20do%20v8.4.md) aprovado pelo Bruno com as cinco recomendações ("Aprovo as 5").
+
+| ID | Decisão | Base |
+|---|---|---|
+| **D-395** | **A área vem com a bomba em uso (P1):** do tier 1 (Pequena a Normal Vermelha) a bomba acerta 1 cristal; da **Dinamite** em diante (tier 2, compra liberada no andar 50) ela acerta todos no alcance (D-324). Chegar no 50 só libera a compra. Detalha a D-350. | M9n, D-350 |
+| **D-396** | **O "1 cristal" é o alvo do anão (P2):** o cristal que ele está picando ou para onde corre; sem alvo, o primeiro da fila no alcance; sem nenhum no alcance, a bomba espera cheia (D-307). Com a parede da descida na frente, o alvo é a parede (D-385). | M9n, D-350 |
+| **D-397** | **Antes do andar 5 e ao chegar nele (P3):** antes do 5, nada da bomba no HUD, e as linhas Bomba e Bombardeador da loja do descanso ficam trancadas com "Libera no andar 5". Ao chegar no 5 pela primeira vez, a faixa aparece cheia, piscando, com "Bomba liberada! Deslize →" (ou "Toque →", pelo ajuste) até o primeiro lançamento; o lembrete fica salvo. | M9n, D-351 |
+| **D-398** | **A loja mostra a força do andar de agora (P4):** "98% » 108%" no andar 12, com "−1% por andar" embaixo; a 4ª compra antes do andar 50 fica trancada com "Dinamite: libera no andar 50". O DBG → Bomba mostra a força de agora e se o alvo é 1 cristal ou a tela. | M9n, D-352 |
+| **D-399** | **Saves com bombas compradas (P5):** ficam com o nível que têm. Com o recorde abaixo do 5, a bomba fica escondida até lá; um nível acima da Normal Vermelha sem o andar 50 continua valendo. | M9n, D-367 |
+| **D-409** | **M9n fechado (bloco 4 do GDD v8.4)** em 2026-12-06, pelo Bruno ("faz commit e push do m9n, fecha tudo isso que foi implementado e vamos para os outros blocos"), sem o teste à mão da E1 e da E2 e sem a subida do 1 ao 20 da E3: a bomba do v8.4 no `Balance_GDD_v84` (D-395…D-399). O teste à mão, a subida e os testes automáticos da bomba vão para a bateria do fim do v8.4; o que aparecer lá volta como ajuste. | M9n |
+
+### 1.24 Marco 9o — o raro e os anúncios do v8.4, em 2026-12-02
+
+Plano do [M9o](Marco%209o%20-%20Raro%20e%20anuncios%20do%20v8.4.md) aprovado pelo Bruno com as sete recomendações ("Aprovo as 7").
+
+| ID | Decisão | Base |
+|---|---|---|
+| **D-400** | **A ampulheta do raro (P1):** o anel que esvazia e os segundos embaixo, pequenos ("0:42"), no topo da coluna dos bônus; pisca enquanto o raro está na tela e fica cheia, parada, com a janela aberta. Antes do andar do raro, não existe. Mockup na E0. | M9o, D-355 |
+| **D-401** | **O passo do anúncio (P2):** volta ao Curto quando o bônus do tema acaba; no Longo, assistir de novo renova o Longo; subir de passo dá o tempo cheio do passo novo (o Médio dá 40 min, sem somar com o que sobrava do Curto). | M9o, D-358 |
+| **D-402** | **O menu do Boost (P3):** 3 linhas, uma por tema (Ganância, Fúria, Descanso): ícone, nome, o que o **próximo** anúncio dá, 3 bolinhas com o passo de agora, o tempo que falta e o botão ASSISTIR (sem o tema), SUBIR (no Curto ou no Médio) ou RENOVAR (no Longo). Sem abas. Mockup na E0. | M9o, D-358 |
+| **D-403** | **O Descanso agora dá só as horas (P4):** +1 h, +2 h, +4 h de offline; o Auto Upgrade dele entra no bloco 7, junto da compra automática do andar 30 (a mesma regra, D-359). | M9o, D-358, D-359 |
+| **D-404** | **O ×2 do Descansar (P5):** no modal do Descansar, DESCANSAR e ×2 com o ícone de AD lado a lado (no estilo do COLETAR ×2, D-378). O ×2 abre o anúncio simulado; no RECOMPENSA, o descanso acontece com as lascas vermelhas em dobro e o resumo do dia mostra o ×2. Fechar o app no meio não perde nada. Sem limite por dia por enquanto. | M9o, D-360 |
+| **D-405** | **As cartas novas (P6):** a carga da bomba tem piso de 1 s (5 s − 2 s do Bombardeador − 2 s da carta); sem a bomba liberada, a carta da bomba não é sorteada. O "2× cristais do andar" vale no offline (D-284) e não vale na parede da descida (D-385). | M9o, D-357 |
+| **D-406** | **Saves com os anúncios do v8.2 (P7):** os bônus dos anúncios antigos (Curto, Médio, Grande e o tier 2) somem ao abrir, e os temas começam no Curto (saves de teste, D-367); a carta Crítico ativa termina o tempo dela. | M9o, D-367 |
+| **D-407** | **A ampulheta com o anel roxo (E0, Bruno: "o anel roxo"):** a variante B do mockup: o slot da ampulheta tem o anel na cor das cartas do raro (`#B86BFF`), para separar dos bônus (âmbar). | M9o E0, D-400 |
+| **D-408** | **O ×2 do Descansar embaixo (E0, Bruno: "descansar b, com o botão do anúncio embaixo"; detalha a D-404):** o modal fica com CONTINUAR e DESCANSAR como hoje e ganha uma fileira a mais com o ×2 largo, de madeira com a TV: "×2 com anúncio · leva 14". | M9o E0, D-404 |
+| **D-410** | **M9o fechado (bloco 5 do GDD v8.4)** em 2026-12-06, na mesma frase do Bruno da D-409, sem o teste à mão da E1 e da E2 e sem a subida da E3: o raro e os anúncios do v8.4 (D-400…D-408), com o contador parado enquanto o raro espera (detalhe da E2). Teste à mão, subida e testes automáticos na bateria do fim do v8.4. Próximo: o plano do bloco 6, cristais tier 2 e 3. | M9o |
+
 ## 2. Aguardando aprovação do Bruno (ordenadas pelo que bloqueiam)
 
 Legenda: **Bloq.** = bloqueia a partir de qual marco · **Rec.** = recomendação.

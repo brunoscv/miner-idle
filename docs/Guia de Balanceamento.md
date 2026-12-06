@@ -1,7 +1,7 @@
 # Guia de balanceamento — onde ficam as fórmulas e como mexer
 
 > Para quem vai testar e ajustar a jogabilidade (custos, danos, tempos) sem precisar ler o código todo.
-> Escrito em 2026-11-19 com o jogo no GDD v8.2; **atualizado em 2026-11-25 para o GDD v8.4** (M9j, bloco 1: balanço ativo `Balance_GDD_v84`; M9k, bloco 2: lascas pelo dano, pagas a cada golpe) e **em 2026-12-01** para o bloco 3 (M9l: o estagiário só no offline, com o Crítico dele e o COLETAR ×2). Os blocos 4 a 7 do v8.4 (bomba, raro e anúncios, tiers, automação) ainda não entraram: onde o guia fala deles, vale o v8.2.
+> Escrito em 2026-11-19 com o jogo no GDD v8.2; **atualizado em 2026-11-25 para o GDD v8.4** (M9j, bloco 1: balanço ativo `Balance_GDD_v84`; M9k, bloco 2: lascas pelo dano, pagas a cada golpe) e **em 2026-12-01** para o bloco 3 (M9l: o estagiário só no offline, com o Crítico dele e o COLETAR ×2) e **em 2026-12-06** para os blocos 4 (M9n: a bomba do v8.4) e 5 (M9o: o raro e os anúncios do v8.4). Os blocos 6 e 7 (tiers 2 e 3, automação) ainda não entraram.
 
 ## 1. Resumo em 30 segundos
 
@@ -154,8 +154,13 @@ Código: `OfflineMining.cs`.
 
 | Funcionalidade | Fórmula | Campos (valor atual) |
 |---|---|---|
-| **Dano da bomba** | `fração × vida máxima` de cada cristal no alcance (sem crítico nem bônus); no v8.4 esse dano paga lascas como um golpe, com o multiplicador (D-373) | **Bomb Fractions** 0,1 · 0,2 · 0,3 · 0,4 · 0,5 · 0,6 · 0,7 · 1 (a 1ª é de graça; cada compra da permanente Bomba passa para a próxima) |
-| Recarga / voo / alcance | recarga = `Bomb Charge Seconds − Bombardeador` (mín. 10%) | **Bomb Charge Seconds** 5 · **Bomb Flight Seconds** 0,4 · **Bomb Reach** 7 un (3,5 m) |
+| **Dano da bomba** | `força × vida máxima` do alvo (sem crítico nem bônus); o dano paga lascas como um golpe, com o multiplicador (D-373) | **Bomb Fractions** 1,1 · 1,2 · 1,3 · 1,4 · 1,5 · 1,6 · 1,7 · 1,9 (a 1ª é de graça; cada compra da permanente Bomba passa para a próxima) |
+| **Força no andar** | `força = max(Bomb Min Fraction, fração − Bomb Floor Decay × andar)`: a Pequena tira 104% no andar 6 e 80% no 30 (D-352); a explosão usa a força do andar em que a bomba saiu | **Bomb Floor Decay** 0,01 · **Bomb Min Fraction** 0,01 |
+| **Quando existe** | só com o recorde no **Bomb Floor**; aparece cheia e com o aviso "Bomba liberada!" até o primeiro lançamento (D-397) | **Bomb Floor** 5 |
+| **Alvo** | da 1ª à **Bomb Tier 2 Level**ª bomba: 1 cristal, o alvo do anão (D-395, D-396); dela em diante: todos no alcance. A compra dessa bomba pede o recorde no **Bomb Tier 2 Floor** | **Bomb Tier 2 Level** 4 (a 5ª, a Dinamite) · **Bomb Tier 2 Floor** 50 |
+| Recarga / voo / alcance | recarga = `Bomb Charge Seconds − Bombardeador` (mín. 10%), depois `− carta Bomba` (mín. 1 s, D-405) | **Bomb Charge Seconds** 5 · **Bomb Flight Seconds** 0,4 · **Bomb Reach** 7 un (3,5 m) |
+
+Com os campos de andar em 0 (os balanços de antes do v8.4), a bomba existe desde o começo, é sempre em área e não perde força.
 
 Código: `BombRules.cs` e `MiningSimulation`.
 
@@ -163,23 +168,30 @@ Código: `BombRules.cs` e `MiningSimulation`.
 
 | Funcionalidade | Fórmula | Campos (valor atual) |
 |---|---|---|
-| Quando nasce | a cada **Rare Interval** s de run, depois do andar **Rare Floor** (0 = usa **Rare Chance** por cristal) | **Rare Interval** 60 · **Rare Chance** 0,15 (só sem contador) |
-| Tempo para escolher | depois disso o jogo sorteia | **Rare Choose Seconds** 30 |
-| **Cartas (tier 1)** | Damage = dano ×valor · Shards = lascas ×valor · Critical = +valor na chance · CritDamage = dano do crítico ×valor · Speed = intervalo ÷valor | **Rare Cards**: Damage 2 · Shards 2 · Critical 0,1 · CritDamage 2, 30 s cada |
-| **Cartas (tier 2)** | com o Raro Dourado ou o 4º anúncio | **Rare Tier 2 Cards**: 4 · 4 · 0,2 · 4, 30 s |
+| Quando nasce | a cada **Rare Interval** s de run, depois do andar **Rare Floor** (0 = usa **Rare Chance** por cristal). O contador **aparece** (a ampulheta de anel roxo, D-400, D-407) e **para** enquanto um raro espera na fila ou a janela está aberta | **Rare Interval** 60 · **Rare Chance** 0,15 (só sem contador) |
+| Tempo para escolher | depois disso o jogo sorteia; a carta escolhida acende 0,6 s e a janela fecha sozinha (D-356) | **Rare Choose Seconds** 30 |
+| **Cartas (tier 1)** | Damage = dano ×valor · Shards = lascas ×valor · CritDamage = dano do crítico ×valor · BombCharge = −valor s na carga da bomba (só com a bomba liberada) · FloorCount = cada quebra conta valor na barra do andar (vale no offline, não na parede da descida) | **Rare Cards**: Damage 2 · Shards 2 · CritDamage 2 · BombCharge 1, 30 s cada |
+| **Cartas (tier 2)** | com o Raro Dourado ou a Ganância; as do tier 1 mais as que só existem aqui | **Rare Tier 2 Cards**: Damage 4 · Shards 4 · CritDamage 4 · BombCharge 2 · FloorCount 2, 30 s |
 
 Código: `Bonuses.cs`, `RareWindow.cs`, `MiningSimulation`.
 
 ### 4.8 Anúncios (Boost)
 
-| Anúncio | Efeito | Campos (valor atual) |
+No v8.4 são **3 temas** (D-358), cada um com 3 passos: o 1º anúncio dá o Curto; assistir de novo com o tema ativo sobe para o Médio e depois o Longo, com o tempo cheio do passo novo; no Longo, renova. Quando o bônus do tema acaba, ele volta ao Curto (D-401). O passo não fica no save: vem dos bônus ativos.
+
+| Tema | Efeito | Campos (valor atual, **Ad Themes**: Curto · Médio · Longo) |
 |---|---|---|
-| Curto / Médio / Grande | dano, lascas e dano do crítico ×Multiplier; +Crit Chance; dura Minutes; soma Offline Hours ao teto do offline | **Ad Offers**: ×2 / +0,10 / 20 min / +1 h · ×3 / +0,15 / 40 min / +2 h · ×4 / +0,20 / 80 min / +4 h |
-| 4º anúncio | cartas do raro no tier 2 | **Ad Rare Tier 2 Minutes** 60 |
+| Ganância | lascas ×Multiplier e o raro no tier 2 enquanto dura | ×2 / 20 min · ×2 / 40 min · ×4 / 80 min |
+| Fúria | dano e dano do crítico ×Multiplier | ×2 / 20 min · ×2 / 40 min · ×4 / 80 min |
+| Descanso | soma Offline Hours ao teto do offline (até 8 h); o Auto Upgrade entra no bloco 7 (D-403) | +1 h / 20 min · +2 h / 40 min · +4 h / 80 min |
+
+O ×2 do Médio é provisório, até o Apellon responder (P12 da análise do v8.4). **Ad Offers** e **Ad Rare Tier 2 Minutes** são do v8.2 e ficam vazios no `Balance_GDD_v84`.
 
 **Ad Speed Divisor** e **Ad Boost Seconds** são do v7 e ficam em 0 (desligados).
 
 ### 4.9 Descansar, lascas vermelhas e permanentes
+
+**O ×2 do Descansar** (D-404, D-408): com o anúncio, as lascas vermelhas do dia saem em dobro (`Rest(força, 2)`); o resumo do dia mostra "(×2)".
 
 **Lascas vermelhas ganhas ao descansar** = soma, do andar **Rest Level** até o andar alcançado, de: **Red Shard Per Level** (1) por andar; nos múltiplos de **Red Shard Milestone Step** (10) vale **Red Shard Milestone** (5); a partir de **Red Shard Big Milestone From** (50), o múltiplo vale **Red Shard Big Milestone** (10). Ex.: chegar ao andar 20 dá 5 + 9 + 5 = 19. Depois, `× (1 + Olho Treinado) × (2 com o recorde no Red Shards Double Floor, 45)` (D-370). Código: `RedShardTable` em `PermanentRules.cs` e `Permanents.Pending`.
 
@@ -197,7 +209,7 @@ Permanentes (custo em lascas vermelhas; a maioria `Base Cost + Cost Growth^n`):
 | Promoção do Estagiário | **Intern Promotion** | **desligada no v8.4** (Max 0): o marco do andar 15 faz o mesmo (D-367) | 0 | `StartsWithIntern` |
 | Atalho | **Shortcut** | −0,5 m entre cristais (`10 + 5^n`) | 5 | `CrystalSpacing` |
 | Raro Dourado | **Golden Rare** | compra única (500): cartas no tier 2; abre no andar do raro | 1 | `HasGoldenRare` |
-| Bomba | **Bomb** | passa para a próxima bomba da lista (ainda o v8.2: `10 + 2^n`; o v8.4 entra no bloco 4, D-369) | 7 | `BombLevel` |
+| Bomba | **Bomb** | passa para a próxima bomba da lista (`10 + 3^n`: 11, 13, 19, 37…); trancada antes do andar 5, e a 4ª compra antes do 50 (D-397, D-398) | 7 | `BombLevel` |
 | Tempo Curto | **Short Time** | −0,1 s no intervalo do golpe (`10 + 2^n`) | 10 | `ShortTimeSeconds` |
 | Bombardeador | **Bomber** | −0,5 s na carga da bomba (Linear `15 + 5n`) | 4 | `BombChargeReduction` |
 | Olho Treinado | **Trained Eye** | +100% de lascas vermelhas (Linear `10 + 5n`) | 10 | `Pending` |

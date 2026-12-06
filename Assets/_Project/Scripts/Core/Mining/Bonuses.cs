@@ -27,6 +27,21 @@ namespace MinersIdle.Core
         /// As cartas do raro no tier 2 enquanto durar (o 4º anúncio, "tier 2 por 1 h", GDD v8, D-250). Sem valor de efeito.
         /// </summary>
         RareTier2,
+        /// <summary>
+        /// Segundos a menos na carga da bomba (a carta "Bomba mais rápida" do v8.4, D-357, D-405): depois do Bombardeador,
+        /// com o piso de 1 s.
+        /// </summary>
+        BombChargeReduction,
+        /// <summary>
+        /// Quanto cada quebra conta na barra do Próximo Andar (a carta "Cristais ×2" do v8.4, D-357): 2 = conta 2. Vale no
+        /// offline; não na parede da descida (D-405).
+        /// </summary>
+        FloorCountMultiplier,
+        /// <summary>
+        /// Segundos a mais no teto do offline enquanto durar (o tema Descanso dos anúncios do v8.4, D-358): +1 h, +2 h, +4 h.
+        /// Entre vários, o maior.
+        /// </summary>
+        OfflineSeconds,
     }
 
     /// <summary>
@@ -182,6 +197,122 @@ namespace MinersIdle.Core
         Critical = 3,
         /// <summary>Dano de Crítico ×2 (GDD v8, D-243): o multiplicador do crítico dobra. Só o anão (D-167).</summary>
         CritDamage = 4,
+        /// <summary>
+        /// Bomba mais rápida (GDD v8.4, D-357): o valor são os segundos a menos na carga (1 s no tier 1, 2 s no tier 2), com o
+        /// piso de 1 s. Só sai no sorteio com a bomba liberada (D-405).
+        /// </summary>
+        BombCharge = 5,
+        /// <summary>
+        /// 2× cristais do andar (GDD v8.4, só no tier 2, D-357): o valor é quanto cada quebra conta na barra. Vale no offline,
+        /// não na parede (D-405).
+        /// </summary>
+        FloorCount = 6,
+    }
+
+    /// <summary>
+    /// Os temas dos anúncios do Boost do GDD v8.4 (§3.5, D-358): o número vai no <see cref="ActiveBonus.Tier"/> dos bônus
+    /// dele (<see cref="AdThemes.TierOf"/>): não reordenar.
+    /// </summary>
+    public enum AdTheme
+    {
+        /// <summary>Ganância: lascas ×, e o raro no tier 2 enquanto durar.</summary>
+        Greed = 1,
+        /// <summary>Fúria: dano e dano do crítico ×.</summary>
+        Fury = 2,
+        /// <summary>Descanso: horas a mais no teto do offline (o Auto Upgrade entra no bloco 7, D-403).</summary>
+        Rest = 3,
+    }
+
+    /// <summary>
+    /// Um passo de um tema (Curto, Médio, Longo; D-358): o multiplicador (Ganância: lascas; Fúria: dano e dano do crítico),
+    /// quanto dura e quantos segundos soma ao teto do offline (Descanso).
+    /// </summary>
+    public readonly struct AdThemeStep
+    {
+        public AdThemeStep(AdTheme theme, int step, double multiplier, double seconds, double offlineSeconds)
+        {
+            if (!Enum.IsDefined(typeof(AdTheme), theme)) throw new ArgumentOutOfRangeException(nameof(theme));
+            if (step < 1 || step > AdThemes.StepCount) throw new ArgumentOutOfRangeException(nameof(step));
+            if (double.IsNaN(multiplier) || multiplier < 1) throw new ArgumentOutOfRangeException(nameof(multiplier));
+            if (double.IsNaN(seconds) || seconds <= 0) throw new ArgumentOutOfRangeException(nameof(seconds));
+            if (double.IsNaN(offlineSeconds) || offlineSeconds < 0) throw new ArgumentOutOfRangeException(nameof(offlineSeconds));
+            Theme = theme;
+            Step = step;
+            Multiplier = multiplier;
+            Seconds = seconds;
+            OfflineSeconds = offlineSeconds;
+        }
+
+        public AdTheme Theme { get; }
+        /// <summary>1 = Curto, 2 = Médio, 3 = Longo.</summary>
+        public int Step { get; }
+        public double Multiplier { get; }
+        public double Seconds { get; }
+        public double OfflineSeconds { get; }
+    }
+
+    /// <summary>
+    /// Os anúncios do Boost do GDD v8.4 (§3.5; D-358, D-401): 3 temas com 3 passos cada. O 1º anúncio dá o Curto; o mesmo
+    /// tema de novo, com ele ativo, sobe um passo (no Longo, renova), com o tempo cheio do passo novo; quando os bônus do
+    /// tema acabam, o próximo volta ao Curto. O passo de agora sai do <see cref="ActiveBonus.Tier"/> dos bônus ativos
+    /// (<see cref="TierOf"/>), então o save não guarda nada a mais. Sem temas (<see cref="None"/>): os anúncios do v8.2.
+    /// </summary>
+    public sealed class AdThemes
+    {
+        public const int StepCount = 3;
+        const int ThemeCount = 3;
+
+        readonly AdThemeStep[] _steps = new AdThemeStep[(ThemeCount + 1) * (StepCount + 1)];
+        readonly bool[] _has = new bool[(ThemeCount + 1) * (StepCount + 1)];
+
+        /// <param name="offlineCapSeconds">O teto do offline com as horas extras (D-244: 8 h).</param>
+        public AdThemes(IEnumerable<AdThemeStep> steps, double offlineCapSeconds)
+        {
+            if (double.IsNaN(offlineCapSeconds) || offlineCapSeconds < 0) throw new ArgumentOutOfRangeException(nameof(offlineCapSeconds));
+            if (steps != null)
+                foreach (var step in steps)
+                {
+                    int i = Index(step.Theme, step.Step);
+                    if (_has[i]) throw new ArgumentException($"O passo {step.Step} de {step.Theme} aparece duas vezes.", nameof(steps));
+                    _has[i] = true;
+                    _steps[i] = step;
+                }
+            for (int theme = 1; theme <= ThemeCount; theme++)
+            {
+                int count = 0;
+                for (int step = 1; step <= StepCount; step++)
+                    if (_has[Index((AdTheme)theme, step)]) count++;
+                if (count != 0 && count != StepCount)
+                    throw new ArgumentException($"O tema {(AdTheme)theme} precisa dos {StepCount} passos.", nameof(steps));
+                if (count > 0) IsEnabled = true;
+            }
+            OfflineCapSeconds = offlineCapSeconds;
+        }
+
+        /// <summary>O balanço tem os temas (algum).</summary>
+        public bool IsEnabled { get; }
+        public double OfflineCapSeconds { get; }
+
+        public bool Has(AdTheme theme) => (int)theme >= 1 && (int)theme <= ThemeCount && _has[Index(theme, 1)];
+
+        public AdThemeStep Get(AdTheme theme, int step) =>
+            Has(theme) && step >= 1 && step <= StepCount
+                ? _steps[Index(theme, step)]
+                : throw new ArgumentException($"Sem o passo {step} de {theme}.", nameof(theme));
+
+        /// <summary>O <see cref="ActiveBonus.Tier"/> dos bônus do tema no passo: 10 × tema + passo (11…13, 21…23, 31…33).</summary>
+        public static int TierOf(AdTheme theme, int step) => 10 * (int)theme + step;
+
+        /// <summary>O tema de um <see cref="ActiveBonus.Tier"/> de anúncio (0 = um anúncio do v8.2 ou o boost do v7).</summary>
+        public static int ThemeOf(int tier) =>
+            tier >= 11 && tier <= 10 * ThemeCount + StepCount && tier % 10 >= 1 && tier % 10 <= StepCount ? tier / 10 : 0;
+
+        /// <summary>O passo de um <see cref="ActiveBonus.Tier"/> de anúncio de tema (1…3); 0 fora dos temas.</summary>
+        public static int StepOf(int tier) => ThemeOf(tier) > 0 ? tier % 10 : 0;
+
+        static int Index(AdTheme theme, int step) => (int)theme * (StepCount + 1) + step;
+
+        public static AdThemes None() => new AdThemes(null, 0);
     }
 
     /// <summary>
@@ -214,6 +345,8 @@ namespace MinersIdle.Core
                 case RareCard.Speed: return BonusKind.IntervalDivisor;
                 case RareCard.Shards: return BonusKind.ShardsMultiplier;
                 case RareCard.CritDamage: return BonusKind.CritDamageMultiplier;
+                case RareCard.BombCharge: return BonusKind.BombChargeReduction;
+                case RareCard.FloorCount: return BonusKind.FloorCountMultiplier;
                 default: return BonusKind.CritChance;
             }
         }
@@ -223,7 +356,8 @@ namespace MinersIdle.Core
     /// As regras do cristal raro (M9b E4; D-97, D-184…D-186, D-190): quando nasce, o tempo para escolher e as cartas. Sem
     /// cartas (ou com menos de 2), não há raro. Quando nasce: com <see cref="Interval"/> (GDD v8, D-283), um contador de
     /// tantos segundos de run; sem ele (o v7), a chance de cada cristal que nasce ser raro (o padrão e o ritmo lento do DBG).
-    /// O tier 2 (GDD v8, D-243, D-286) troca o valor das cartas que o têm.
+    /// O tier 2 (GDD v8, D-243, D-286) troca o valor das cartas que o têm; no v8.4 (D-357), o tier 2 tem também cartas só
+    /// dele (os "Cristais ×2"), e as cartas do sorteio no tier 2 são as do tier 1 mais essas (<see cref="CardsFor"/>).
     /// </summary>
     public sealed class RareRules
     {
@@ -264,12 +398,25 @@ namespace MinersIdle.Core
                 foreach (var card in tier2Cards)
                 {
                     if (_hasTier2[(int)card.Card]) throw new ArgumentException($"A carta {card.Card} do tier 2 aparece duas vezes.", nameof(tier2Cards));
-                    if (!_has[(int)card.Card]) throw new ArgumentException($"A carta {card.Card} do tier 2 não está no tier 1.", nameof(tier2Cards));
                     _hasTier2[(int)card.Card] = true;
                     _tier2[(int)card.Card] = card;
                     HasTier2 = true;
                 }
+            var all = new List<RareCardRule>(list);
+            for (int i = 0; i < CardCount; i++)
+                if (_hasTier2[i] && !_has[i]) all.Add(_tier2[i]);
+            all.Sort((a, b) => a.Card.CompareTo(b.Card));
+            Tier2Cards = HasTier2 ? all : list;
         }
+
+        /// <summary>
+        /// As cartas do sorteio no tier 2: as do tier 1 e as só do tier 2 (v8.4: os "Cristais ×2"), na ordem do enum. Sem
+        /// tier 2, as mesmas de <see cref="Cards"/>.
+        /// </summary>
+        public IReadOnlyList<RareCardRule> Tier2Cards { get; }
+
+        /// <summary>As cartas que o sorteio usa no <paramref name="tier"/> (1 ou 2).</summary>
+        public IReadOnlyList<RareCardRule> CardsFor(int tier) => tier >= 2 && HasTier2 ? Tier2Cards : Cards;
 
         /// <summary>Segundos de run entre um raro e o próximo (GDD v8: 60, D-283); 0 = pela chance (o v7).</summary>
         public double Interval { get; }
@@ -292,12 +439,19 @@ namespace MinersIdle.Core
         /// <summary>Há raro: pelo menos 2 cartas (a janela mostra 2 diferentes, D-190).</summary>
         public bool IsEnabled => Cards.Count >= 2;
 
-        public bool Has(RareCard card) => (int)card >= 0 && (int)card < CardCount && _has[(int)card];
-        public RareCardRule Get(RareCard card) =>
-            Has(card) ? _byCard[(int)card] : throw new ArgumentException($"Sem a carta {card}.", nameof(card));
+        /// <summary>O balanço tem a carta, no tier 1 ou só no tier 2.</summary>
+        public bool Has(RareCard card) => (int)card >= 0 && (int)card < CardCount && (_has[(int)card] || _hasTier2[(int)card]);
+
+        /// <summary>A carta como no tier 1 (ou no tier 2, se ela é só dele).</summary>
+        public RareCardRule Get(RareCard card)
+        {
+            if (!Has(card)) throw new ArgumentException($"Sem a carta {card}.", nameof(card));
+            return _has[(int)card] ? _byCard[(int)card] : _tier2[(int)card];
+        }
 
         /// <summary>
-        /// A carta no <paramref name="tier"/> (1 ou 2): no tier 2, o valor dele, se a carta tem; senão, o do tier 1.
+        /// A carta no <paramref name="tier"/> (1 ou 2): no tier 2, o valor dele, se a carta tem; senão, o do tier 1. Uma carta
+        /// só do tier 2 vale como no tier 2 mesmo se o tier caiu entre o sorteio e a escolha (a Ganância acabou).
         /// </summary>
         public RareCardRule Get(RareCard card, int tier)
         {
@@ -413,6 +567,64 @@ namespace MinersIdle.Core
                 return sum + ad;
             }
         }
+
+        /// <summary>Os segundos a menos na carga da bomba (a carta "Bomba mais rápida" do v8.4); 0 sem ela.</summary>
+        public double BombChargeReduction
+        {
+            get
+            {
+                double sum = 0;
+                for (int i = 0; i < _bonuses.Count; i++)
+                    if (_bonuses[i].Kind == BonusKind.BombChargeReduction) sum += _bonuses[i].Value;
+                return sum;
+            }
+        }
+
+        /// <summary>Quanto cada quebra conta na barra do andar (a carta "Cristais ×2" do v8.4); 1 sem ela.</summary>
+        public double FloorCountMultiplier => Product(BonusKind.FloorCountMultiplier, internOnly: false);
+
+        /// <summary>Os segundos a mais no teto do offline (o tema Descanso do v8.4): o maior ativo; 0 sem nenhum.</summary>
+        public double OfflineSeconds
+        {
+            get
+            {
+                double max = 0;
+                for (int i = 0; i < _bonuses.Count; i++)
+                    if (_bonuses[i].Kind == BonusKind.OfflineSeconds) max = Math.Max(max, _bonuses[i].Value);
+                return max;
+            }
+        }
+
+        /// <summary>O passo de agora do tema (1 = Curto, 2 = Médio, 3 = Longo); 0 sem os bônus dele (D-401).</summary>
+        public int AdThemeStep(AdTheme theme)
+        {
+            int step = 0;
+            for (int i = 0; i < _bonuses.Count; i++)
+                if (_bonuses[i].Source == BonusSource.Ad && AdThemes.ThemeOf(_bonuses[i].Tier) == (int)theme)
+                    step = Math.Max(step, AdThemes.StepOf(_bonuses[i].Tier));
+            return step;
+        }
+
+        /// <summary>Segundos que faltam do tema (o maior dos bônus dele); 0 sem ele.</summary>
+        public double AdThemeSecondsLeft(AdTheme theme)
+        {
+            double left = 0;
+            for (int i = 0; i < _bonuses.Count; i++)
+                if (_bonuses[i].Source == BonusSource.Ad && AdThemes.ThemeOf(_bonuses[i].Tier) == (int)theme)
+                    left = Math.Max(left, _bonuses[i].SecondsLeft);
+            return left;
+        }
+
+        /// <summary>Tira os bônus do tema (antes de pôr os do passo novo). Devolve se tirou algum.</summary>
+        internal bool RemoveAdTheme(AdTheme theme) =>
+            _bonuses.RemoveAll(b => b.Source == BonusSource.Ad && AdThemes.ThemeOf(b.Tier) == (int)theme) > 0;
+
+        /// <summary>
+        /// Tira os bônus dos anúncios do v8.2 (Curto, Médio, Grande e o tier 2; D-406): um save de antes, num balanço com
+        /// os temas. Devolve se tirou algum.
+        /// </summary>
+        internal bool RemoveLegacyAdOffers() =>
+            _bonuses.RemoveAll(b => b.Source == BonusSource.Ad && b.Tier >= (int)AdKind.Short && b.Tier <= (int)AdKind.RareTier2) > 0;
 
         /// <summary>O dano × do estagiário: as cartas do raro (D-190) e os anúncios do v8 (D-246).</summary>
         public double InternDamageMultiplier => Product(BonusKind.DamageMultiplier, internOnly: true);

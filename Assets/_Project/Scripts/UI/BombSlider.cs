@@ -54,6 +54,17 @@ namespace MinersIdle.UI
         [Tooltip("{0} = segundos que faltam, arredondados para cima.")]
         [SerializeField] string secondsFormat = "{0}s";
 
+        [Header("Bomba liberada (M9n E2, D-397)")]
+        [Tooltip("No lugar do \"ARRASTE\", piscando, da chegada no andar da bomba até o primeiro lançamento (a faixa fica " +
+                 "embaixo, com os botões logo acima, D-340).")]
+        [SerializeField] TMP_Text unlockedHint;
+        [Tooltip("O aviso no modo de deslize.")]
+        [SerializeField] string unlockedSwipeText;
+        [Tooltip("O aviso no modo de toque.")]
+        [SerializeField] string unlockedTapText;
+        [Tooltip("Quanto o botão cresce no pulso, com o aviso.")]
+        [SerializeField] float hintKnobPulse = 0.08f;
+
         [Header("Gesto")]
         [Tooltip("Folga do botão até a borda da faixa, em px da referência.")]
         [SerializeField] float inset = 4f;
@@ -92,6 +103,9 @@ namespace MinersIdle.UI
 
         /// <summary>O texto de "pronta" de agora ("ARRASTE" ou "TOQUE").</summary>
         public string ReadyText => readyText != null ? readyText.text : "";
+
+        /// <summary>O aviso "Bomba liberada!" está à vista (M9n E2).</summary>
+        public bool IsUnlockedHintShown => unlockedHint != null && unlockedHint.gameObject.activeSelf;
 
         float HalfKnob => knob.rect.width * 0.5f;
         float MinX => track.rect.xMin + inset + HalfKnob;
@@ -241,9 +255,11 @@ namespace MinersIdle.UI
                 if (secondsText != null) secondsText.gameObject.SetActive(!charged);
                 if (chevrons != null) chevrons.gameObject.SetActive(charged && !tap); // as setas chamam o deslize
             }
+            bool atStart = charged && !_dragging && KnobProgress < 0.02f;
+            bool hint = unlockedHint != null && simulation.ShowsBombUnlockedHint;
             if (readyText != null)
             {
-                bool ready = charged && !_dragging && KnobProgress < 0.02f;
+                bool ready = atStart && !hint;
                 if (readyText.gameObject.activeSelf != ready) readyText.gameObject.SetActive(ready);
             }
 
@@ -266,6 +282,8 @@ namespace MinersIdle.UI
                 }
             }
 
+            RefreshUnlockedHint(hint, atStart, tap);
+
             if (fill != null)
                 fill.fillAmount = !charged ? (float)simulation.BombCharge
                                 : fillFollowsKnob ? Mathf.InverseLerp(track.rect.xMin, track.rect.xMax, _knobX) : 1f;
@@ -279,6 +297,32 @@ namespace MinersIdle.UI
                 chevrons.color = color;
             }
             _hasShown = true;
+        }
+
+        /// <summary>
+        /// M9n E2 (D-397): da chegada no andar da bomba até o primeiro lançamento, "Bomba liberada! Deslize »" (ou "Toque »")
+        /// pisca no lugar do "ARRASTE" e o botão pulsa. O lançamento grava no save que o aviso já cumpriu o papel.
+        /// </summary>
+        void RefreshUnlockedHint(bool hint, bool atStart, bool tap)
+        {
+            if (unlockedHint == null) return;
+            bool show = hint && atStart;
+            if (unlockedHint.gameObject.activeSelf != show) unlockedHint.gameObject.SetActive(show);
+            // O aviso vai até o fim da faixa: a estrela (só enfeite da bomba cheia) sai enquanto ele está à vista.
+            if (star != null && star.gameObject.activeSelf == show) star.gameObject.SetActive(!show);
+            if (!show)
+            {
+                if (knob != null && knob.localScale != Vector3.one) knob.localScale = Vector3.one;
+                return;
+            }
+
+            string text = tap && !string.IsNullOrEmpty(unlockedTapText) ? unlockedTapText : unlockedSwipeText;
+            if (!string.IsNullOrEmpty(text) && unlockedHint.text != text) unlockedHint.text = text;
+            float wave = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 6f);
+            var color = unlockedHint.color;
+            color.a = 0.35f + 0.65f * wave;
+            unlockedHint.color = color;
+            if (knob != null) knob.localScale = Vector3.one * (1f + hintKnobPulse * wave);
         }
     }
 }

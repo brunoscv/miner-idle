@@ -13,7 +13,9 @@ namespace MinersIdle.UI
     /// e as horas extras; o botão ASSISTIR abre o anúncio (<see cref="IRewardedAd"/>, hoje o simulado, D-218) e, com ele
     /// ativo, vira RENOVAR com o tempo que falta embaixo (D-244). A recompensa é o
     /// <see cref="MiningSimulation.WatchAd"/>. Como a loja, escurece e bloqueia o mapa sem pausar a mineração; o anúncio
-    /// abre por cima e o menu continua aberto embaixo, para ver o RENOVAR. Textos no <see cref="BuffCatalog"/>.
+    /// abre por cima e o menu continua aberto embaixo, para ver o RENOVAR. Textos no <see cref="BuffCatalog"/>. M9o E2
+    /// (D-402): no v8.4, no lugar das linhas dos anúncios, as 3 linhas dos temas (<see cref="BoostThemeRowView"/>), no mesmo
+    /// lugar da janela; cada balanço mostra as suas.
     /// </summary>
     public sealed class BoostScreen : MiningViewBase, IBackHandler
     {
@@ -25,6 +27,8 @@ namespace MinersIdle.UI
         [SerializeField] TMP_Text title;
         [SerializeField] TMP_Text note;
         [SerializeField] BoostRowView[] rows = new BoostRowView[0];
+        [Tooltip("M9o E2: as linhas dos temas do v8.4 (Ganância, Fúria, Descanso).")]
+        [SerializeField] BoostThemeRowView[] themeRows = new BoostThemeRowView[0];
         [SerializeField] Button backButton;
         [SerializeField] TMP_Text backLabel;
 
@@ -38,6 +42,13 @@ namespace MinersIdle.UI
             return null;
         }
 
+        public BoostThemeRowView ThemeRow(AdTheme theme)
+        {
+            foreach (var row in themeRows)
+                if (row != null && row.Theme == theme) return row;
+            return null;
+        }
+
         void Awake()
         {
             _ad = rewardedAd as IRewardedAd;
@@ -46,6 +57,8 @@ namespace MinersIdle.UI
             note.text = catalog.BoostNote;
             backLabel.text = catalog.BoostBack;
             foreach (var row in rows)
+                if (row != null) row.Bind(catalog, Watch);
+            foreach (var row in themeRows)
                 if (row != null) row.Bind(catalog, Watch);
             screen.SetActive(false);
         }
@@ -67,7 +80,10 @@ namespace MinersIdle.UI
 
         public void Open()
         {
-            if (Simulation == null || !Simulation.Strike.Ads.IsEnabled) return;
+            if (Simulation == null || !Simulation.Strike.HasBoostMenu) return;
+            // A linha debaixo do título: a dos temas no v8.4, a do "vale o maior" no v8.2.
+            bool themes = Simulation.Strike.Themes.IsEnabled && !string.IsNullOrEmpty(catalog.BoostThemeNote);
+            note.text = themes ? catalog.BoostThemeNote : catalog.BoostNote;
             screen.SetActive(true);
             Refresh();
         }
@@ -88,6 +104,16 @@ namespace MinersIdle.UI
             var simulation = Simulation;
             if (simulation == null || _ad == null || _ad.IsShowing || !simulation.CanWatch(kind)) return;
             _ad.Show(() => simulation.WatchAd(kind), RewardText(simulation, kind));
+            Refresh();
+        }
+
+        /// <summary>ASSISTIR / SUBIR / RENOVAR de um tema (M9o E2): o anúncio abre; a recompensa é o passo seguinte.</summary>
+        public void Watch(AdTheme theme)
+        {
+            var simulation = Simulation;
+            var row = ThemeRow(theme);
+            if (simulation == null || _ad == null || _ad.IsShowing || !simulation.CanWatch(theme) || row == null) return;
+            _ad.Show(() => simulation.WatchAd(theme), row.RewardText(simulation));
             Refresh();
         }
 
@@ -114,6 +140,8 @@ namespace MinersIdle.UI
             if (simulation == null) return;
             bool showing = _ad != null && _ad.IsShowing;
             foreach (var row in rows)
+                if (row != null) row.Refresh(simulation, showing);
+            foreach (var row in themeRows)
                 if (row != null) row.Refresh(simulation, showing);
         }
     }

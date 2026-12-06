@@ -65,6 +65,12 @@ namespace MinersIdle.Game
         [SerializeField] string summaryGainedLabel;
         [Tooltip("{0} = lascas vermelhas ganhas no descanso.")]
         [SerializeField] string summaryGainedFormat;
+        [Tooltip("M9o (D-360): as vermelhas do dia com o ×2 do anúncio. {0} = as lascas (já em dobro).")]
+        [SerializeField] string summaryGainedDoubleFormat;
+        [Tooltip("M9o (D-408): a fileira do ×2 no modal do Descansar. {0} = as vermelhas em dobro.")]
+        [SerializeField] string restDoubleFormat;
+        [Tooltip("A recompensa no anúncio do Descansar ×2. {0} = as vermelhas em dobro.")]
+        [SerializeField] string restDoubleRewardFormat;
         [SerializeField] string summaryBankLabel;
         [SerializeField] string summaryStart;
         [Tooltip("O botão que abre a loja na aba das permanentes (E4, D-154).")]
@@ -185,6 +191,9 @@ namespace MinersIdle.Game
         public string SummaryTimeLabel => summaryTimeLabel;
         public string SummaryGainedLabel => summaryGainedLabel;
         public string SummaryGainedFormat => summaryGainedFormat;
+        public string SummaryGainedDoubleFormat => summaryGainedDoubleFormat;
+        public string RestDoubleFormat => restDoubleFormat;
+        public string RestDoubleRewardFormat => restDoubleRewardFormat;
         public string SummaryBankLabel => summaryBankLabel;
         public string SummaryStart => summaryStart;
         public string SummaryPermanents => summaryPermanents;

@@ -319,9 +319,10 @@ namespace MinersIdle.Game
         /// <paramref name="force"/> = o atalho do debug, em qualquer nível. Devolve o resumo do dia, ou <c>null</c> se não dá
         /// para descansar.
         /// </summary>
-        public RestSummary? Rest(bool force = false)
+        /// <param name="redMultiplier">O ×2 com anúncio do Descansar (M9o, D-360): as vermelhas do dia em dobro.</param>
+        public RestSummary? Rest(bool force = false, double redMultiplier = 1)
         {
-            var summary = Simulation?.Rest(force);
+            var summary = Simulation?.Rest(force, redMultiplier);
             if (summary == null) return null;
 
             // M9d (D-265): a run nova fica montada, mas parada, até o INICIAR (StartRun); as permanentes se compram nela.

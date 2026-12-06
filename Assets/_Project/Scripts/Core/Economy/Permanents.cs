@@ -5,8 +5,11 @@ namespace MinersIdle.Core
     /// <summary>O que o resumo do dia mostra (D-154): o dia que terminou e o que a run deixou.</summary>
     public readonly struct RestSummary
     {
-        public RestSummary(int day, int level, double playSeconds, double shardsEarned, double redShardsGained, double redShardsBank)
+        /// <param name="redMultiplier">O ×2 com anúncio do Descansar (M9o, D-360): 2; sem ele, 1.</param>
+        public RestSummary(int day, int level, double playSeconds, double shardsEarned, double redShardsGained, double redShardsBank,
+                           double redMultiplier = 1)
         {
+            RedMultiplier = double.IsNaN(redMultiplier) || redMultiplier < 1 ? 1 : redMultiplier;
             Day = day;
             Level = level;
             PlaySeconds = playSeconds;
@@ -26,6 +29,13 @@ namespace MinersIdle.Core
         public double RedShardsGained { get; }
         /// <summary>O banco depois do descanso.</summary>
         public double RedShardsBank { get; }
+        /// <summary>
+        /// Quanto as vermelhas do dia multiplicaram (o ×2 com anúncio do Descansar, D-360): 2; 1 sem ele. O
+        /// <see cref="RedShardsGained"/> já vem multiplicado.
+        /// </summary>
+        public double RedMultiplier { get; }
+        /// <summary>O descanso foi com o ×2 do anúncio.</summary>
+        public bool IsDoubled => RedMultiplier > 1;
     }
 
     /// <summary>
@@ -118,11 +128,14 @@ namespace MinersIdle.Core
 
         /// <summary>
         /// O que a linha espera para abrir: o nível do Treinar que a Promoção pede (D-169; GDD v8.2: 5), ou o andar mais
-        /// fundo que o Raro Dourado pede (D-286: 10); 0 numa linha que não espera nada.
+        /// fundo que o Raro Dourado pede (D-286: 10), ou o que a Bomba e o Bombardeador pedem (GDD v8.4, M9n, D-351, D-397:
+        /// o andar 5; a compra da Dinamite em diante, o 50); 0 numa linha que não espera nada.
         /// </summary>
         public int RequiredLevel(PermanentId id)
         {
             if (id == PermanentId.GoldenRare) return Rules.GoldenRareFloor;
+            if (id == PermanentId.Bomb) return Rules.Milestones.BombFloorFor(State.LevelOf(PermanentId.Bomb) + 1);
+            if (id == PermanentId.Bomber) return Rules.Milestones.BombFloor;
             if (id != PermanentId.InternPromotion) return 0;
             int max = Rules.Get(PermanentId.InternTraining).MaxLevel;
             // GDD v8.2: a Promoção pede o Treinar no 5 (M9d); no v7, no limite (D-169).
@@ -131,11 +144,13 @@ namespace MinersIdle.Core
 
         /// <summary>
         /// Se a linha ainda espera: a Promoção, o Treinar no nível pedido (GDD v7 §4.2: "requer estagiário treinado nível
-        /// 10"); o Raro Dourado, o andar do raro (D-286).
+        /// 10"); o Raro Dourado, o andar do raro (D-286); a Bomba e o Bombardeador, o andar da bomba, e a compra da
+        /// Dinamite em diante, o do tier 2 (D-351). Quem já tem um nível acima continua com ele (D-399): só a compra espera.
         /// </summary>
         public bool IsLocked(PermanentId id)
         {
             if (id == PermanentId.GoldenRare) return State.DeepestFloor < Rules.GoldenRareFloor;
+            if (id == PermanentId.Bomb || id == PermanentId.Bomber) return State.DeepestFloor < RequiredLevel(id);
             if (id != PermanentId.InternPromotion) return false;
             var training = Rules.Get(PermanentId.InternTraining);
             return !training.IsEnabled || EffectiveLevel(PermanentId.InternTraining) < RequiredLevel(id);
@@ -197,13 +212,15 @@ namespace MinersIdle.Core
             * (FloorMilestones.Reached(Rules.Milestones.RedShardsDoubleFloor, Math.Max(State.DeepestFloor, level)) ? 2 : 1);
 
         /// <summary>Encerra o dia: as pendentes da run vão para o banco e o dia avança.</summary>
-        internal RestSummary Rest(GameState run)
+        /// <param name="redMultiplier">O ×2 com anúncio do Descansar (M9o, D-360): as vermelhas do dia × isto.</param>
+        internal RestSummary Rest(GameState run, double redMultiplier = 1)
         {
-            double gained = Pending(run.Cave);
+            if (double.IsNaN(redMultiplier) || redMultiplier < 1) throw new ArgumentOutOfRangeException(nameof(redMultiplier));
+            double gained = Pending(run.Cave) * redMultiplier;
             int day = State.Day;
             State.AddRedShards(gained);
             State.NextDay();
-            return new RestSummary(day, run.Cave, run.PlaySeconds, run.ShardsEarned, gained, State.RedShards);
+            return new RestSummary(day, run.Cave, run.PlaySeconds, run.ShardsEarned, gained, State.RedShards, redMultiplier);
         }
 
         /// <summary>

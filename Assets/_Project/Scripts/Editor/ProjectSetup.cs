@@ -117,6 +117,8 @@ namespace MinersIdle.EditorTools
             EnsureGddV84ShardsByDamage();
             EnsureGddV84InternOffline();
             EnsureGddV84FloorWall();
+            EnsureGddV84Bomb();
+            EnsureGddV84RareAndAds();
             EnsureBootstrapScene();
             EnsureSplash();
             EnsureGameScene();
@@ -989,6 +991,97 @@ namespace MinersIdle.EditorTools
             EditorUtility.SetDirty(asset);
             AssetDatabase.SaveAssets();
             Debug.Log("[Setup] GDD v8.4: a parede da descida, com 2× a vida do cristal base do andar (M9m E7, D-385).");
+        }
+
+        /// <summary>
+        /// M9n E1 (GDD v8.4 §3.4, §4.2, D-351, D-352, D-395): a bomba do v8.4 no <c>Balance_GDD_v84</c>. As 8 bombas tiram
+        /// 110% … 170% e 190% da vida, menos 1% por andar (piso de 1%, só de guarda); a bomba aparece no andar 5 e as do
+        /// tier 2 (da Dinamite, a 5ª) pedem o andar 50 e acertam a tela; a permanente custa <c>10 + 3^(n−1)</c>. Só entra
+        /// enquanto o balanço ainda tem as frações do v8.2 (a Pequena em 10%).
+        /// </summary>
+        static void EnsureGddV84Bomb()
+        {
+            double[] fractions = { 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.9 };
+            var asset = AssetDatabase.LoadAssetAtPath<MiningRulesAsset>(GddV84BalancePath);
+            if (asset == null) return;
+            var serialized = new SerializedObject(asset);
+            var list = serialized.FindProperty("bombFractions");
+            if (list == null || list.arraySize == 0 || list.GetArrayElementAtIndex(0).doubleValue > 1) return;
+            list.arraySize = fractions.Length;
+            for (int i = 0; i < fractions.Length; i++) list.GetArrayElementAtIndex(i).doubleValue = fractions[i];
+            serialized.FindProperty("bombFloorDecay").doubleValue = 0.01;
+            serialized.FindProperty("bombMinFraction").doubleValue = 0.01;
+            serialized.FindProperty("bombFloor").intValue = 5;
+            serialized.FindProperty("bombTier2Floor").intValue = 50;
+            serialized.FindProperty("bombTier2Level").intValue = 4;
+            SetLine(serialized, "bomb", 10, 3, fractions.Length - 1, 1, CostFormula.OffsetExponential);
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(asset);
+            AssetDatabase.SaveAssets();
+            Debug.Log("[Setup] GDD v8.4: a bomba de 110% a 190% menos 1% por andar, no andar 5, tier 2 no 50 e a permanente " +
+                      "a 10 + 3^(n−1) (M9n E1, D-351, D-352, D-395).");
+        }
+
+        /// <summary>
+        /// M9o E1 (GDD v8.4 §3.4, §3.5; D-357, D-358, D-401…D-406): o raro e os anúncios do v8.4 no <c>Balance_GDD_v84</c>.
+        /// As cartas, todas de 30 s: tier 1 = Dano ×2, Lascas ×2, Dano de Crítico ×2 e Bomba −1 s; tier 2 = ×4, ×4, ×4,
+        /// Bomba −2 s e Cristais ×2 (sai a chance de crítico). Os anúncios viram 3 temas com 3 passos (20 / 40 / 80 min):
+        /// Ganância lascas ×2 / ×2 / ×4, Fúria dano e dano do crítico ×2 / ×2 / ×4, Descanso +1 / +2 / +4 h de offline; saem
+        /// o Curto, o Médio, o Grande e o 4º anúncio do v8.2. Cada parte só entra enquanto o balanço ainda tem a do v8.2 (a
+        /// carta Critical; os temas vazios).
+        /// </summary>
+        static void EnsureGddV84RareAndAds()
+        {
+            var asset = AssetDatabase.LoadAssetAtPath<MiningRulesAsset>(GddV84BalancePath);
+            if (asset == null) return;
+            var serialized = new SerializedObject(asset);
+            bool changed = false;
+
+            var cards = serialized.FindProperty("rareCards");
+            bool hasCritical = false;
+            for (int i = 0; i < cards.arraySize; i++)
+                if (cards.GetArrayElementAtIndex(i).FindPropertyRelative("card").intValue == (int)RareCard.Critical) hasCritical = true;
+            if (hasCritical)
+            {
+                SetCards(cards, 30, (RareCard.Damage, 2), (RareCard.Shards, 2), (RareCard.CritDamage, 2), (RareCard.BombCharge, 1));
+                SetCards(serialized.FindProperty("rareTier2Cards"), 30, (RareCard.Damage, 4), (RareCard.Shards, 4),
+                         (RareCard.CritDamage, 4), (RareCard.BombCharge, 2), (RareCard.FloorCount, 2));
+                changed = true;
+                Debug.Log("[Setup] GDD v8.4: cartas do raro Dano, Lascas, Dano de Crítico e Bomba −1 s; no tier 2 ×4, Bomba −2 s " +
+                          "e Cristais ×2 (M9o E1, D-357).");
+            }
+
+            var themes = serialized.FindProperty("adThemes");
+            if (themes.arraySize == 0)
+            {
+                (AdTheme theme, int step, double multiplier, double minutes, double hours)[] steps =
+                {
+                    (AdTheme.Greed, 1, 2, 20, 0), (AdTheme.Greed, 2, 2, 40, 0), (AdTheme.Greed, 3, 4, 80, 0),
+                    (AdTheme.Fury, 1, 2, 20, 0), (AdTheme.Fury, 2, 2, 40, 0), (AdTheme.Fury, 3, 4, 80, 0),
+                    (AdTheme.Rest, 1, 1, 20, 1), (AdTheme.Rest, 2, 1, 40, 2), (AdTheme.Rest, 3, 1, 80, 4),
+                };
+                themes.arraySize = steps.Length;
+                for (int i = 0; i < steps.Length; i++)
+                {
+                    var item = themes.GetArrayElementAtIndex(i);
+                    item.FindPropertyRelative("theme").intValue = (int)steps[i].theme;
+                    item.FindPropertyRelative("step").intValue = steps[i].step;
+                    item.FindPropertyRelative("multiplier").doubleValue = steps[i].multiplier;
+                    item.FindPropertyRelative("minutes").doubleValue = steps[i].minutes;
+                    item.FindPropertyRelative("offlineHours").doubleValue = steps[i].hours;
+                }
+                serialized.FindProperty("adOffers").arraySize = 0;
+                serialized.FindProperty("adRareTier2Minutes").doubleValue = 0;
+                serialized.FindProperty("adOfflineCapHours").doubleValue = 8;
+                changed = true;
+                Debug.Log("[Setup] GDD v8.4: anúncios em 3 temas (Ganância, Fúria, Descanso) com 3 passos; saem os 4 do v8.2 " +
+                          "(M9o E1, D-358, D-401).");
+            }
+
+            if (!changed) return;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(asset);
+            AssetDatabase.SaveAssets();
         }
 
         static void SetLine(SerializedObject serialized, string line, double baseCost, double costGrowth, int maxLevel, double effect,
