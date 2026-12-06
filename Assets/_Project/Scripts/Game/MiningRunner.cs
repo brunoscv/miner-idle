@@ -117,6 +117,43 @@ namespace MinersIdle.Game
             }
         }
 
+        bool _autoBomb = true;
+        AutoBuyMode _dwarfAutoBuy = AutoBuyMode.Always;
+        AutoBuyMode _internAutoBuy = AutoBuyMode.OfflineOnly;
+
+        /// <summary>A bomba automática dos AJUSTES (M9q, D-424): vale para a partida de agora e para as seguintes.</summary>
+        public bool AutoBomb
+        {
+            get => _autoBomb;
+            set
+            {
+                _autoBomb = value;
+                if (Simulation != null) Simulation.AutoBombEnabled = value;
+            }
+        }
+
+        /// <summary>A "Compra automática" dos AJUSTES (M9q, D-418): vale para a partida de agora e para as seguintes.</summary>
+        public AutoBuyMode DwarfAutoBuy
+        {
+            get => _dwarfAutoBuy;
+            set
+            {
+                _dwarfAutoBuy = value;
+                if (Simulation != null) Simulation.DwarfAutoBuy = value;
+            }
+        }
+
+        /// <summary>A "Compra do estagiário" dos AJUSTES (M9q, D-418).</summary>
+        public AutoBuyMode InternAutoBuy
+        {
+            get => _internAutoBuy;
+            set
+            {
+                _internAutoBuy = value;
+                if (Simulation != null) Simulation.InternAutoBuy = value;
+            }
+        }
+
         public MiningSimulation Simulation { get; private set; }
         public ulong Seed { get; private set; }
 
@@ -375,6 +412,8 @@ namespace MinersIdle.Game
             if (!IsResting) return false;
             PendingRest = null;
             Begin(RunSeed(), NewRun());
+            // M9q (D-362, D-422): os andares que pedem 0 cristais passam de uma vez, numa transição só.
+            Simulation.SkipFreeFloorsAtStart();
             SaveNow();
             try { RunStarted?.Invoke(); }
             catch (Exception e) { Debug.LogException(e, this); }
@@ -447,10 +486,14 @@ namespace MinersIdle.Game
             Seed = seed;
             Simulation = new MiningSimulation(
                 CurrentRules(), new SeededRandom(CritSeed(seed)), state, Economy(), rules.ToStrike(),
-                new Permanents(rules.ToPermanents(), _permanent), new SeededRandom(RareSeed(seed)), _calculation.RareRhythm)
+                new Permanents(rules.ToPermanents(), _permanent), new SeededRandom(RareSeed(seed)), _calculation.RareRhythm,
+                new SeededRandom(TierSeed(seed)))
             {
                 ForceCritical = _forceCritical,
                 AutoAdvance = _autoAdvance,
+                AutoBombEnabled = _autoBomb,
+                DwarfAutoBuy = _dwarfAutoBuy,
+                InternAutoBuy = _internAutoBuy,
                 IsResting = resting,
             };
             if (_arrivalStrike.HasValue) Simulation.ArrivalStrike = _arrivalStrike.Value;
@@ -470,7 +513,11 @@ namespace MinersIdle.Game
             Simulation.PermanentsChanged -= SaveNow;
         }
 
-        void OnUpgradePurchased(UpgradeId id, int level) => SaveNow();
+        // M9q (D-417): a compra automática não grava a cada compra (uma a cada 0,5 s); o autosave e o COLETAR gravam.
+        void OnUpgradePurchased(UpgradeId id, int level)
+        {
+            if (Simulation == null || !Simulation.IsAutoPurchase) SaveNow();
+        }
         void OnCaveChanged(int cave) => SaveNow();
 
         /// <summary>
@@ -495,5 +542,7 @@ namespace MinersIdle.Game
         static ulong CritSeed(ulong seed) => unchecked(seed * 0x9E3779B97F4A7C15UL + 1);
         /// <summary>O sorteio do raro e das cartas (M9b E4), separado do crítico: a mesma semente repete os dois.</summary>
         static ulong RareSeed(ulong seed) => unchecked(seed * 0xBF58476D1CE4E5B9UL + 7);
+        /// <summary>O sorteio dos tiers dos cristais (M9p, D-349), separado dos outros dois.</summary>
+        static ulong TierSeed(ulong seed) => unchecked(seed * 0x94D049BB133111EBUL + 13);
     }
 }

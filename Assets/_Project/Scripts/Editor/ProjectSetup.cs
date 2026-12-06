@@ -119,6 +119,8 @@ namespace MinersIdle.EditorTools
             EnsureGddV84FloorWall();
             EnsureGddV84Bomb();
             EnsureGddV84RareAndAds();
+            EnsureGddV84CrystalTiers();
+            EnsureGddV84Automation();
             EnsureBootstrapScene();
             EnsureSplash();
             EnsureGameScene();
@@ -884,6 +886,28 @@ namespace MinersIdle.EditorTools
         }
 
         /// <summary>
+        /// M9q E1 (GDD v8.4 §3.5, §4.3; D-353, D-359, D-362, D-417…D-424): os marcos da automação — 25 (bomba automática),
+        /// 30 (compra automática do anão), 40 (a do estagiário) — e o pulo dos andares de 0 cristais no começo do dia. Só
+        /// preenche se o marco do 30 ainda estiver em 0: um ajuste feito à mão fica.
+        /// </summary>
+        static void EnsureGddV84Automation()
+        {
+            var asset = AssetDatabase.LoadAssetAtPath<MiningRulesAsset>(GddV84BalancePath);
+            if (asset == null) return;
+            var serialized = new SerializedObject(asset);
+            var autoBuy = serialized.FindProperty("autoBuyFloor");
+            if (autoBuy.intValue != 0) return;
+            autoBuy.intValue = 30;
+            serialized.FindProperty("autoBombFloor").intValue = 25;
+            serialized.FindProperty("internAutoBuyFloor").intValue = 40;
+            serialized.FindProperty("skipFreeFloorsAtStart").boolValue = true;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(asset);
+            AssetDatabase.SaveAssets();
+            Debug.Log("[Setup] GDD v8.4: bomba automática no 25, compra automática no 30 e no 40, o começo do dia pula os andares de 0 cristais (M9q E1).");
+        }
+
+        /// <summary>
         /// M9j E2 (GDD v8.4 §4.3; D-367, D-370): os marcos 15 (todo dia começa com o estagiário), 45 (as lascas vermelhas
         /// dobram) e 60 (−100 cristais em todo andar), e a Promoção sai (o marco do 15 faz o mesmo). Só preenche se o marco
         /// do 15 ainda estiver em 0: um ajuste feito à mão fica.
@@ -978,6 +1002,45 @@ namespace MinersIdle.EditorTools
         /// M9m E7 (D-385): a parede da descida no GDD v8.4, com a vida de 2 cristais base do andar que se deixa. Só entra se o
         /// campo ainda estiver no zero; os balanços de antes seguem sem parede.
         /// </summary>
+        /// <summary>
+        /// M9p E1 (GDD v8.4 §3.1, D-349): os cristais tier 2 (vida 2×, conta 4; 20% do andar 1, 40% do 20, 80% do 50 e
+        /// 100% do 60, quando substitui o base) e tier 3 (vida 4×, conta 10; 10% do 1, 20% do 31, 40% do 51, 50% do 81) no
+        /// <c>Balance_GDD_v84</c>. Só entra com a lista vazia (idempotente; uma mudança no Inspector fica).
+        /// </summary>
+        static void EnsureGddV84CrystalTiers()
+        {
+            var tiers = new[]
+            {
+                (tier: 3, health: 4.0, weight: 10L, bands: new[] { (1, 0.1), (31, 0.2), (51, 0.4), (81, 0.5) }),
+                (tier: 2, health: 2.0, weight: 4L, bands: new[] { (1, 0.2), (20, 0.4), (50, 0.8), (60, 1.0) }),
+            };
+            var asset = AssetDatabase.LoadAssetAtPath<MiningRulesAsset>(GddV84BalancePath);
+            if (asset == null) return;
+            var serialized = new SerializedObject(asset);
+            var list = serialized.FindProperty("crystalTiers");
+            if (list == null || list.arraySize > 0) return;
+            list.arraySize = tiers.Length;
+            for (int i = 0; i < tiers.Length; i++)
+            {
+                var item = list.GetArrayElementAtIndex(i);
+                item.FindPropertyRelative("tier").intValue = tiers[i].tier;
+                item.FindPropertyRelative("healthFactor").doubleValue = tiers[i].health;
+                item.FindPropertyRelative("barWeight").longValue = tiers[i].weight;
+                var bands = item.FindPropertyRelative("bands");
+                bands.arraySize = tiers[i].bands.Length;
+                for (int b = 0; b < tiers[i].bands.Length; b++)
+                {
+                    var band = bands.GetArrayElementAtIndex(b);
+                    band.FindPropertyRelative("fromFloor").intValue = tiers[i].bands[b].Item1;
+                    band.FindPropertyRelative("chance").doubleValue = tiers[i].bands[b].Item2;
+                }
+            }
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(asset);
+            AssetDatabase.SaveAssets();
+            Debug.Log("[Setup] GDD v8.4: os cristais tier 2 e 3 (M9p E1, D-349).");
+        }
+
         static void EnsureGddV84FloorWall()
         {
             const double LifeFactor = 2;

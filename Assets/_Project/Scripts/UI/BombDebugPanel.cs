@@ -115,7 +115,7 @@ namespace MinersIdle.UI
         {
             var simulation = Simulation;
             if (simulation == null) return;
-            simulation.AutoBomb = !simulation.AutoBomb;
+            simulation.DebugAutoBomb = !simulation.DebugAutoBomb;
             Refresh();
         }
 
@@ -132,7 +132,7 @@ namespace MinersIdle.UI
             var simulation = Simulation;
             if (_styleLabel != null) _styleLabel.text = string.Format(styleFormat, UsesUnlockStyle ? unlockStyleName : trackStyleName);
             if (simulation == null) return;
-            if (_autoLabel != null) _autoLabel.text = string.Format(autoFormat, simulation.AutoBomb ? yesName : noName);
+            if (_autoLabel != null) _autoLabel.text = string.Format(autoFormat, simulation.DebugAutoBomb ? yesName : noName);
             if (_nextLabel != null)
             {
                 int index = simulation.BombIndex;

@@ -49,6 +49,10 @@ namespace MinersIdle.UI
         [SerializeField] GameSettings settings;
         [Tooltip("No lugar do \"ARRASTE\" no modo de toque.")]
         [SerializeField] string tapReadyText;
+        [Tooltip("M9q (D-424): no lugar do \"ARRASTE\" com a bomba automática ligada, cheia ou carregando.")]
+        [SerializeField] string autoText;
+        [Tooltip("M9q (D-424): os segundos até encher com a bomba automática ligada ({0} = segundos), no lugar do \"{0}s\".")]
+        [SerializeField] string autoSecondsFormat;
         [Tooltip("Os segundos até encher.")]
         [SerializeField] TMP_Text secondsText;
         [Tooltip("{0} = segundos que faltam, arredondados para cima.")]
@@ -81,6 +85,7 @@ namespace MinersIdle.UI
         int _shownSeconds = -1;
         string _swipeReadyText;
         bool _shownTap;
+        bool _shownAuto;
         int _shownBomb = -1;
         bool _shownCharged;
         bool _hasShown;
@@ -239,27 +244,33 @@ namespace MinersIdle.UI
 
             bool charged = simulation.IsBombCharged && !simulation.IsBombInFlight;
             bool tap = TapMode;
-            if (!_hasShown || charged != _shownCharged || tap != _shownTap)
+            bool auto = simulation.AutoBomb && !string.IsNullOrEmpty(autoText);
+            if (!_hasShown || charged != _shownCharged || tap != _shownTap || auto != _shownAuto)
             {
                 _shownCharged = charged;
                 _shownTap = tap;
+                _shownAuto = auto;
+                _shownSeconds = -1; // o formato dos segundos muda com a automática
                 if (readyText != null)
                 {
                     _swipeReadyText ??= readyText.text;
-                    readyText.text = tap && !string.IsNullOrEmpty(tapReadyText) ? tapReadyText : _swipeReadyText;
+                    readyText.text = auto ? autoText
+                        : tap && !string.IsNullOrEmpty(tapReadyText) ? tapReadyText : _swipeReadyText;
                 }
                 if (knobImage != null) knobImage.sprite = charged ? knobOn : knobOff;
                 if (cartImage != null) cartImage.sprite = charged ? cartOn : cartOff;
                 if (bomb != null) bomb.color = charged ? Color.white : bombChargingColor;
                 if (star != null) star.sprite = charged ? starOn : starOff;
                 if (secondsText != null) secondsText.gameObject.SetActive(!charged);
-                if (chevrons != null) chevrons.gameObject.SetActive(charged && !tap); // as setas chamam o deslize
+                if (chevrons != null) chevrons.gameObject.SetActive(charged && !tap && !auto); // as setas chamam o deslize
             }
             bool atStart = charged && !_dragging && KnobProgress < 0.02f;
             bool hint = unlockedHint != null && simulation.ShowsBombUnlockedHint;
             if (readyText != null)
             {
-                bool ready = atStart && !hint;
+                // M9q (D-424): com a automática, "AUTO" cheia (carregando, os segundos dizem "AUTO 5s"); o deslize à mão
+                // ainda vale.
+                bool ready = (auto ? charged && !_dragging : atStart) && !hint;
                 if (readyText.gameObject.activeSelf != ready) readyText.gameObject.SetActive(ready);
             }
 
@@ -278,7 +289,7 @@ namespace MinersIdle.UI
                 if (seconds != _shownSeconds)
                 {
                     _shownSeconds = seconds;
-                    secondsText.SetText(secondsFormat, seconds);
+                    secondsText.SetText(auto && !string.IsNullOrEmpty(autoSecondsFormat) ? autoSecondsFormat : secondsFormat, seconds);
                 }
             }
 
@@ -288,7 +299,7 @@ namespace MinersIdle.UI
                 fill.fillAmount = !charged ? (float)simulation.BombCharge
                                 : fillFollowsKnob ? Mathf.InverseLerp(track.rect.xMin, track.rect.xMax, _knobX) : 1f;
 
-            if (charged && !tap && chevrons != null)
+            if (charged && !tap && !auto && chevrons != null)
             {
                 // As setas pulsam, para chamar o dedo.
                 float pulse = 0.55f + 0.45f * Mathf.Sin(Time.unscaledTime * 6f);

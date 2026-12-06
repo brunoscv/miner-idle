@@ -15,7 +15,7 @@ namespace MinersIdle.EditorTools
     /// 2026-11-10 (<c>tools/ci/out/m9-e4-mockup.png</c>), na mesma janela dos modais de Descansar e do "Bem-vindo de volta".
     /// Só cria o que falta; os textos vêm dos <see cref="FeedbackTexts"/>.
     /// </summary>
-    static class SettingsSetup
+    static partial class SettingsSetup
     {
         const string TextsPath = "Assets/_Project/Data/FeedbackTexts.asset";
         const string SettingsObjectName = "GameSettings";
@@ -60,6 +60,9 @@ namespace MinersIdle.EditorTools
             changed |= EnsureAutoAdvanceRow();
             changed |= EnsureBombRow();
             changed |= EnsureKeepScreenRow();
+            changed |= EnsureAutomationTexts(); // M9q E2 (D-420, D-423)
+            changed |= EnsureAutomationRows();
+            changed |= EnsureMilestonesScreen();
             changed |= EnsureEffectsRunner();
             changed |= EnsureThinFill();
             changed |= EnsureHudButton();

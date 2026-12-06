@@ -68,7 +68,7 @@ namespace MinersIdle.Tests
             var calm = new MiningSimulation(FreeSpawning(), new SeededRandom(3), economy: Economy(), strike: NoCrit());
             var tapping = new MiningSimulation(FreeSpawning(), new SeededRandom(99), economy: Economy(),
                                                strike: new StrikeRules(0.05, 2, bombs: new BombRules(new[] { 0.5 }, 1, 0.4, 4)));
-            tapping.AutoBomb = true;
+            tapping.DebugAutoBomb = true;
             var born = new Dictionary<int, double>();
             calm.CrystalSpawned += c => born[c.Id] = calm.Elapsed;
             int compared = 0;

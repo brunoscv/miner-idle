@@ -174,7 +174,7 @@ namespace MinersIdle.Tests
             var crystal = sim.SpawnCrystalAt(sim.Miner.Distance + 1);
             int thrown = 0;
             sim.BombThrown += _ => thrown++;
-            sim.AutoBomb = true;
+            sim.DebugAutoBomb = true;
 
             sim.Tick(0.4);
             Assert.That(thrown, Is.EqualTo(1), "cheia: sai na hora");

@@ -1,4 +1,5 @@
 using System;
+using MinersIdle.Core;
 using UnityEngine;
 
 namespace MinersIdle.Persistence
@@ -11,7 +12,8 @@ namespace MinersIdle.Persistence
     [Serializable]
     public sealed class SettingsData
     {
-        public const int CurrentVersion = 1;
+        /// <summary>2 = a automação do M9q (D-420). Um arquivo da versão 1 abre com os padrões novos e os ajustes de antes.</summary>
+        public const int CurrentVersion = 2;
         public const float DefaultEffectsVolume = 0.8f;
 
         public int version = CurrentVersion;
@@ -29,6 +31,15 @@ namespace MinersIdle.Persistence
         /// abre ligado, como o jogo ficou desde a D-344).
         /// </summary>
         public bool keepScreenOn = true;
+
+        /// <summary>M9q (D-420): a bomba sai sozinha quando enche, do marco do 25 em diante. Fábrica: ligado.</summary>
+        public bool autoBomb = true;
+
+        /// <summary>M9q (D-418, D-420): a compra automática das melhorias do anão, do 30 em diante. Fábrica: Sempre.</summary>
+        public AutoBuyMode autoBuy = AutoBuyMode.Always;
+
+        /// <summary>M9q (D-418, D-420): a das melhorias do estagiário, do 40 em diante. Fábrica: Só offline.</summary>
+        public AutoBuyMode internAutoBuy = AutoBuyMode.OfflineOnly;
     }
 
     /// <summary>

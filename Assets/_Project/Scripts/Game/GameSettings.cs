@@ -1,4 +1,5 @@
 using System;
+using MinersIdle.Core;
 using MinersIdle.Persistence;
 using UnityEngine;
 
@@ -116,6 +117,62 @@ namespace MinersIdle.Game
         }
 
         /// <summary>
+        /// M9q (D-424): a bomba automática (fábrica: ligada). Só vale do marco do 25 em diante; antes, a linha dos AJUSTES
+        /// fica travada. Quem passa ao jogo é o <c>SettingsEffects</c>.
+        /// </summary>
+        public bool AutoBomb
+        {
+            get => _data.autoBomb;
+            set
+            {
+                if (value == _data.autoBomb) return;
+                _data.autoBomb = value;
+                _dirty = true;
+                Flush();
+                Notify();
+            }
+        }
+
+        /// <summary>M9q (D-418, D-420): a compra automática das melhorias do anão (fábrica: Sempre), do 30 em diante.</summary>
+        public AutoBuyMode AutoBuy
+        {
+            get => _data.autoBuy;
+            set
+            {
+                value = Valid(value, AutoBuyMode.Always);
+                if (value == _data.autoBuy) return;
+                _data.autoBuy = value;
+                _dirty = true;
+                Flush();
+                Notify();
+            }
+        }
+
+        /// <summary>M9q (D-418, D-420): a das melhorias do estagiário (fábrica: Só offline), do 40 em diante.</summary>
+        public AutoBuyMode InternAutoBuy
+        {
+            get => _data.internAutoBuy;
+            set
+            {
+                value = Valid(value, AutoBuyMode.OfflineOnly);
+                if (value == _data.internAutoBuy) return;
+                _data.internAutoBuy = value;
+                _dirty = true;
+                Flush();
+                Notify();
+            }
+        }
+
+        /// <summary>O botão de 3 opções troca a cada toque: SEMPRE → SÓ OFFLINE → NUNCA → SEMPRE (D-420).</summary>
+        public static AutoBuyMode NextMode(AutoBuyMode mode) =>
+            mode == AutoBuyMode.Always ? AutoBuyMode.OfflineOnly
+            : mode == AutoBuyMode.OfflineOnly ? AutoBuyMode.Never
+            : AutoBuyMode.Always;
+
+        static AutoBuyMode Valid(AutoBuyMode mode, AutoBuyMode fallback) =>
+            Enum.IsDefined(typeof(AutoBuyMode), mode) ? mode : fallback;
+
+        /// <summary>
         /// Liga o arquivo dos ajustes e abre com o que está nele (chamado pelo <c>GameBootstrap</c>). Sem arquivo, ou com um
         /// ilegível, ficam os de fábrica.
         /// </summary>
@@ -125,10 +182,13 @@ namespace MinersIdle.Game
             var loaded = store.Load();
             _data = loaded ?? new SettingsData();
             _data.effectsVolume = float.IsNaN(_data.effectsVolume) ? SettingsData.DefaultEffectsVolume : Mathf.Clamp01(_data.effectsVolume);
+            _data.autoBuy = Valid(_data.autoBuy, AutoBuyMode.Always);
+            _data.internAutoBuy = Valid(_data.internAutoBuy, AutoBuyMode.OfflineOnly);
             _dirty = false;
             Debug.Log($"[Ajustes] Efeitos {Mathf.RoundToInt(_data.effectsVolume * 100f)}%, tremor {(_data.screenShake ? "ligado" : "desligado")}, " +
                       $"vibração {(_data.vibration ? "ligada" : "desligada")}, avanço automático {(_data.autoAdvance ? "ligado" : "desligado")}, " +
-                      $"tela sempre acesa {(_data.keepScreenOn ? "ligada" : "desligada")}" +
+                      $"tela sempre acesa {(_data.keepScreenOn ? "ligada" : "desligada")}, " +
+                      $"bomba automática {(_data.autoBomb ? "ligada" : "desligada")}, compra {_data.autoBuy}, do estagiário {_data.internAutoBuy}" +
                       (loaded == null ? " (de fábrica)." : "."));
             Notify();
         }

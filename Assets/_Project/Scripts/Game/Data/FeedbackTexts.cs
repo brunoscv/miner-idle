@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using MinersIdle.Core;
 using UnityEngine;
 
 namespace MinersIdle.Game
@@ -29,6 +30,8 @@ namespace MinersIdle.Game
         [SerializeField] string nextFloorHeart;
         [Tooltip("O selo do avanço automático no canto do botão (M9c E3, P6).")]
         [SerializeField] string nextFloorAuto;
+        [Tooltip("M9p (D-414): o pulo da barra na quebra de um cristal tier 2 ou 3, ao lado do botão. {0} = quanto contou (\"+{0}\": +4, +10).")]
+        [SerializeField] string nextFloorTierGainFormat;
 
         [Header("Coração da montanha (M8, E3, D-112)")]
         [SerializeField] string heartTitle;
@@ -157,6 +160,29 @@ namespace MinersIdle.Game
         [SerializeField] string settingsBombTap;
         [Tooltip("M9i #23 (D-344): a linha dos AJUSTES que deixa a tela acesa com o jogo aberto.")]
         [SerializeField] string settingsKeepScreenLabel;
+        [Header("Automação e marcos (M9q, D-417…D-424)")]
+        [SerializeField] string settingsAutoBombLabel;
+        [SerializeField] string settingsAutoBuyLabel;
+        [SerializeField] string settingsInternAutoBuyLabel;
+        [Tooltip("O botão de 3 opções, na ordem do AutoBuyMode: Sempre, Só offline, Nunca.")]
+        [SerializeField] string[] settingsAutoBuyModes = new string[0];
+        [Tooltip("{0} = quantos níveis o COLETAR comprou sozinho (2 ou mais).")]
+        [SerializeField] string autoBuyBatchFormat;
+        [Tooltip("O mesmo, com 1 nível.")]
+        [SerializeField] string autoBuyBatchOne;
+        [Tooltip("A placa da transição com uma linha a mais: {0} = andar, {1} = bioma, {2} = a linha (\"+N andares\", \"Liberou: …\").")]
+        [SerializeField] string caveBannerDetailFormat;
+        [Tooltip("{0} = quantos andares o começo do dia pulou.")]
+        [SerializeField] string caveBannerSkippedFormat;
+        [Tooltip("{0} = o nome do marco (ou dos marcos, separados por vírgula).")]
+        [SerializeField] string caveBannerUnlockedFormat;
+        [SerializeField] string milestonesTitle;
+        [Tooltip("Ao lado do próximo marco.")]
+        [SerializeField] string milestonesNext;
+        [Tooltip("O nome de cada marco, na ordem do MilestoneKind.")]
+        [SerializeField] string[] milestoneNames = new string[0];
+        [Tooltip("Uma frase do que cada marco faz, na ordem do MilestoneKind.")]
+        [SerializeField] string[] milestoneDescriptions = new string[0];
         [Tooltip("A lista dos Créditos, do CREDITS.md: um título de grupo e as linhas dele, na ordem.")]
         [SerializeField] CreditLine[] credits = new CreditLine[0];
 
@@ -168,6 +194,7 @@ namespace MinersIdle.Game
         public string NextFloorTargetFormat => nextFloorTargetFormat;
         public string NextFloorHeart => nextFloorHeart;
         public string NextFloorAuto => nextFloorAuto;
+        public string NextFloorTierGainFormat => nextFloorTierGainFormat;
         public string HeartTitle => heartTitle;
         public string HeartBodyFormat => heartBodyFormat;
         public string HeartContinue => heartContinue;
@@ -253,6 +280,28 @@ namespace MinersIdle.Game
         public string SettingsBombTap => settingsBombTap;
         public string SettingsKeepScreenLabel => settingsKeepScreenLabel;
         public IReadOnlyList<CreditLine> Credits => credits;
+        public string SettingsAutoBombLabel => settingsAutoBombLabel;
+        public string SettingsAutoBuyLabel => settingsAutoBuyLabel;
+        public string SettingsInternAutoBuyLabel => settingsInternAutoBuyLabel;
+        public string AutoBuyBatchFormat => autoBuyBatchFormat;
+        public string AutoBuyBatchOne => autoBuyBatchOne;
+        public string CaveBannerDetailFormat => caveBannerDetailFormat;
+        public string CaveBannerSkippedFormat => caveBannerSkippedFormat;
+        public string CaveBannerUnlockedFormat => caveBannerUnlockedFormat;
+        public string MilestonesTitle => milestonesTitle;
+        public string MilestonesNext => milestonesNext;
+
+        /// <summary>O nome do botão de 3 opções (M9q): SEMPRE, SÓ OFFLINE, NUNCA; o nome do enum se faltar.</summary>
+        public string AutoBuyModeName(AutoBuyMode mode) => Pick(settingsAutoBuyModes, (int)mode) ?? mode.ToString();
+
+        /// <summary>O nome do marco (M9q, D-423); o nome do enum se faltar.</summary>
+        public string MilestoneName(MilestoneKind kind) => Pick(milestoneNames, (int)kind) ?? kind.ToString();
+
+        /// <summary>A frase do que o marco faz; vazio se faltar.</summary>
+        public string MilestoneDescription(MilestoneKind kind) => Pick(milestoneDescriptions, (int)kind) ?? "";
+
+        static string Pick(string[] list, int index) =>
+            list != null && index >= 0 && index < list.Length && !string.IsNullOrEmpty(list[index]) ? list[index] : null;
     }
 
     /// <summary>Uma linha dos Créditos (M9, E4): o título de um grupo ("Fontes") ou um item dele.</summary>

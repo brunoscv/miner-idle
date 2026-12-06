@@ -557,6 +557,34 @@ Plano do [M9o](Marco%209o%20-%20Raro%20e%20anuncios%20do%20v8.4.md) aprovado pel
 | **D-408** | **O ×2 do Descansar embaixo (E0, Bruno: "descansar b, com o botão do anúncio embaixo"; detalha a D-404):** o modal fica com CONTINUAR e DESCANSAR como hoje e ganha uma fileira a mais com o ×2 largo, de madeira com a TV: "×2 com anúncio · leva 14". | M9o E0, D-404 |
 | **D-410** | **M9o fechado (bloco 5 do GDD v8.4)** em 2026-12-06, na mesma frase do Bruno da D-409, sem o teste à mão da E1 e da E2 e sem a subida da E3: o raro e os anúncios do v8.4 (D-400…D-408), com o contador parado enquanto o raro espera (detalhe da E2). Teste à mão, subida e testes automáticos na bateria do fim do v8.4. Próximo: o plano do bloco 6, cristais tier 2 e 3. | M9o |
 
+### 1.25 Marco 9p — os cristais tier 2 e 3, em 2026-12-06
+
+Plano do [M9p](Marco%209p%20-%20Cristais%20tier%202%20e%203.md) aprovado pelo Bruno com as seis recomendações ("aprovo as 6 e pode começar a implementar as coisas faltantes").
+
+| ID | Decisão | Base |
+|---|---|---|
+| **D-411** | **O tamanho e a cara dos tiers (P1):** o tier 2 a **1,5×** o cristal base na tela, com o `crystal_tier2_colors` do Apellon na cor do bioma (D-386); o tier 3 a **1,8×**, gerado do tier 2 com a rampa mais escura e um brilho roxo leve, até o Apellon desenhar. O `crystal_wall` fica só para a parede da descida. O espaço entre os cristais não muda; se o tier 3 encostar no vizinho no mockup, o tamanho cai para 1,6×. | M9p, D-349, D-386 |
+| **D-412** | **A carta Cristais ×2 multiplica o peso do tier (P2):** o tier 2 conta 8 e o tier 3 conta 20 na barra do andar; a sobra além do requisito se perde. | M9p, D-357 |
+| **D-413** | **Os tiers sem rachadura por enquanto (P3):** o golpe num tier só brilha e solta lascas, como a parede da descida; os estágios do tier 2 e o tier 3 desenhado vão como pedido ao Apellon (lista de ajustes). | M9p, item 25 |
+| **D-414** | **A quebra de um tier na tela (P4):** um estouro de até 3 lascas na quebra (como a bomba, D-374) e um "+4"/"+10" pequeno ao lado da barra do andar por 0,8 s; sem texto grande no meio da tela. | M9p, D-374 |
+| **D-415** | **O offline conta os tiers pela média do andar (P5):** com as chances do andar, a média de golpes por cristal, de lascas por cristal (as do dano + a vida de novo na quebra) e do peso na barra; sem sorteio, como o crítico médio do estagiário (D-368). O resumo do "Bem-vindo de volta" não muda. | M9p, D-368 |
+| **D-416** | **A fila sorteia de novo ao abrir o jogo (P6):** a fila não vai para o save (só a parede da descida, D-388); um tier pela metade pode voltar como outro cristal. Guardar a fila é um marco à parte, se um dia pesar. | M9p |
+
+### 1.26 Marco 9q — a automação e a progressão do v8.4, em 2026-12-06
+
+Plano do [M9q](Marco%209q%20-%20Automacao%20e%20progressao.md) aprovado pelo Bruno com as oito recomendações ("Aprovo as 8").
+
+| ID | Decisão | Base |
+|---|---|---|
+| **D-417** | **O ritmo da compra automática (P1):** com o jogo aberto, no máximo uma compra a cada 0,5 s de jogo; o card da loja rápida que comprou pisca e toca o som da compra. Sem texto na tela. | M9q, D-359 |
+| **D-418** | **O "Só offline" (P2):** a compra acontece na volta, no COLETAR (depois do ×2, se assistiu): com as lascas que ficaram, a regra da D-359 roda até não dar mais para pagar, de uma vez, e uma linha pequena diz "Compra automática: N melhorias" por 2 s. Nada compra durante o offline. O "Sempre" compra com o jogo aberto e também no COLETAR. | M9q, D-359 |
+| **D-419** | **As duas compras automáticas numa sequência só (P3):** as linhas do anão (na ordem da loja) e depois as 4 do estagiário, com a regra do dobro (D-359) sobre todas. Uma em "Nunca" (ou em "Só offline" com o jogo aberto) tira as linhas dela da sequência. | M9q, D-359 |
+| **D-420** | **Os padrões e a tranca nos AJUSTES (P4):** bomba automática ligada (D-353); compra automática em **Sempre**; compra do estagiário em **Só offline**. Antes do marco, a linha mostra "Andar 25/30/40" no lugar do botão. O botão de 3 opções troca a cada toque: SEMPRE → SÓ OFFLINE → NUNCA. | M9q, D-353 |
+| **D-421** | **O Auto Upgrade do anúncio Descanso (P5):** enquanto o tempo do passo durar (20, 40, 80 min), as melhorias do anão compram como "Sempre", mesmo antes do andar 30 e com "Nunca"; as do estagiário seguem o ajuste delas. O Boost diz "+1 h offline · compra sozinho 20 min". | M9q, D-403 |
+| **D-422** | **O pulo do começo do dia (P6):** o INICIAR leva direto ao primeiro andar que pede cristais, numa transição só; a placa mostra "ANDAR n" e "+k andares". O recorde e as lascas vermelhas desses andares contam; sem a parede da descida neles. Detalha a D-362. | M9q, D-362, D-385 |
+| **D-423** | **A lista dos marcos (P7):** tocar na barra do andar abre um modal no estilo dos AJUSTES, uma linha por marco (o andar, o nome, uma frase); os liberados com ✓ e apagados de leve, o próximo em destaque. Ao chegar num marco pela primeira vez, a placa ganha "Liberou: …". A barra ganha os tracinhos do 15, 25, 30, 40, 45 e 60. Detalha a D-363. | M9q, D-363 |
+| **D-424** | **A bomba automática (P8):** joga assim que enche, se houver cristal no alcance (no tier 1, o alvo do anão); a faixa mostra "AUTO" no lugar do "ARRASTE", e o jogador ainda pode jogar à mão. Num save sem o primeiro lançamento à mão (o aviso "Bomba liberada!"), o auto espera esse lançamento. | M9q, D-353, D-397 |
+
 ## 2. Aguardando aprovação do Bruno (ordenadas pelo que bloqueiam)
 
 Legenda: **Bloq.** = bloqueia a partir de qual marco · **Rec.** = recomendação.

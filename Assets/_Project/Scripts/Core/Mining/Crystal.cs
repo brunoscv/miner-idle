@@ -13,13 +13,20 @@ namespace MinersIdle.Core
         /// <summary>Vida abaixo desta fração da vida máxima conta como zero (arredondamento de <c>double</c>).</summary>
         const double BrokenFraction = 1e-9;
 
-        public Crystal(int id, double distance, double maxHealth, double reward)
+        /// <param name="tier">M9p (D-349): 1 = o cristal base; 2 e 3, os maiores (a vida e as lascas já vêm com o fator).</param>
+        /// <param name="barWeight">Quanto a quebra conta na barra do andar (M9p: 1 no base, 4 no tier 2, 10 no tier 3).</param>
+        public Crystal(int id, double distance, double maxHealth, double reward, int tier = 1, long barWeight = 1)
         {
             if (double.IsNaN(distance) || double.IsInfinity(distance)) throw new ArgumentOutOfRangeException(nameof(distance));
             if (maxHealth <= 0) throw new ArgumentOutOfRangeException(nameof(maxHealth), "A vida precisa ser positiva.");
             if (reward < 0) throw new ArgumentOutOfRangeException(nameof(reward), "A recompensa não pode ser negativa.");
 
+            if (tier < 1) throw new ArgumentOutOfRangeException(nameof(tier));
+            if (barWeight < 1) throw new ArgumentOutOfRangeException(nameof(barWeight));
+
             Id = id;
+            Tier = tier;
+            BarWeight = barWeight;
             Distance = distance;
             MaxHealth = maxHealth;
             Health = maxHealth;
@@ -31,6 +38,12 @@ namespace MinersIdle.Core
         public double MaxHealth { get; }
         public double Health { get; private set; }
         public double Reward { get; }
+
+        /// <summary>O tier (M9p, D-349): 1 = o base; 2 e 3, os maiores, que pagam a vida de novo na quebra.</summary>
+        public int Tier { get; }
+
+        /// <summary>Quanto a quebra conta na barra do andar, antes da carta Cristais ×2 (M9p: 1, 4 ou 10).</summary>
+        public long BarWeight { get; }
 
         /// <summary>
         /// Cristal raro (M9b E4, D-184, D-220): a mesma vida e as mesmas lascas; ao quebrar, a janela das cartas.
@@ -63,6 +76,7 @@ namespace MinersIdle.Core
 
         public override string ToString() =>
             string.Format(CultureInfo.InvariantCulture, "{0}#{1} a {2:0.###} un {3}/{4}",
-                          IsWall ? "Wall" : IsRare ? "Rare" : "Crystal", Id, Distance, Health, MaxHealth);
+                          IsWall ? "Wall" : IsRare ? "Rare" : Tier > 1 ? "Tier" + Tier : "Crystal", Id, Distance, Health,
+                          MaxHealth);
     }
 }

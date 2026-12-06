@@ -42,10 +42,19 @@ namespace MinersIdle.UI
         [Tooltip("O selo do avanço automático, no canto de cima da barra.")]
         [SerializeField] GameObject autoChip;
         [SerializeField] TMP_Text autoLabel;
+        [Header("Tier 2 e 3 (M9p, D-414)")]
+        [Tooltip("O \"+4\"/\"+10\" pequeno no canto de cima da barra, na quebra de um tier.")]
+        [SerializeField] TMP_Text tierGain;
+        [Tooltip("Quanto tempo o \"+N\" fica na tela (D-414: 0,8 s); some no último quarto.")]
+        [SerializeField, Min(0.1f)] float tierGainSeconds = 0.8f;
 
         float _fraction = -1f;
         long _done = -1, _goal = -1;
         int _target = -1;
+        float _tierGainLeft;
+
+        /// <summary>O último "+N" da quebra de um tier (M9p, para os testes); vazio = nenhum ainda.</summary>
+        public string TierGainText => tierGain != null ? tierGain.text : string.Empty;
 
         /// <summary>Se o botão está na tela (some só depois do coração).</summary>
         public bool IsShown => visual.activeSelf;
@@ -62,6 +71,7 @@ namespace MinersIdle.UI
 
         void Awake()
         {
+            if (tierGain != null) tierGain.gameObject.SetActive(false);
             title.text = texts.NextFloorTitle;
             readyTitle.text = texts.NextFloorReady;
             if (autoLabel != null) autoLabel.text = texts.NextFloorAuto;
@@ -107,7 +117,18 @@ namespace MinersIdle.UI
             Refresh();
         }
 
-        void OnCrystalBroken(Crystal crystal) => Refresh();
+        void OnCrystalBroken(Crystal crystal)
+        {
+            Refresh();
+            // M9p (D-414): a quebra de um tier conta de uma vez (4 ou 10, vezes a carta Cristais ×2); o "+N" mostra o pulo.
+            var simulation = Simulation;
+            if (tierGain == null || simulation == null || crystal.IsWall || crystal.Tier <= 1) return;
+            if (string.IsNullOrEmpty(texts.NextFloorTierGainFormat)) return;
+            tierGain.SetText(texts.NextFloorTierGainFormat, crystal.BarWeight * simulation.FloorCountPerBreak);
+            tierGain.alpha = 1f;
+            tierGain.gameObject.SetActive(visual.activeSelf);
+            _tierGainLeft = tierGainSeconds;
+        }
         void OnFloorChanged(int floor) => Refresh();
         void OnFloorWallChanged(Crystal wall) => Refresh();
 
@@ -172,6 +193,13 @@ namespace MinersIdle.UI
 
         void Update()
         {
+            if (_tierGainLeft > 0f && tierGain != null)
+            {
+                _tierGainLeft -= Time.unscaledDeltaTime;
+                if (_tierGainLeft <= 0f) tierGain.gameObject.SetActive(false);
+                else tierGain.alpha = Mathf.Clamp01(_tierGainLeft / (tierGainSeconds * 0.25f)); // some no último quarto
+            }
+
             // O selo "AUTO": o marco do andar 5 e o ajuste ligado (pode mudar nos AJUSTES ou no DBG a qualquer hora).
             if (autoChip != null)
             {

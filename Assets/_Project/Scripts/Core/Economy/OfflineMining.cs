@@ -323,32 +323,62 @@ namespace MinersIdle.Core
                     wallLeft = Math.Max(0, wallLeft - dealt);
                     break;
                 }
-                double floorReward = rules.CrystalRewardIn(floor) * intern.OfflineRewardMultiplier * multiplier;
-                long floorHits = HitsPerCrystal(rules.CrystalHealthIn(floor), internDamage * damage);
-                double floorPerCrystal = SecondsPerCrystal(rules, floorHits, intern.HitInterval / divisor, spacing);
+                // M9p (D-415): com os tiers, o cristal "médio" do andar (o tempo, as lascas e o peso na barra pelas chances).
+                FloorAverages(rules, floor, rules.CrystalRewardIn(floor) * intern.OfflineRewardMultiplier * multiplier,
+                              internDamage * damage, intern.HitInterval / divisor, spacing,
+                              out double floorPerCrystal, out double floorReward, out double weight);
                 var stretch = Stretch(floorPerCrystal, floorReward, until - from, carried);
+                double countPerCrystal = perBreak * weight;
 
+                long requirement = Requirement(rules, permanents, floor);
                 long missing = autoAdvance && floor < rules.CaveCount
-                    ? (Requirement(rules, permanents, floor) - breaks + perBreak - 1) / perBreak
+                    ? Math.Max(0, (long)Math.Ceiling((requirement - breaks) / countPerCrystal - 1e-9))
                     : long.MaxValue;
                 if (stretch.Crystals >= missing)
                 {
                     // A barra enche neste trecho: conta só até o cristal que a enche; o resto do tempo é do andar seguinte.
                     crystals += missing;
                     shards += missing * floorReward;
-                    breaks += missing * perBreak;
+                    breaks = Math.Max(requirement, breaks + (long)Math.Round(missing * countPerCrystal));
                     from = Math.Min(until, from + Math.Max(0, missing * floorPerCrystal - carried));
                     carried = 0;
                     continue;
                 }
                 crystals += stretch.Crystals;
                 shards += stretch.Shards;
-                breaks += stretch.Crystals * perBreak;
+                breaks += (long)Math.Round(stretch.Crystals * countPerCrystal);
                 carried = stretch.LeftoverSeconds;
                 from = until;
             }
             return new OfflineReport(secondsAway, counted, true, crystals, hits, perCrystal, reward, shards,
                                      state.Cave, floor, breaks, max, rares, extra, walls, wallLeft);
+        }
+
+        /// <summary>
+        /// O cristal "médio" de um andar no offline (M9p, D-415): sem tiers, o base; com eles, a média pelas chances do
+        /// andar do tempo por cristal (os golpes de cada tier), das lascas (a vida × o fator, e de novo na quebra de um tier
+        /// no v8.4, D-349) e do peso na barra (1, 4, 10). Sem sorteio, como o crítico médio do estagiário (D-368).
+        /// </summary>
+        /// <param name="reward">As lascas do cristal base do andar, já com os multiplicadores.</param>
+        public static void FloorAverages(MiningRules rules, int floor, double reward, double damage, double interval,
+                                         double spacing, out double secondsPerCrystal, out double shardsPerCrystal,
+                                         out double barWeight)
+        {
+            if (rules == null) throw new ArgumentNullException(nameof(rules));
+            double health = rules.CrystalHealthIn(floor);
+            var tiers = rules.Tiers;
+            if (!tiers.IsEnabled)
+            {
+                secondsPerCrystal = SecondsPerCrystal(rules, HitsPerCrystal(health, damage), interval, spacing);
+                shardsPerCrystal = reward;
+                barWeight = 1;
+                return;
+            }
+            secondsPerCrystal = tiers.Average(floor, t =>
+                SecondsPerCrystal(rules, HitsPerCrystal(health * tiers.HealthFactor(t), damage), interval, spacing));
+            shardsPerCrystal = tiers.Average(floor, t =>
+                reward * tiers.HealthFactor(t) * (rules.PaysPerHit && CrystalTiers.PaysAgainOnBreak(t) ? 2 : 1));
+            barWeight = tiers.Average(floor, t => tiers.BarWeight(t));
         }
 
         /// <summary>

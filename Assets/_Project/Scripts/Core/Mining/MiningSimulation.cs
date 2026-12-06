@@ -34,6 +34,7 @@ namespace MinersIdle.Core
         readonly IRandom _critRandom;
         // O sorteio do raro e das cartas (M9b E4), à parte do crítico: os críticos de uma semente não mudam.
         readonly IRandom _rareRandom;
+        readonly IRandom _tierRandom;
         readonly Permanents _permanents;
         bool _rested;
 
@@ -57,6 +58,13 @@ namespace MinersIdle.Core
         readonly List<Crystal> _bombTargets = new List<Crystal>();
         readonly List<Crystal> _bombBroken = new List<Crystal>();
 
+        // A compra automática (M9q, D-359, D-417): a vez e o relógio da próxima compra com o jogo aberto.
+        readonly AutoBuyer _autoBuyer = new AutoBuyer();
+        double _autoBuyTimer;
+        // Os marcos do balanço (M9q, D-363), montados uma vez; e os que a descida de agora libera (sem alocar).
+        IReadOnlyList<FloorMilestone> _milestoneList;
+        readonly List<FloorMilestone> _newMilestones = new List<FloorMilestone>();
+
         // D-126: se a picareta já desceu no alvo atual, e quanto falta do golpe depois que a bomba quebrou o cristal.
         bool _swungAtTarget;
         double _recoveryLeft;
@@ -74,13 +82,18 @@ namespace MinersIdle.Core
         /// O sorteio do cristal raro e das cartas (M9b E4), separado do crítico. Sem ele, uma semente fixa (os testes).
         /// </param>
         /// <param name="rareRhythm">O ritmo do raro (D-185), já para os cristais do começo da run.</param>
+        /// <param name="tierRandom">
+        /// O sorteio dos tiers dos cristais (M9p, D-349), separado do crítico e do raro (as sequências deles não mudam). Sem
+        /// ele, uma semente fixa (os testes).
+        /// </param>
         public MiningSimulation(MiningRules rules, IRandom random, GameState state = null, EconomyRules economy = null,
                                 StrikeRules strike = null, Permanents permanents = null, IRandom rareRandom = null,
-                                RareRhythm rareRhythm = RareRhythm.Gdd)
+                                RareRhythm rareRhythm = RareRhythm.Gdd, IRandom tierRandom = null)
         {
             _rules = rules ?? throw new ArgumentNullException(nameof(rules));
             _critRandom = random ?? throw new ArgumentNullException(nameof(random));
             _rareRandom = rareRandom ?? new SeededRandom(RareFallbackSeed);
+            _tierRandom = tierRandom ?? new SeededRandom(TierFallbackSeed);
             RareRhythm = rareRhythm;
             _strike = strike ?? StrikeRules.NoCritical();
             _state = state ?? new GameState();
@@ -98,6 +111,7 @@ namespace MinersIdle.Core
             _track = new CrystalTrack(rules) { Spacing = _permanents.CrystalSpacing(rules) };
             _track.SetCrystalValues(rules.CrystalHealthIn(_state.Cave), rules.CrystalRewardIn(_state.Cave));
             _track.RollRare = RollRare;
+            _track.RollTier = RollTier;
             _track.SpawnInitial(_miner.Distance);
             // M9m E7 (D-385): a parede da descida pela metade volta do save no lugar da fila (o save não guarda a fila).
             if (_state.FloorWallHealth > 0)
@@ -109,6 +123,9 @@ namespace MinersIdle.Core
 
         /// <summary>A semente do raro quando ninguém passa um gerador (os testes): qualquer número fixo serve.</summary>
         const ulong RareFallbackSeed = 0x5241_5245UL;
+
+        /// <summary>A semente dos tiers quando ninguém passa um gerador (os testes, M9p).</summary>
+        const ulong TierFallbackSeed = 0x5449_4552UL;
 
         /// <summary>
         /// Um cristal nasceu. Os do início já existem ao construir: quem desenha lê <see cref="Crystals"/> primeiro. A fila
@@ -215,6 +232,18 @@ namespace MinersIdle.Core
         /// </summary>
         public event Action<Crystal> FloorWallChanged;
 
+        /// <summary>
+        /// A compra automática comprou um nível da linha (M9q, D-417): o card da loja rápida pisca. Sai depois do
+        /// <see cref="UpgradePurchased"/> da mesma compra.
+        /// </summary>
+        public event Action<UpgradeId> AutoPurchased;
+
+        /// <summary>
+        /// O COLETAR da volta comprou de uma vez (M9q, D-418): quantos níveis, para a linha "Compra automática: N melhorias".
+        /// Só sai com 1 ou mais.
+        /// </summary>
+        public event Action<int> AutoBuyBatchDone;
+
         public MiningRules Rules => _rules;
         public EconomyRules Economy => _economy;
         public StrikeRules Strike => _strike;
@@ -236,6 +265,42 @@ namespace MinersIdle.Core
 
         /// <summary>Atalho do debug ("Próximo raro", D-226): o próximo cristal que nascer na fila é raro.</summary>
         public bool ForceNextRare { get; set; }
+
+        /// <summary>
+        /// Atalho do debug (M9p, DBG → Cristal → Tiers): desligado, os cristais que nascerem são todos base, mesmo num
+        /// balanço com tiers. Os que já estão na fila não mudam.
+        /// </summary>
+        public bool TiersEnabled { get; set; } = true;
+
+        /// <summary>O balanço tem os tiers 2 e 3 (M9p, D-349) e o DBG não desligou.</summary>
+        public bool HasTiers => _rules.Tiers.IsEnabled && TiersEnabled;
+
+        /// <summary>
+        /// A chance de um cristal que nasce agora ser do <paramref name="tier"/> (1 = o base), no andar de agora (M9p, D-349);
+        /// para o DBG.
+        /// </summary>
+        public double TierChance(int tier) =>
+            HasTiers ? _rules.Tiers.ProbabilityAt(tier, _state.Cave) : tier == 1 ? 1 : 0;
+
+        /// <summary>
+        /// Atalho do debug (M9p, DBG → Cristal → Próximo tier 2/3): o próximo cristal da fila (o primeiro que não é o alvo
+        /// do anão, nem raro, nem a parede) vira, inteiro, um cristal do <paramref name="tier"/>. Vale também num balanço
+        /// sem tiers (com os fatores 1). <c>false</c> se não há cristal para trocar.
+        /// </summary>
+        public bool DebugMakeNextTier(int tier)
+        {
+            var crystals = _track.Crystals;
+            for (int i = 0; i < crystals.Count; i++)
+            {
+                var crystal = crystals[i];
+                if (crystal == _miner.Target || crystal.IsRare || crystal.IsWall) continue;
+                var replacement = _track.ReplaceTier(crystal, Math.Max(1, tier));
+                if (replacement == null) return false;
+                CrystalSpawned?.Invoke(replacement);
+                return true;
+            }
+            return false;
+        }
 
         /// <summary>
         /// Atalho do debug ("Contador 5 s", D-285): o contador do raro com este intervalo, no lugar do das regras. 0 = o das
@@ -461,6 +526,7 @@ namespace MinersIdle.Core
                 if (++steps > MaxStepsPerTick)
                     throw new InvalidOperationException("MiningSimulation.Tick não avança: o laço de eventos travou.");
             }
+            TickAutoBuy(dt);
         }
 
         /// <summary>
@@ -607,6 +673,9 @@ namespace MinersIdle.Core
             double shards = _state.CollectPendingOffline(multiplier);
             OfflineReturnChanged?.Invoke(_state.PendingOffline);
             ShardsChanged?.Invoke(_state.Shards);
+            // M9q (D-418): o "Só offline" (e o "Sempre") compra agora, com as lascas que ficaram, de uma vez.
+            LastCollectAutoBuys = AutoBuyAll(DwarfBuysOnCollect, InternBuysOnCollect);
+            if (LastCollectAutoBuys > 0) AutoBuyBatchDone?.Invoke(LastCollectAutoBuys);
             return shards;
         }
 
@@ -650,6 +719,154 @@ namespace MinersIdle.Core
             StatsChanged?.Invoke(_stats);
             if (id == UpgradeId.Intern || EconomyRules.IsInternTree(id)) OnInternChanged();
             return raised;
+        }
+
+        // ── A compra automática (M9q; GDD v8.4 §3.5, D-359, D-417…D-421) ─────────────────────────────────────────
+
+        /// <summary>Uma compra automática com o jogo aberto a cada tanto de segundos de jogo, no máximo (D-417).</summary>
+        public const double AutoBuyInterval = 0.5;
+
+        /// <summary>O ajuste "Compra automática" (as melhorias do anão; fábrica: Sempre, D-420). Vale do marco do 30 em diante.</summary>
+        public AutoBuyMode DwarfAutoBuy { get; set; } = AutoBuyMode.Always;
+
+        /// <summary>O ajuste "Compra do estagiário" (as 4 dele; fábrica: Só offline, D-420). Vale do marco do 40 em diante.</summary>
+        public AutoBuyMode InternAutoBuy { get; set; } = AutoBuyMode.OfflineOnly;
+
+        /// <summary>A compra automática do anão já foi liberada pelo recorde (v8.4: 30). Sem o marco no balanço, nunca.</summary>
+        public bool IsAutoBuyUnlocked => FloorMilestones.Reached(_permanents.Rules.Milestones.AutoBuyFloor, DeepestFloor);
+
+        /// <summary>A do estagiário (v8.4: 40).</summary>
+        public bool IsInternAutoBuyUnlocked =>
+            FloorMilestones.Reached(_permanents.Rules.Milestones.InternAutoBuyFloor, DeepestFloor);
+
+        /// <summary>O Auto Upgrade do anúncio Descanso está correndo (D-421): o anão compra como "Sempre".</summary>
+        public bool HasAutoUpgrade => _state.Bonuses.HasAutoUpgrade;
+
+        bool DwarfBuysOnline => HasAutoUpgrade || (IsAutoBuyUnlocked && DwarfAutoBuy == AutoBuyMode.Always);
+        bool InternBuysOnline => IsInternAutoBuyUnlocked && InternAutoBuy == AutoBuyMode.Always;
+        bool DwarfBuysOnCollect => HasAutoUpgrade || (IsAutoBuyUnlocked && DwarfAutoBuy != AutoBuyMode.Never);
+        bool InternBuysOnCollect => IsInternAutoBuyUnlocked && InternAutoBuy != AutoBuyMode.Never;
+
+        /// <summary>Alguma compra automática compra com o jogo aberto agora.</summary>
+        public bool IsAutoBuyingOnline => DwarfBuysOnline || InternBuysOnline;
+
+        /// <summary>A linha da vez da compra automática e o custo dela (o alto do DBG).</summary>
+        public UpgradeId AutoBuyTurn => _autoBuyer.Turn;
+        public double AutoBuyTurnCost => _autoBuyer.TurnCost;
+        public AutoBuyDecision AutoBuyState => _autoBuyer.LastDecision;
+
+        /// <summary>A compra de agora é da compra automática (o runner não grava o save a cada uma: o autosave grava).</summary>
+        public bool IsAutoPurchase { get; private set; }
+
+        /// <summary>Quantos níveis o último COLETAR comprou sozinho (D-418).</summary>
+        public int LastCollectAutoBuys { get; private set; }
+
+        void TickAutoBuy(double dt)
+        {
+            if (!IsAutoBuyingOnline)
+            {
+                _autoBuyTimer = 0;
+                return;
+            }
+            _autoBuyTimer = Math.Min(AutoBuyInterval, _autoBuyTimer + dt);
+            if (_autoBuyTimer < AutoBuyInterval - Epsilon) return;
+            // Decide a cada 0,5 s, comprando ou não: esperando as lascas, a conta não roda a cada quadro.
+            _autoBuyTimer = 0;
+            TryAutoBuyOnce(DwarfBuysOnline, InternBuysOnline);
+        }
+
+        /// <summary>Uma decisão da regra da D-359 e, se for de comprar, a compra (com os eventos de sempre).</summary>
+        bool TryAutoBuyOnce(bool dwarf, bool intern)
+        {
+            if (IsResting || (!dwarf && !intern)) return false;
+            if (_autoBuyer.Decide(_state, _economy, _rules, _permanents, dwarf, intern, out var line) != AutoBuyDecision.Buy)
+                return false;
+            PurchaseResult result;
+            IsAutoPurchase = true;
+            try { result = Purchase(line); }
+            finally { IsAutoPurchase = false; }
+            if (result != PurchaseResult.Purchased) return false;
+            _autoBuyer.Passed(line);
+            AutoPurchased?.Invoke(line);
+            return true;
+        }
+
+        /// <summary>A regra da D-359 até não dar mais para pagar, de uma vez (o COLETAR, D-418). Devolve quantos níveis.</summary>
+        int AutoBuyAll(bool dwarf, bool intern)
+        {
+            const int limit = 100_000; // trava contra laço por bug: cada compra sobe um nível e gasta lascas
+            int bought = 0;
+            while (bought < limit && TryAutoBuyOnce(dwarf, intern)) bought++;
+            return bought;
+        }
+
+        /// <summary>
+        /// Atalho do debug (DBG → Auto → Comprar agora): a regra da D-359 sobre as linhas do anão e do estagiário até não
+        /// dar mais para pagar, de uma vez, liberadas ou não. Devolve quantos níveis.
+        /// </summary>
+        public int DebugAutoBuyAll()
+        {
+            int bought = AutoBuyAll(dwarf: true, intern: true);
+            if (bought > 0) AutoBuyBatchDone?.Invoke(bought);
+            return bought;
+        }
+
+        /// <summary>
+        /// Atalho do debug (DBG → Auto → Liberar): o recorde vai ao andar da compra do estagiário (v8.4: 40), que libera
+        /// também a bomba automática e a compra do anão. <c>false</c> sem os marcos no balanço ou se já estavam.
+        /// </summary>
+        public bool UnlockAutomationForDebug()
+        {
+            var marks = _permanents.Rules.Milestones;
+            int floor = Math.Max(marks.InternAutoBuyFloor, Math.Max(marks.AutoBuyFloor, marks.AutoBombFloor));
+            if (floor <= 0 || DeepestFloor >= floor) return false;
+            return SetDeepestFloor(floor);
+        }
+
+        // ── Os marcos e o começo do dia (M9q; D-362, D-363, D-422, D-423) ───────────────────────────────────────
+
+        /// <summary>Os marcos do balanço, do mais raso ao mais fundo (a lista da barra do andar).</summary>
+        public IReadOnlyList<FloorMilestone> Milestones =>
+            _milestoneList ?? (_milestoneList = FloorMilestoneList.Build(_rules, _permanents.Rules.Milestones));
+
+        /// <summary>
+        /// Os marcos que a descida para <paramref name="floor"/> libera pela primeira vez (acima do recorde de agora). Para
+        /// a placa da transição: o <see cref="FloorTransitionStarted"/> sai antes de o recorde subir. A lista é reaproveitada
+        /// a cada chamada.
+        /// </summary>
+        public IReadOnlyList<FloorMilestone> NewMilestonesAt(int floor)
+        {
+            FloorMilestoneList.NewlyReached(Milestones, _permanents.State.DeepestFloor, floor, _newMilestones);
+            return _newMilestones;
+        }
+
+        /// <summary>
+        /// Quantos andares a descida de agora pulou no começo do dia (D-422), para o "+N andares" da placa; 0 numa descida
+        /// comum. Volta a 0 quando a transição acaba.
+        /// </summary>
+        public int SkippedFloors { get; private set; }
+
+        /// <summary>O primeiro andar, a partir do de agora, que pede algum cristal (o último, se nenhum pedir).</summary>
+        public int FirstPayingFloor()
+        {
+            for (int floor = _state.Cave; floor < _rules.CaveCount; floor++)
+                if (_permanents.FloorRequirement(_rules, floor) > 0) return floor;
+            return _rules.CaveCount;
+        }
+
+        /// <summary>
+        /// O começo do dia (o INICIAR, D-362, D-422): os andares que pedem 0 cristais passam de uma vez, numa transição só,
+        /// até o primeiro que pede algum; o recorde e as lascas vermelhas contam lá. Sem parede da descida nesses andares
+        /// (D-385). Só num balanço com o pulo (o v8.4) e no andar 1. Devolve quantos andares pulou.
+        /// </summary>
+        public int SkipFreeFloorsAtStart()
+        {
+            if (!_permanents.Rules.Milestones.SkipsFreeFloors || _state.Cave != 1 || IsResting) return 0;
+            int target = FirstPayingFloor();
+            if (target <= _state.Cave) return 0;
+            int skipped = target - _state.Cave;
+            EnterCave(target, skipped: skipped);
+            return skipped;
         }
 
         // ── A Bomba (M9g; GDD v8 §2.1, D-240, D-255, D-307, D-308, D-309, D-313) ──────────────────────────────────
@@ -739,9 +956,24 @@ namespace MinersIdle.Core
         public double BombFlightLeft => _bombInFlight ? _bombFlightLeft : 0;
 
         /// <summary>
-        /// Atalho do debug (DBG → Bomba → Bomba automática): lança sozinha sempre que enche e há cristal no alcance.
+        /// Atalho do debug (DBG → Bomba → Bomba automática): lança sozinha sempre que enche e há cristal no alcance, em
+        /// qualquer andar e com o ajuste desligado. Não vai para o save.
         /// </summary>
-        public bool AutoBomb { get; set; }
+        public bool DebugAutoBomb { get; set; }
+
+        /// <summary>O ajuste "Bomba automática" dos AJUSTES (M9q, D-420): ligado de fábrica; só vale do marco do 25 em diante.</summary>
+        public bool AutoBombEnabled { get; set; } = true;
+
+        /// <summary>A bomba automática já foi liberada pelo recorde (v8.4: 25, D-353). Sem o marco no balanço, nunca.</summary>
+        public bool IsAutoBombUnlocked => FloorMilestones.Reached(_permanents.Rules.Milestones.AutoBombFloor, DeepestFloor);
+
+        /// <summary>
+        /// A bomba sai sozinha quando enche, com cristal no alcance (M9q, D-424): o ajuste ligado e o marco do 25, depois do
+        /// primeiro lançamento à mão (com o "Bomba liberada!" na tela, o auto espera o jogador aprender o gesto); ou o DBG.
+        /// O jogador ainda pode lançar à mão.
+        /// </summary>
+        public bool AutoBomb =>
+            DebugAutoBomb || (AutoBombEnabled && IsAutoBombUnlocked && HasBomb && !ShowsBombUnlockedHint);
 
         /// <summary>
         /// Se a bomba sai agora: cheia, sem outra no ar, fora do descanso e da transição, com algum cristal no alcance
@@ -939,7 +1171,8 @@ namespace MinersIdle.Core
         {
             if (!crystal.IsWall)
             {
-                _state.RegisterBreak(BreakReward(crystal), FloorCountPerBreak);
+                // M9p (D-412): o tier conta o peso dele (4, 10) vezes a carta Cristais ×2.
+                _state.RegisterBreak(BreakReward(crystal), crystal.BarWeight * FloorCountPerBreak);
                 return;
             }
             double reward = BreakReward(crystal);
@@ -1126,6 +1359,9 @@ namespace MinersIdle.Core
         /// Se o cristal que nasce agora é raro (D-184, D-185): o atalho do debug, ou o sorteio no gerador do raro. No ritmo
         /// lento, nenhum raro enquanto houver janela aberta ou carta ativa.
         /// </summary>
+        /// <summary>O tier do cristal que nasce agora (M9p, D-349): o sorteio do andar no gerador dos tiers; 1 sem tiers.</summary>
+        int RollTier() => HasTiers ? _rules.Tiers.Roll(_state.Cave, _tierRandom) : 1;
+
         bool RollRare()
         {
             if (ForceNextRare)
@@ -1325,6 +1561,8 @@ namespace MinersIdle.Core
                     break;
                 default:
                     bonuses.AddOrRenew(new ActiveBonus(BonusKind.OfflineSeconds, rule.OfflineSeconds, seconds, seconds, BonusSource.Ad, tier));
+                    // M9q (D-403, D-421): o Auto Upgrade, a compra automática do anão pelo tempo do passo.
+                    bonuses.AddOrRenew(new ActiveBonus(BonusKind.AutoUpgrade, 1, seconds, seconds, BonusSource.Ad, tier));
                     break;
             }
             OnBonusesChanged();
@@ -1524,8 +1762,9 @@ namespace MinersIdle.Core
         /// trocá-la no escuro), o andar muda, a barra zera, o recorde sobe, e a fila do andar novo nasce na tela, com a
         /// vida e as lascas de lá (o anão fica onde está e corre até o primeiro quando a transição acaba).
         /// </summary>
-        void EnterCave(int cave, bool transition = true)
+        void EnterCave(int cave, bool transition = true, int skipped = 0)
         {
+            SkippedFloors = skipped;
             if (transition && _floorTransitionSeconds > 0) BeginFloorTransition(cave);
             _state.EnterCave(cave);
             _permanents.State.ReachFloor(cave);
@@ -1586,6 +1825,7 @@ namespace MinersIdle.Core
 
         void EndFloorTransition()
         {
+            SkippedFloors = 0;
             _floorTransitionLeft = 0;
             _floorTransitionLength = 0;
             FloorTransitionEnded?.Invoke();
@@ -1982,7 +2222,14 @@ namespace MinersIdle.Core
             ShardsChanged?.Invoke(_state.Shards);
         }
 
-        /// <summary>O que a quebra paga: tudo de uma vez até o v8.2; nada no v8.4, que já pagou nos golpes (D-348).</summary>
-        double BreakReward(Crystal crystal) => _rules.PaysPerHit ? 0 : crystal.Reward * _stats.RewardMultiplier;
+        /// <summary>
+        /// O que a quebra paga: tudo de uma vez até o v8.2; no v8.4, nada no cristal base, que já pagou nos golpes (D-348), e
+        /// a vida inteira de novo num tier 2 ou 3 (M9p, D-349), com o multiplicador de agora.
+        /// </summary>
+        double BreakReward(Crystal crystal)
+        {
+            if (!_rules.PaysPerHit) return crystal.Reward * _stats.RewardMultiplier;
+            return CrystalTiers.PaysAgainOnBreak(crystal.Tier) ? crystal.Reward * _stats.RewardMultiplier : 0;
+        }
     }
 }

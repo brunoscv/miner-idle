@@ -91,6 +91,10 @@ namespace MinersIdle.Presentation
         [SerializeField] float calmShardGap = 0.25f;
         [Tooltip("Lascas pelo dano (M9k, D-374): quantas lascas a bomba solta, uma por cristal atingido, no máximo.")]
         [SerializeField] int calmBombShards = 3;
+        [Tooltip("M9p (D-414): quantas lascas voam na quebra de um cristal tier 2 ou 3 (a vida paga de novo).")]
+        [SerializeField] int tierBreakShards = 3;
+        [Tooltip("M9p (D-411): o clarão da quebra de um tier 3, no roxo do brilho dele.")]
+        [SerializeField] Color tier3BreakColor = new Color32(0xB8, 0x6B, 0xFF, 0xFF);
 
         float _intensity = 1f;
         bool _calm = true;
@@ -326,7 +330,7 @@ namespace MinersIdle.Presentation
         void ShowCrack(MiningHit hit, Vector3 at)
         {
             var crystal = hit.Crystal;
-            if (crystal.IsWall)
+            if (crystal.IsWall || stage.DrawsTierArt(crystal)) // a parede e os tiers (M9p, D-413): um quadro só
             {
                 if (crystal.IsBroken) return;
             }
@@ -353,7 +357,27 @@ namespace MinersIdle.Presentation
             sparks.Emit(at, Count(10), HitSparkColor, 5f * sizeScale, size);
             sparks.Emit(at, Count(18), shards, 6f * sizeScale, size * 2f, 0.6f); // estilhaços na cor do cristal
             if (!PaysPerHit) shardFlight.Launch(at, sizeScale * 0.7f); // no v8.4 a lasca já voou nos golpes (D-374)
+            else if (crystal.Tier > 1 && !crystal.IsWall) TierBurst(crystal, at, size);
         }
+
+        /// <summary>
+        /// M9p (D-414): a quebra de um tier paga a vida de novo; o estouro mostra isso com até <see cref="tierBreakShards"/>
+        /// lascas voando de pontos um pouco espalhados sobre o cristal (o tier 3, com um clarão roxo a mais, D-411).
+        /// </summary>
+        void TierBurst(Crystal crystal, Vector3 at, float size)
+        {
+            float spread = 0.25f * sizeScale * (crystal.Tier >= 3 ? 1.8f : 1.5f);
+            for (int i = 0; i < tierBreakShards; i++)
+            {
+                float x = tierBreakShards > 1 ? Mathf.Lerp(-spread, spread, i / (float)(tierBreakShards - 1)) : 0f;
+                LaunchShard(at + new Vector3(x, (i % 2) * spread * 0.5f, 0f));
+            }
+            if (crystal.Tier >= 3) sparks.Emit(at, Count(14), tier3BreakColor, 6f * sizeScale, size * 2.4f, 0.5f);
+            TierBurstsShown++;
+        }
+
+        /// <summary>Quantos estouros de tier já saíram (M9p, para os testes).</summary>
+        public int TierBurstsShown { get; private set; }
 
         /// <summary>A carta escolhida sobe do anão com o efeito no tier de agora ({0}: "DANO ×2", ×4 no tier 2; M9e E1).</summary>
         void OnRareCardApplied(RareCard card)

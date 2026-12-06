@@ -42,6 +42,12 @@ namespace MinersIdle.Core
         /// Entre vários, o maior.
         /// </summary>
         OfflineSeconds,
+        /// <summary>
+        /// A compra automática das melhorias do anão enquanto durar (o Auto Upgrade do tema Descanso, M9q, D-403, D-421):
+        /// compra como "Sempre", mesmo antes do andar 30 e com o ajuste em "Nunca". Sem valor de efeito. No fim da lista: o
+        /// save guarda pelo nome.
+        /// </summary>
+        AutoUpgrade,
     }
 
     /// <summary>
@@ -592,6 +598,21 @@ namespace MinersIdle.Core
                 for (int i = 0; i < _bonuses.Count; i++)
                     if (_bonuses[i].Kind == BonusKind.OfflineSeconds) max = Math.Max(max, _bonuses[i].Value);
                 return max;
+            }
+        }
+
+        /// <summary>A compra automática do anão está ligada pelo anúncio Descanso (M9q, D-421).</summary>
+        public bool HasAutoUpgrade => AutoUpgradeSecondsLeft > 0;
+
+        /// <summary>Segundos que faltam do Auto Upgrade (o maior); 0 sem ele.</summary>
+        public double AutoUpgradeSecondsLeft
+        {
+            get
+            {
+                double left = 0;
+                for (int i = 0; i < _bonuses.Count; i++)
+                    if (_bonuses[i].Kind == BonusKind.AutoUpgrade) left = Math.Max(left, _bonuses[i].SecondsLeft);
+                return left;
             }
         }
 

@@ -22,8 +22,16 @@ namespace MinersIdle.Core
         /// A primeira bomba do tier 2 (v8.4: 4, a Dinamite): pede <paramref name="bombTier2Floor"/> para comprar e acerta todos
         /// os cristais no alcance; antes dela, a bomba acerta 1 cristal (D-350, D-395). 0 = sem tiers: todas em área (v8.2).
         /// </param>
+        /// <param name="autoBombFloor">A partir deste recorde, a bomba sai sozinha quando enche (v8.4: 25; M9q, D-353, D-424).</param>
+        /// <param name="autoBuyFloor">A partir deste recorde, o jogo compra as melhorias do anão (v8.4: 30; M9q, D-359).</param>
+        /// <param name="internAutoBuyFloor">A partir deste recorde, o jogo compra as do estagiário (v8.4: 40; M9q, D-359).</param>
+        /// <param name="skipFreeFloors">
+        /// O começo do dia pula de uma vez os andares que pedem 0 cristais (v8.4; M9q, D-362, D-422). <c>false</c> nos balanços
+        /// de antes: eles descem um a um, como sempre.
+        /// </param>
         public FloorMilestones(int internStartFloor, int redShardsDoubleFloor, int discountFloor, double discount,
-                               int bombFloor = 0, int bombTier2Floor = 0, int bombTier2Level = 0)
+                               int bombFloor = 0, int bombTier2Floor = 0, int bombTier2Level = 0,
+                               int autoBombFloor = 0, int autoBuyFloor = 0, int internAutoBuyFloor = 0, bool skipFreeFloors = false)
         {
             if (internStartFloor < 0) throw new ArgumentOutOfRangeException(nameof(internStartFloor));
             if (redShardsDoubleFloor < 0) throw new ArgumentOutOfRangeException(nameof(redShardsDoubleFloor));
@@ -33,6 +41,9 @@ namespace MinersIdle.Core
             if (bombFloor < 0) throw new ArgumentOutOfRangeException(nameof(bombFloor));
             if (bombTier2Floor < 0) throw new ArgumentOutOfRangeException(nameof(bombTier2Floor));
             if (bombTier2Level < 0) throw new ArgumentOutOfRangeException(nameof(bombTier2Level));
+            if (autoBombFloor < 0) throw new ArgumentOutOfRangeException(nameof(autoBombFloor));
+            if (autoBuyFloor < 0) throw new ArgumentOutOfRangeException(nameof(autoBuyFloor));
+            if (internAutoBuyFloor < 0) throw new ArgumentOutOfRangeException(nameof(internAutoBuyFloor));
             InternStartFloor = internStartFloor;
             RedShardsDoubleFloor = redShardsDoubleFloor;
             DiscountFloor = discountFloor;
@@ -40,6 +51,10 @@ namespace MinersIdle.Core
             BombFloor = bombFloor;
             BombTier2Floor = bombTier2Floor;
             BombTier2Level = bombTier2Level;
+            AutoBombFloor = autoBombFloor;
+            AutoBuyFloor = autoBuyFloor;
+            InternAutoBuyFloor = internAutoBuyFloor;
+            SkipsFreeFloors = skipFreeFloors;
         }
 
         public int InternStartFloor { get; }
@@ -49,6 +64,10 @@ namespace MinersIdle.Core
         public int BombFloor { get; }
         public int BombTier2Floor { get; }
         public int BombTier2Level { get; }
+        public int AutoBombFloor { get; }
+        public int AutoBuyFloor { get; }
+        public int InternAutoBuyFloor { get; }
+        public bool SkipsFreeFloors { get; }
 
         /// <summary>Com o recorde <paramref name="deepest"/>, a bomba já existe (sem o marco, sempre).</summary>
         public bool IsBombUnlocked(int deepest) => BombFloor <= 0 || deepest >= BombFloor;

@@ -141,7 +141,7 @@ namespace MinersIdle.Tests
                     new MiningRules(10, 3, 12, 5, 2, 12, 10, 1, 5, 2, 4, 1, minCrystals: 10,
                                     arrivalStrike: ArrivalStrike.Immediate, swingRecovery: Recovery),
                     new SeededRandom(3), strike: new StrikeRules(0, 2, bombs: new BombRules(new[] { 0.3 }, 1, 0.4, 4)));
-                sim.AutoBomb = true;
+                sim.DebugAutoBomb = true;
                 return sim;
             }
 

@@ -67,7 +67,7 @@ namespace MinersIdle.UI
         protected override void Rebuild(MiningSimulation simulation)
         {
             BuildSegments(simulation.Rules);
-            BuildTicks(simulation.Rules, simulation.Permanents.Rules.Milestones);
+            BuildTicks(simulation);
             Refresh();
         }
 
@@ -145,14 +145,17 @@ namespace MinersIdle.UI
             }
         }
 
-        void BuildTicks(MiningRules rules, FloorMilestones milestones)
+        void BuildTicks(MiningSimulation simulation)
         {
             if (ticks == null || tickTemplate == null) return;
             var floors = new SortedSet<int>();
-            // GDD v8.4 (M9n E2): mais o andar da bomba (5) e o do tier 2 dela (50); sem o marco no balanço, 0 fica de fora.
-            foreach (int floor in new[] { rules.AutoAdvanceFloor, rules.InternFloor, rules.RareFloor, rules.OfflineDeepFloor,
-                                          milestones.BombFloor, milestones.BombTier2Floor })
-                if (floor > 1 && floor <= _floorCount) floors.Add(floor);
+            // M9q E2 (D-423): um tracinho por marco da lista (no v8.4: 3, 5, 10, 15, 20, 25, 30, 40, 45, 50, 60), mais o
+            // andar de contratar o estagiário dos balanços de antes; um marco em 0 fica de fora.
+            var milestones = simulation.Milestones;
+            for (int m = 0; m < milestones.Count; m++)
+                if (milestones[m].Floor > 1 && milestones[m].Floor <= _floorCount) floors.Add(milestones[m].Floor);
+            int internFloor = simulation.Rules.InternFloor;
+            if (internFloor > 1 && internFloor <= _floorCount) floors.Add(internFloor);
 
             while (_ticks.Count < floors.Count)
             {

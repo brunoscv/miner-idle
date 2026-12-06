@@ -27,6 +27,10 @@ namespace MinersIdle.Presentation
         [SerializeField, Range(0f, 1f)] float screenHeight = 0.66f;
 
         int _cave;
+        // M9q E2 (D-423): o recorde antes da descida, para achar os marcos que ela libera (o recorde sobe antes do aviso).
+        int _deepest;
+        readonly System.Collections.Generic.List<FloorMilestone> _unlocked = new System.Collections.Generic.List<FloorMilestone>();
+        readonly System.Text.StringBuilder _names = new System.Text.StringBuilder();
         float _age = float.PositiveInfinity;
         // A transição de andar (M9c E0) segura a faixa: ela decide a transparência e a altura até soltar.
         bool _held;
@@ -49,13 +53,25 @@ namespace MinersIdle.Presentation
 
         void Awake() => label.gameObject.SetActive(false);
 
-        protected override void Subscribe(MiningSimulation simulation) => simulation.CaveChanged += OnCaveChanged;
+        protected override void Subscribe(MiningSimulation simulation)
+        {
+            simulation.CaveChanged += OnCaveChanged;
+            simulation.PermanentsChanged += OnPermanentsChanged;
+        }
 
-        protected override void Unsubscribe(MiningSimulation simulation) => simulation.CaveChanged -= OnCaveChanged;
+        protected override void Unsubscribe(MiningSimulation simulation)
+        {
+            simulation.CaveChanged -= OnCaveChanged;
+            simulation.PermanentsChanged -= OnPermanentsChanged;
+        }
+
+        // O atalho do recorde no DBG (e o descanso) não é descida: os marcos dele não vão para a placa.
+        void OnPermanentsChanged() => _deepest = Simulation.DeepestFloor;
 
         protected override void Rebuild(MiningSimulation simulation)
         {
             _cave = simulation.State.Cave;
+            _deepest = simulation.DeepestFloor;
             _age = float.PositiveInfinity;
             _held = false;
             label.gameObject.SetActive(false);
@@ -68,11 +84,40 @@ namespace MinersIdle.Presentation
             _cave = cave;
 
             string name = stage != null ? stage.BiomeName(cave) : null;
-            label.SetText(string.Format(texts.CaveBannerFormat, cave, name ?? ""));
+            string detail = Detail(cave);
+            _deepest = Simulation.DeepestFloor;
+            label.SetText(string.IsNullOrEmpty(detail) || string.IsNullOrEmpty(texts.CaveBannerDetailFormat)
+                ? string.Format(texts.CaveBannerFormat, cave, name ?? "")
+                : string.Format(texts.CaveBannerDetailFormat, cave, name ?? "", detail));
             // Bioma novo: entra no escuro, quando ele troca. Mesmo bioma (GDD v7, D-129): não escurece, entra na hora.
             _age = newBiome ? -DescentStage.CaveFadeSeconds * 0.5f : 0f;
             label.gameObject.SetActive(true);
             SetAlpha(0f);
+        }
+
+        /// <summary>
+        /// A linha a mais da placa (M9q E2, D-422, D-423): "+N andares" no pulo do começo do dia e "Liberou: …" na primeira
+        /// chegada a um marco (os dois, se for o caso, separados por " · "); vazio numa descida comum.
+        /// </summary>
+        string Detail(int cave)
+        {
+            _names.Clear();
+            int skipped = Simulation.SkippedFloors;
+            if (skipped > 0 && !string.IsNullOrEmpty(texts.CaveBannerSkippedFormat))
+                _names.Append(string.Format(texts.CaveBannerSkippedFormat, skipped));
+            if (FloorMilestoneList.NewlyReached(Simulation.Milestones, _deepest, cave, _unlocked) > 0
+                && !string.IsNullOrEmpty(texts.CaveBannerUnlockedFormat))
+            {
+                if (_names.Length > 0) _names.Append(" · ");
+                var unlocked = new System.Text.StringBuilder();
+                for (int i = 0; i < _unlocked.Count; i++)
+                {
+                    if (i > 0) unlocked.Append(", ");
+                    unlocked.Append(texts.MilestoneName(_unlocked[i].Kind));
+                }
+                _names.Append(string.Format(texts.CaveBannerUnlockedFormat, unlocked));
+            }
+            return _names.ToString();
         }
 
         /// <summary>

@@ -24,6 +24,13 @@ namespace MinersIdle.UI
         [SerializeField] Color dimTint = new Color(0.545f, 0.545f, 0.545f, 1f);
         [SerializeField] Color textColor = new Color32(0xF5, 0xF7, 0xF8, 0xFF);
         [SerializeField] Color dimTextColor = new Color32(0xBE, 0xB4, 0xAA, 0xFF);
+        [Header("Compra automática (M9q, D-417)")]
+        [Tooltip("Quanto dura o piscar do card numa compra automática.")]
+        [SerializeField, Min(0.05f)] float flashSeconds = 0.35f;
+        [Tooltip("A transparência do branco no começo do piscar.")]
+        [SerializeField, Range(0f, 1f)] float flashAlpha = 0.6f;
+        [Tooltip("Quanto o card cresce no começo do piscar.")]
+        [SerializeField] float flashScale = 0.08f;
 
         ShopCatalog _catalog;
         ShopCatalog.Entry _entry;
@@ -32,12 +39,16 @@ namespace MinersIdle.UI
         int _shownLevel = -1;
         double _shownCost = -1;
         UpgradeButtonState _shownState = (UpgradeButtonState)(-1);
+        Image _flash;
+        float _flashLeft;
 
         public UpgradeId Upgrade => _entry != null ? _entry.Upgrade : default;
         public bool CanBuy => button.interactable;
         public string LevelText => level.text;
         public string PriceText => price.text;
         public Button Button => button;
+        /// <summary>O card está piscando por uma compra automática (para testes).</summary>
+        public bool IsFlashing => _flashLeft > 0f;
 
         public void Bind(ShopCatalog catalog, ShopCatalog.Entry entry, Action<UpgradeId> buy)
         {
@@ -51,6 +62,52 @@ namespace MinersIdle.UI
                 icon.preserveAspect = true;
             }
             button.onClick.AddListener(OnClick);
+        }
+
+        /// <summary>
+        /// M9q (D-417): a compra automática comprou esta linha: o card pisca em branco e cresce um pouco, e volta. O branco é
+        /// uma cópia do tile por cima do card, criada na primeira vez (fora do quadro a quadro).
+        /// </summary>
+        public void Flash()
+        {
+            if (!gameObject.activeInHierarchy) return;
+            if (_flash == null)
+            {
+                var go = new GameObject("AutoFlash", typeof(RectTransform), typeof(Image));
+                go.transform.SetParent(transform, false);
+                var rect = (RectTransform)go.transform;
+                var source = background.rectTransform;
+                rect.anchorMin = source.anchorMin;
+                rect.anchorMax = source.anchorMax;
+                rect.pivot = source.pivot;
+                rect.offsetMin = source.offsetMin;
+                rect.offsetMax = source.offsetMax;
+                _flash = go.GetComponent<Image>();
+                _flash.sprite = background.sprite;
+                _flash.type = background.type;
+                _flash.raycastTarget = false;
+            }
+            _flash.transform.SetAsLastSibling();
+            _flashLeft = flashSeconds;
+            ApplyFlash();
+        }
+
+        void Update()
+        {
+            if (_flashLeft <= 0f) return;
+            _flashLeft = Mathf.Max(0f, _flashLeft - Time.unscaledDeltaTime);
+            ApplyFlash();
+        }
+
+        void ApplyFlash()
+        {
+            float t = flashSeconds > 0f ? _flashLeft / flashSeconds : 0f; // 1 no começo, 0 no fim
+            if (_flash != null)
+            {
+                _flash.color = new Color(1f, 1f, 1f, flashAlpha * t);
+                if (_flash.enabled != t > 0f) _flash.enabled = t > 0f;
+            }
+            transform.localScale = Vector3.one * (1f + flashScale * t);
         }
 
         void OnDestroy()

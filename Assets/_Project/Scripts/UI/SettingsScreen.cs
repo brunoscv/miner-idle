@@ -54,6 +54,21 @@ namespace MinersIdle.UI
         [Tooltip("M9i #23 (D-344): a linha \"Tela sempre acesa\", com o interruptor (fábrica: ligado).")]
         [SerializeField] TMP_Text keepScreenLabel;
         [SerializeField] Button keepScreenButton;
+        [Header("Automação (M9q, D-420)")]
+        [Tooltip("\"Bomba automática\": o interruptor; antes do marco (25), \"Andar 25\" no lugar dele.")]
+        [SerializeField] TMP_Text autoBombLabel;
+        [SerializeField] Button autoBombButton;
+        [SerializeField] TMP_Text autoBombLocked;
+        [Tooltip("\"Compra automática\" (o anão): o botão de 3 opções; antes do marco (30), \"Andar 30\".")]
+        [SerializeField] TMP_Text autoBuyLabel;
+        [SerializeField] Button autoBuyButton;
+        [SerializeField] TMP_Text autoBuyValue;
+        [SerializeField] TMP_Text autoBuyLocked;
+        [Tooltip("\"Compra do estagiário\": o botão de 3 opções; antes do marco (40), \"Andar 40\".")]
+        [SerializeField] TMP_Text internAutoBuyLabel;
+        [SerializeField] Button internAutoBuyButton;
+        [SerializeField] TMP_Text internAutoBuyValue;
+        [SerializeField] TMP_Text internAutoBuyLocked;
         [SerializeField] Color labelColor = new Color32(0xF5, 0xF7, 0xF8, 0xFF);
         [SerializeField] Color lockedLabelColor = new Color32(0xBE, 0xB4, 0xAA, 0xFF);
         [Space]
@@ -98,6 +113,9 @@ namespace MinersIdle.UI
         public string AutoAdvanceLockedText => autoAdvanceLocked.text;
         public string CreditsText => creditsList.text;
         public string BombText => bombValue != null ? bombValue.text : "";
+        public bool ShowsAutoBombOn => autoBombButton != null && ((Image)autoBombButton.targetGraphic).sprite == toggleOn;
+        public string AutoBuyText => autoBuyValue != null ? autoBuyValue.text : "";
+        public string InternAutoBuyText => internAutoBuyValue != null ? internAutoBuyValue.text : "";
         public bool ShowsKeepScreenOn => keepScreenButton != null && ((Image)keepScreenButton.targetGraphic).sprite == toggleOn;
 
         void Awake()
@@ -109,6 +127,9 @@ namespace MinersIdle.UI
             if (autoAdvanceLabel != null) autoAdvanceLabel.text = texts.SettingsAutoAdvanceLabel;
             if (bombLabel != null) bombLabel.text = texts.SettingsBombLabel;
             if (keepScreenLabel != null) keepScreenLabel.text = texts.SettingsKeepScreenLabel;
+            if (autoBombLabel != null) autoBombLabel.text = texts.SettingsAutoBombLabel;
+            if (autoBuyLabel != null) autoBuyLabel.text = texts.SettingsAutoBuyLabel;
+            if (internAutoBuyLabel != null) internAutoBuyLabel.text = texts.SettingsInternAutoBuyLabel;
             creditsLabel.text = texts.SettingsCredits;
             deleteLabel.text = texts.SettingsDeleteSave;
             confirmTitle.text = texts.DeleteTitle;
@@ -138,6 +159,9 @@ namespace MinersIdle.UI
             if (autoAdvanceButton != null) autoAdvanceButton.onClick.AddListener(ToggleAutoAdvance);
             if (bombButton != null) bombButton.onClick.AddListener(ToggleBombTap);
             if (keepScreenButton != null) keepScreenButton.onClick.AddListener(ToggleKeepScreenOn);
+            if (autoBombButton != null) autoBombButton.onClick.AddListener(ToggleAutoBomb);
+            if (autoBuyButton != null) autoBuyButton.onClick.AddListener(CycleAutoBuy);
+            if (internAutoBuyButton != null) internAutoBuyButton.onClick.AddListener(CycleInternAutoBuy);
             creditsButton.onClick.AddListener(OpenCredits);
             deleteButton.onClick.AddListener(AskDelete);
             cancelButton.onClick.AddListener(CancelDelete);
@@ -158,6 +182,9 @@ namespace MinersIdle.UI
             if (autoAdvanceButton != null) autoAdvanceButton.onClick.RemoveListener(ToggleAutoAdvance);
             if (bombButton != null) bombButton.onClick.RemoveListener(ToggleBombTap);
             if (keepScreenButton != null) keepScreenButton.onClick.RemoveListener(ToggleKeepScreenOn);
+            if (autoBombButton != null) autoBombButton.onClick.RemoveListener(ToggleAutoBomb);
+            if (autoBuyButton != null) autoBuyButton.onClick.RemoveListener(CycleAutoBuy);
+            if (internAutoBuyButton != null) internAutoBuyButton.onClick.RemoveListener(CycleInternAutoBuy);
             creditsButton.onClick.RemoveListener(OpenCredits);
             deleteButton.onClick.RemoveListener(AskDelete);
             cancelButton.onClick.RemoveListener(CancelDelete);
@@ -196,6 +223,13 @@ namespace MinersIdle.UI
 
         /// <summary>M9i #23 (D-344): a tela sempre acesa, liga e desliga.</summary>
         public void ToggleKeepScreenOn() => settings.KeepScreenOn = !settings.KeepScreenOn;
+
+        /// <summary>M9q (D-424): a bomba automática, liga e desliga.</summary>
+        public void ToggleAutoBomb() => settings.AutoBomb = !settings.AutoBomb;
+
+        /// <summary>M9q (D-420): SEMPRE → SÓ OFFLINE → NUNCA → SEMPRE.</summary>
+        public void CycleAutoBuy() => settings.AutoBuy = GameSettings.NextMode(settings.AutoBuy);
+        public void CycleInternAutoBuy() => settings.InternAutoBuy = GameSettings.NextMode(settings.InternAutoBuy);
 
         public void OpenCredits()
         {
@@ -252,6 +286,37 @@ namespace MinersIdle.UI
             if (bombValue != null) bombValue.text = settings.BombTap ? texts.SettingsBombTap : texts.SettingsBombSwipe;
             if (keepScreenButton != null)
                 ((Image)keepScreenButton.targetGraphic).sprite = settings.KeepScreenOn ? toggleOn : toggleOff;
+            RefreshAutomation();
+        }
+
+        /// <summary>
+        /// M9q (D-420): as 3 linhas da automação. Antes do marco, a linha apagada com "Andar n" no lugar do botão, como o
+        /// avanço automático; num balanço sem o marco (antes do v8.4), a linha some.
+        /// </summary>
+        void RefreshAutomation()
+        {
+            if (autoBombButton != null) ((Image)autoBombButton.targetGraphic).sprite = settings.AutoBomb ? toggleOn : toggleOff;
+            if (autoBuyValue != null) autoBuyValue.text = texts.AutoBuyModeName(settings.AutoBuy);
+            if (internAutoBuyValue != null) internAutoBuyValue.text = texts.AutoBuyModeName(settings.InternAutoBuy);
+            var simulation = runner != null ? runner.Simulation : null;
+            if (simulation == null) return;
+            var marks = simulation.Permanents.Rules.Milestones;
+            int deepest = simulation.DeepestFloor;
+            RefreshLockedRow(autoBombButton, autoBombLocked, autoBombLabel, marks.AutoBombFloor, deepest);
+            RefreshLockedRow(autoBuyButton, autoBuyLocked, autoBuyLabel, marks.AutoBuyFloor, deepest);
+            RefreshLockedRow(internAutoBuyButton, internAutoBuyLocked, internAutoBuyLabel, marks.InternAutoBuyFloor, deepest);
+        }
+
+        void RefreshLockedRow(Button button, TMP_Text locked, TMP_Text label, int floor, int deepest)
+        {
+            if (button == null || locked == null) return;
+            var row = button.transform.parent.gameObject;
+            if (row.activeSelf != floor > 0) row.SetActive(floor > 0);
+            bool unlocked = FloorMilestones.Reached(floor, deepest);
+            button.gameObject.SetActive(unlocked);
+            locked.gameObject.SetActive(!unlocked);
+            locked.text = string.Format(texts.SettingsAutoAdvanceLockedFormat, floor);
+            if (label != null) label.color = unlocked ? labelColor : lockedLabelColor;
         }
 
         /// <summary>

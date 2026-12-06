@@ -155,6 +155,8 @@ namespace MinersIdle.EditorTools
         internal const string GroundRarePath = CrystalArtSetup.Folder + "/crystal_v8_ground_rare.png";
         internal const string Tier2Path = CrystalArtSetup.Folder + "/crystal_tier2.png";
         internal const string Tier2ColorsPath = CrystalArtSetup.Folder + "/crystal_tier2_colors.png";
+        /// <summary>M9p (D-411): o tier 3 provisório, gerado do tier 2 por <c>tools/art/m9p_tier3.py</c> (mais escuro, brilho roxo).</summary>
+        internal const string Tier3ColorsPath = CrystalArtSetup.Folder + "/crystal_tier3_colors.png";
         internal const string WallPath = CrystalArtSetup.Folder + "/crystal_wall.png";
         internal const string WallColorsPath = CrystalArtSetup.Folder + "/crystal_wall_colors.png";
         /// <summary>M9m A4 (D-393): a parede nas 5 cores com o chãozinho dos cristais no pé.</summary>
@@ -207,6 +209,7 @@ namespace MinersIdle.EditorTools
                     Debug.Log($"[Setup] Cristal tier 2 nas {rows} cores em {Tier2ColorsPath} (M9m E3, D-386).");
                 }
                 if (File.Exists(Tier2ColorsPath)) configured += CrystalArtSetup.Configure(Tier2ColorsPath) + KeepSize(Tier2ColorsPath);
+                if (File.Exists(Tier3ColorsPath)) configured += CrystalArtSetup.Configure(Tier3ColorsPath) + KeepSize(Tier3ColorsPath);
 
                 // M9m E7 (D-385): a parede da descida nas 5 cores, pelo mesmo mapa (a linha amarela → a linha de cada cor).
                 if (!File.Exists(WallColorsPath) && File.Exists(WallPath))
@@ -379,6 +382,14 @@ namespace MinersIdle.EditorTools
             changed |= SetIfEmpty(so, "groundRareCrystalSheet", GroundRarePath);
             bool wallSheet = SetIfEmpty(so, "floorWallSheet", WallColorsPath);
             wallSheet |= SetIfEmpty(so, "floorWallGroundSheet", WallGroundPath); // M9m A4 (D-393)
+            bool tierSheets = SetIfEmpty(so, "tier2CrystalSheet", Tier2ColorsPath); // M9p E2 (D-411)
+            tierSheets |= SetIfEmpty(so, "tier3CrystalSheet", Tier3ColorsPath);
+            if (tierSheets)
+            {
+                so.ApplyModifiedPropertiesWithoutUndo();
+                Debug.Log("[Setup] Os cristais tier 2 e 3 nas cores do bioma no DescentStage (M9p E2, D-411).");
+                changed = true;
+            }
             if (changed || wallSheet)
             {
                 so.ApplyModifiedPropertiesWithoutUndo();

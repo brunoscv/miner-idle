@@ -71,6 +71,8 @@ namespace MinersIdle.Game
         [SerializeField] bool internOfflineOnly;
         [Tooltip("M9m E7 (D-385): a parede da descida, com a vida em cristais base do andar que se deixa (GDD v8.4: 2). 0 = sem parede.")]
         [SerializeField, Min(0f)] double floorWallLifeFactor;
+        [Tooltip("M9p (GDD v8.4 §3.1, D-349): os cristais tier 2 e 3 (vida em cristais base, peso na barra e a chance por faixa de andar). Vazio = todo cristal é o base.")]
+        [SerializeField] CrystalTierValues[] crystalTiers = new CrystalTierValues[0];
 
         [Header("Anão")]
         [Tooltip("Dano base por golpe, sem melhorias.")]
@@ -228,6 +230,14 @@ namespace MinersIdle.Game
         [Tooltip("A primeira bomba do tier 2 (GDD v8.4: 4, a Dinamite): pede o andar acima e acerta todos os cristais no alcance; " +
                  "as de antes acertam 1 cristal (D-350, D-395). 0 = todas em área (v8.2).")]
         [SerializeField] int bombTier2Level;
+        [Tooltip("Marco (GDD v8.4: 25): com o recorde neste andar, a bomba sai sozinha quando enche (M9q, D-353, D-424). 0 = sem o marco.")]
+        [SerializeField] int autoBombFloor;
+        [Tooltip("Marco (GDD v8.4: 30): com o recorde neste andar, o jogo compra as melhorias do anão (M9q, D-359). 0 = sem o marco.")]
+        [SerializeField] int autoBuyFloor;
+        [Tooltip("Marco (GDD v8.4: 40): com o recorde neste andar, o jogo compra as melhorias do estagiário (M9q, D-359). 0 = sem o marco.")]
+        [SerializeField] int internAutoBuyFloor;
+        [Tooltip("O começo do dia pula de uma vez os andares que pedem 0 cristais (GDD v8.4, M9q, D-362). Desligado: descem um a um.")]
+        [SerializeField] bool skipFreeFloorsAtStart;
         [Tooltip("Dedo Fogoso (M9d). Efeito: soma no dano do crítico por nível (GDD v8.2: 0,5, até o nível 10). 0 níveis desliga.")]
         [SerializeField] UpgradeLineValues fieryFinger = new UpgradeLineValues(10, 2, 0, 0.5, CostFormula.OffsetExponential);
         [Tooltip("Atalho (M9d). Efeito: metros a menos entre cristais por nível (D-252: 0,5, até o nível 5; 1 m = 2 unidades). 0 níveis desliga.")]
@@ -271,7 +281,25 @@ namespace MinersIdle.Game
             pickaxeFormula,
             PickaxeTunable ? pickaxeCaveGrowth ?? this.pickaxeCaveGrowth : this.pickaxeCaveGrowth,
             levelsPerBiome, offlineMaxHours * 3600, rewardFormula, offlineDeepHours * 3600, offlineDeepFloor,
-            autoAdvanceFloor, internFloor, rareFloor, internOfflineOnly, floorWallLifeFactor);
+            autoAdvanceFloor, internFloor, rareFloor, internOfflineOnly, floorWallLifeFactor, Tiers());
+
+        /// <summary>Os tiers dos cristais (M9p); um tier inválido no Inspector é ignorado com aviso.</summary>
+        CrystalTiers Tiers()
+        {
+            if (crystalTiers == null || crystalTiers.Length == 0) return CrystalTiers.None();
+            var rules = new List<CrystalTierRule>();
+            foreach (var values in crystalTiers)
+            {
+                if (values == null) continue;
+                if (!values.IsValid || rules.Exists(r => r.Tier == values.Tier))
+                {
+                    Debug.LogWarning($"[Valores] O tier {values.Tier} dos cristais em {name} é inválido ou repetido: ignorado.", this);
+                    continue;
+                }
+                rules.Add(values.ToRule());
+            }
+            return rules.Count == 0 ? CrystalTiers.None() : new CrystalTiers(rules);
+        }
 
         /// <summary>O descanso, as lascas vermelhas e as permanentes deste balanço (Marco 8b). Sem descanso no asset, nada disso.</summary>
         public PermanentRules ToPermanents()
@@ -281,7 +309,8 @@ namespace MinersIdle.Game
                                           redShardBigMilestone, redShardPerLevel);
             // Na ordem do PermanentId.
             var milestones = new FloorMilestones(internStartFloor, redShardsDoubleFloor, floorDiscountFloor, floorDiscount,
-                                                 bombFloor, bombTier2Floor, bombTier2Level);
+                                                 bombFloor, bombTier2Floor, bombTier2Level,
+                                                 autoBombFloor, autoBuyFloor, internAutoBuyFloor, skipFreeFloorsAtStart);
             return new PermanentRules(restLevel, table, internPromotionTrainingLevel, rareFloor, milestones,
                                       memory.ToDefinition(), mountainBlood.ToDefinition(),
                                       burningHeart.ToDefinition(), nervousFingers.ToDefinition(), dwarfSoul.ToDefinition(),
@@ -481,6 +510,58 @@ namespace MinersIdle.Game
         public bool IsValid => kind >= AdKind.Short && kind <= AdKind.Big && multiplier >= 1 && critChance >= 0 && minutes > 0
                                && offlineHours >= 0;
         public AdOffer ToOffer() => new AdOffer(kind, multiplier, critChance, minutes * 60, offlineHours * 3600);
+    }
+
+    /// <summary>Um tier de cristal no Inspector (M9p; vira um <see cref="CrystalTierRule"/> do Núcleo).</summary>
+    [Serializable]
+    public sealed class CrystalTierValues
+    {
+        [Tooltip("2 ou 3 (o 1 é o cristal base).")]
+        [SerializeField] int tier = 2;
+        [Tooltip("A vida em cristais base do andar (GDD v8.4: tier 2 = 2, tier 3 = 4). As lascas acompanham a vida.")]
+        [SerializeField] double healthFactor = 2;
+        [Tooltip("Quanto a quebra conta na barra do andar (GDD v8.4: tier 2 = 4, tier 3 = 10).")]
+        [SerializeField] long barWeight = 4;
+        [Tooltip("As faixas: a partir do andar, a chance (0 a 1). Vale a última faixa que começa até o andar.")]
+        [SerializeField] CrystalTierBandValues[] bands = new CrystalTierBandValues[0];
+
+        /// <summary>Para o serializador do Unity.</summary>
+        public CrystalTierValues() { }
+
+        public int Tier => tier;
+        public bool IsValid
+        {
+            get
+            {
+                if (tier < 2 || healthFactor < 1 || double.IsNaN(healthFactor) || barWeight < 1 || bands == null) return false;
+                foreach (var band in bands)
+                    if (band == null || !band.IsValid) return false;
+                return true;
+            }
+        }
+
+        public CrystalTierRule ToRule()
+        {
+            var list = new List<CrystalTierBand>();
+            foreach (var band in bands) list.Add(band.ToBand());
+            return new CrystalTierRule(tier, healthFactor, barWeight, list);
+        }
+    }
+
+    /// <summary>Uma faixa de andares de um tier no Inspector (M9p).</summary>
+    [Serializable]
+    public sealed class CrystalTierBandValues
+    {
+        [Tooltip("O primeiro andar da faixa.")]
+        [SerializeField] int fromFloor = 1;
+        [Tooltip("A chance de cada cristal que nasce, de 0 a 1 (1 = substitui o de baixo).")]
+        [SerializeField] double chance;
+
+        /// <summary>Para o serializador do Unity.</summary>
+        public CrystalTierBandValues() { }
+
+        public bool IsValid => fromFloor >= 1 && !double.IsNaN(chance) && chance >= 0 && chance <= 1;
+        public CrystalTierBand ToBand() => new CrystalTierBand(fromFloor, chance);
     }
 
     /// <summary>Um passo de um tema dos anúncios do v8.4 no Inspector (vira um <see cref="AdThemeStep"/> do Núcleo).</summary>

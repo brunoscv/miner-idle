@@ -160,6 +160,18 @@ namespace MinersIdle.Presentation
         [Tooltip("D-381: o raro dourado com a terra (crystal_v8_ground_rare). Vazio = o rareCrystalSheet.")]
         [SerializeField] Texture2D groundRareCrystalSheet;
 
+        [Header("Cristais tier 2 e 3 (M9p, D-411)")]
+        [Tooltip("O tier 2 do Apellon nas 5 cores (crystal_tier2_colors: um quadro de 48×48 por linha, na ordem das linhas da folha).")]
+        [SerializeField] Texture2D tier2CrystalSheet;
+        [Tooltip("O tier 3 provisório nas 5 cores (crystal_tier3_colors, gerado do tier 2: mais escuro, com o brilho roxo).")]
+        [SerializeField] Texture2D tier3CrystalSheet;
+        [Tooltip("Quantas cores as folhas dos tiers têm (uma por linha).")]
+        [SerializeField, Min(1)] int tierSheetRows = 5;
+        [Tooltip("D-411: o tamanho do tier 2 na tela, em cristais base (1,5: o desenho de 48 px na mesma escala do base de 32).")]
+        [SerializeField, Min(1f)] float tier2Scale = 1.5f;
+        [Tooltip("D-411: o tamanho do tier 3 na tela, em cristais base (1,8; 1,6 se encostar no vizinho).")]
+        [SerializeField, Min(1f)] float tier3Scale = 1.8f;
+
         [Header("Parede da descida (M9m E7, D-385)")]
         [Tooltip("O crystal_wall do Apellon nas 5 cores do cristal (uma linha de 128×64 por cor, na ordem das linhas da folha).")]
         [SerializeField] Texture2D floorWallSheet;
@@ -388,6 +400,7 @@ namespace MinersIdle.Presentation
         float _shake;
         float _shakeAmplitude;
         int _drawnCrystals;
+        int _tiersDrawn; // M9p: tiers desenhados com a folha deles neste quadro
         int _pendingBiome = -1;
         float _caveFade = -1f;
 
@@ -1542,6 +1555,7 @@ namespace MinersIdle.Presentation
             IReadOnlyList<Crystal> crystals = _holdingQueue ? _heldQueue : simulation.Crystals;
             _drawnCrystals = Mathf.Min(crystals.Count, CrystalSlots);
             int rareShown = 0;
+            _tiersDrawn = 0;
             TargetCrackStage = TargetCrystalFrame = -1;
             for (int i = 0; i < CrystalSlots; i++)
             {
@@ -1567,13 +1581,14 @@ namespace MinersIdle.Presentation
                 _crystals[i].SetColor(color);
                 if (rare) rareShown++;
                 bool wall = crystal.IsWall && DrawsFloorWall; // M9m E7: de lado a lado do corredor
-                _crystals[i].Place(new Vector3(shake, 0f, z), wall ? FloorWallSize : crystalSize);
+                _crystals[i].Place(new Vector3(shake, 0f, z), wall ? FloorWallSize : CrystalSizeOf(crystal));
                 _crystals[i].Transform.localRotation = lean;
                 if (DrawsGroundCrystals || wall) _crystalShadows[i].Visible = false; // D-381: a terra do desenho assenta o cristal
                 else PlaceShadow(_crystalShadows[i], 0f, z, DescentArt.ShadowSize.x * 1.1f);
             }
 
             RareCrystalsShown = rareShown;
+            TierCrystalsShown = _tiersDrawn;
 
             LayoutHealthBar(miner.Target, distance);
             LayoutPosts(front);
@@ -1581,6 +1596,28 @@ namespace MinersIdle.Presentation
         }
 
         bool HasCrystalArt => crystalTextures != null && crystalTextures.Length > 0;
+
+        /// <summary>O tier tem desenho próprio (M9p): sem a folha, ele aparece como um cristal base, do mesmo tamanho.</summary>
+        Texture2D TierSheetOf(Crystal crystal) =>
+            crystal.Tier >= 3 ? (tier3CrystalSheet != null ? tier3CrystalSheet : tier2CrystalSheet)
+            : crystal.Tier == 2 ? tier2CrystalSheet : null;
+
+        /// <summary>O tamanho do cristal na fila: o base, ou × 1,5 (tier 2) e × 1,8 (tier 3) com o desenho deles (D-411).</summary>
+        Vector2 CrystalSizeOf(Crystal crystal)
+        {
+            if (crystal.Tier <= 1 || crystal.IsRare || TierSheetOf(crystal) == null) return crystalSize;
+            return crystalSize * (crystal.Tier >= 3 ? tier3Scale : tier2Scale);
+        }
+
+        /// <summary>
+        /// O cristal é um tier com o desenho dele (M9p, D-413): um quadro só, sem rachadura; o golpe brilha a cada vez, como
+        /// na parede da descida.
+        /// </summary>
+        public bool DrawsTierArt(Crystal crystal) =>
+            crystal != null && crystal.Tier > 1 && !crystal.IsWall && !IsRareShown(crystal) && TierSheetOf(crystal) != null;
+
+        /// <summary>Quantos tiers 2 e 3 a fila desenhou com o desenho deles no último quadro (M9p, para os testes).</summary>
+        public int TierCrystalsShown { get; private set; }
 
         /// <summary>Quantos cristais raros a fila desenhou no último quadro (para os testes).</summary>
         public int RareCrystalsShown { get; private set; }
@@ -1602,9 +1639,19 @@ namespace MinersIdle.Presentation
                 if (isTarget) TargetCrystalFrame = TargetCrackStage = -1;
                 return;
             }
+            var biome = Biome;
+            var tierSheet = rare ? null : TierSheetOf(crystal);
+            if (tierSheet != null)
+            {
+                // M9p (D-411, D-413): um quadro por cor, sem rachadura; o golpe só brilha (o clarão da rachadura, D-303).
+                int row = biome != null ? Mathf.Clamp(biome.CrystalRow, 0, tierSheetRows - 1) : 0;
+                piece.SetFrame(tierSheet, row, 1, tierSheetRows);
+                _tiersDrawn++;
+                if (isTarget) TargetCrystalFrame = TargetCrackStage = -1;
+                return;
+            }
             int stage = ShowCrackStages ? Mathf.FloorToInt(Time.unscaledTime) % CrackStage.Count
                                         : CrackStage.Of(crystal.Health, crystal.MaxHealth);
-            var biome = Biome;
             int frame = -1;
             if (rare)
             {

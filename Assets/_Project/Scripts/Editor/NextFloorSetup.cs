@@ -53,7 +53,49 @@ namespace MinersIdle.EditorTools
             changed |= FitTheRestButton(safeArea);
             changed |= RenameHudLabel(safeArea);
             changed |= EnsureAutoChip(safeArea, texts);
+            changed |= EnsureTierGain(safeArea, texts);
             return changed;
+        }
+
+        const string TierGainFormat = "+{0}";
+        const float TierGainWidth = 30f, TierGainLeftOfChip = 3f;
+
+        /// <summary>
+        /// M9p E2 (D-414): o "+4"/"+10" da quebra de um tier, em âmbar, no canto de cima da barra, logo à esquerda do selo
+        /// AUTO e na mesma altura dele (meio para fora). Na fonte do "x/y".
+        /// </summary>
+        static bool EnsureTierGain(Transform safeArea, FeedbackTexts texts)
+        {
+            bool changed = false;
+            if (string.IsNullOrEmpty(texts.NextFloorTierGainFormat))
+            {
+                var so = new SerializedObject(texts);
+                so.FindProperty("nextFloorTierGainFormat").stringValue = TierGainFormat;
+                so.ApplyModifiedPropertiesWithoutUndo();
+                EditorUtility.SetDirty(texts);
+                AssetDatabase.SaveAssets();
+                changed = true;
+            }
+
+            var view = safeArea.Find(ContainerName)?.GetComponent<NextFloorButton>();
+            var bar = safeArea.Find(ContainerName + "/Bar");
+            if (view == null || bar == null) return changed;
+            var serialized = new SerializedObject(view);
+            if (serialized.FindProperty("tierGain").objectReferenceValue != null) return changed;
+            var count = serialized.FindProperty("count").objectReferenceValue as TMP_Text;
+
+            var gain = Text(bar, "TierGain", "+10", CountSize, AmberText, count != null ? count.font : null, Vector2.one, Vector2.one);
+            gain.transform.SetAsLastSibling();
+            gain.alignment = TextAlignmentOptions.Right;
+            var rect = gain.rectTransform;
+            rect.pivot = Vector2.one;
+            rect.anchoredPosition = new Vector2(-(ChipRight + ChipWidth + TierGainLeftOfChip), ChipRaise);
+            rect.sizeDelta = new Vector2(TierGainWidth, ChipHeight);
+            gain.gameObject.SetActive(false);
+
+            GrayboxSetup.SetReferences(view, ("tierGain", gain));
+            Debug.Log("[Setup] Próximo Andar: o \"+N\" da quebra de um tier 2 ou 3 (M9p E2, D-414).");
+            return true;
         }
 
         // ── M9c E3 ──────────────────────────────────────────────────────────────────────────────────────────────────

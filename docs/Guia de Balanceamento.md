@@ -1,7 +1,7 @@
 # Guia de balanceamento — onde ficam as fórmulas e como mexer
 
 > Para quem vai testar e ajustar a jogabilidade (custos, danos, tempos) sem precisar ler o código todo.
-> Escrito em 2026-11-19 com o jogo no GDD v8.2; **atualizado em 2026-11-25 para o GDD v8.4** (M9j, bloco 1: balanço ativo `Balance_GDD_v84`; M9k, bloco 2: lascas pelo dano, pagas a cada golpe) e **em 2026-12-01** para o bloco 3 (M9l: o estagiário só no offline, com o Crítico dele e o COLETAR ×2) e **em 2026-12-06** para os blocos 4 (M9n: a bomba do v8.4) e 5 (M9o: o raro e os anúncios do v8.4). Os blocos 6 e 7 (tiers 2 e 3, automação) ainda não entraram.
+> Escrito em 2026-11-19 com o jogo no GDD v8.2; **atualizado em 2026-11-25 para o GDD v8.4** (M9j, bloco 1: balanço ativo `Balance_GDD_v84`; M9k, bloco 2: lascas pelo dano, pagas a cada golpe) e **em 2026-12-01** para o bloco 3 (M9l: o estagiário só no offline, com o Crítico dele e o COLETAR ×2) e **em 2026-12-06** para os blocos 4 (M9n: a bomba do v8.4) e 5 (M9o: o raro e os anúncios do v8.4). O bloco 6 (M9p: os cristais tier 2 e 3) entrou em 2026-12-06; o bloco 7 (automação) ainda não.
 
 ## 1. Resumo em 30 segundos
 
@@ -88,6 +88,18 @@ Nomes em **negrito** são os campos do asset como aparecem no Inspector (o Unity
 
 Exemplo (vida / lascas do cristal inteiro sem bônus): andar 1 → 1 / 1 · andar 3 → 2,25 / 2,25 · andar 10 → 38,4 / 38,4 · andar 20 → 2.217 / 2.217. No v8.2 eram 0,2 · 0,9 · 69,2 · 8.424: o começo rende mais e, do andar 10 em diante, menos.
 
+**Os cristais tier 2 e 3** (M9p, D-349, D-411…D-416): cada cristal que nasce (menos o raro, que é sempre base) sorteia o tier pelo andar: primeiro o tier 3, depois o tier 2 no que sobrou; o resto é base. As faixas ficam no **Crystal Tiers** do asset (uma entrada por tier, com as faixas `a partir do andar → chance`).
+
+| Funcionalidade | Fórmula | Campos (valor atual) | Código |
+|---|---|---|---|
+| **Vida e lascas do tier** | `Health Factor × as do cristal base do andar`; os golpes pagam o dano (§4.3) e **a quebra paga a vida inteira de novo** × o multiplicador de lascas | tier 2: **Health Factor** 2 · tier 3: 4 | `CrystalTrack`, `MiningSimulation.BreakReward` |
+| **Peso na barra do andar** | a quebra conta **Bar Weight** × a carta Cristais ×2 (D-412); a sobra se perde | tier 2: **Bar Weight** 4 · tier 3: 10 | `MiningSimulation.RegisterBreakOf` |
+| **Chance (faixa)** | vale a última faixa que começa até o andar; 1 = substitui o de baixo | tier 2: 1 → 20% · 20 → 40% · 50 → 80% · 60 → 100% · tier 3: 1 → 10% · 31 → 20% · 51 → 40% · 81 → 50% | `CrystalTiers.ChanceAt` |
+| **Chance de verdade** (o sorteio de cima para baixo) | `tier 3 = c3`; `tier 2 = (1 − c3) × c2`; `base = o resto` | andar 1: 10 / 18 / 72% · 20: 10 / 36 / 54% · 31: 20 / 32 / 48% · 50: 20 / 64 / 16% · 55: 40 / 48 / 12% · 60: 40 / 60 / 0% · 81+: 50 / 50 / 0% | `CrystalTiers.ProbabilityAt` |
+| Na tela | tier 2 a 1,5× o base (o desenho do Apellon), tier 3 a 1,8× (gerado, provisório); sem rachadura, o golpe brilha | **Tier 2 Scale** 1,5 · **Tier 3 Scale** 1,8 (no `DescentStage`) | `DescentStage.CrystalSizeOf` |
+
+**O ritmo:** o peso médio de um cristal na barra é 2,44 nos andares 1–19, 2,98 no 20–30, 3,76 no 31–49, 4,72 no 50, 6,04 no 55, 6,4 no 60 e 7 do 81 em diante. Os andares fecham com bem menos cristais do que pede o `andar × 5`, e cada um rende mais lascas (tier 2: 2× a vida, paga duas vezes = 4× o base; tier 3: 8× o base).
+
 **A parede da descida** (M9m E7, D-385): no DESCER e no avanço automático, uma parede sobe à frente e o anão precisa quebrá-la antes da transição.
 
 | Funcionalidade | Fórmula | Campos (valor atual) | Código |
@@ -146,6 +158,7 @@ Código: `InternStats.Compute` (e `InternStats.OfflineDamage` para a média). O 
 | Teto de tempo que conta | 4 h; 6 h depois de chegar ao andar 20; + horas dos anúncios ativos ao fechar, até o teto dos anúncios | **Offline Max Hours** 4 · **Offline Deep Hours** 6 · **Offline Deep Floor** 20 · **Ad Offline Cap Hours** 8 |
 | O que rende | só o estagiário minera: cristais = tempo ÷ (corrida + ⌈vida ÷ dano médio⌉ golpes); cada cristal rende as lascas dele inteiro (no v8.4, a vida) × Mineração dele. O dano médio leva o Crítico dele (§4.4) | (vem das linhas do estagiário) |
 | A parede da descida no offline (M9m E7, D-385) | com o avanço automático, cada andar descido custa também a parede (§4.1): a corrida e `⌈vida dela ÷ dano médio⌉` golpes, e ela paga as lascas dela × Mineração dele. Uma parede de pé ao fechar é a primeira que ele quebra; se o tempo acaba no meio, os golpes que couberam pagam e ela volta de pé com a vida que falta. Os andares pulados no começo do dia não têm parede | **Floor Wall Life Factor** (§4.1) |
+| Os tiers no offline (M9p, D-415) | sem sorteio: o tempo por cristal, as lascas (com a vida paga de novo na quebra) e o peso na barra pela média das chances do andar (§4.1) | **Crystal Tiers** (§4.1) |
 | COLETAR ×2 (M9l, D-360, D-378) | depois do anúncio (simulado, 30 s), entram `2 ×` as lascas da volta; os andares descidos e os raros não dobram. Só no balanço com o estagiário só offline | — (o 2 é do código: `OfflineReturnScreen`) |
 
 Código: `OfflineMining.cs`.

@@ -163,6 +163,9 @@ namespace MinersIdle.EditorTools
             changed |= GroundSetSetup.EnsureInScene(); // M9m E4: DBG → Câmera → Chão: novo/antigo (D-382)
             changed |= RestNightSetup.EnsureInScene(); // M9m E5: a noite do Apellon no descanso e DBG → Dia (D-383)
             changed |= FloorWallSetup.EnsureInScene(); // M9m E7: DBG → Andar → Parede na descida e Quebrar parede (D-385)
+            changed |= CrystalTierSetup.EnsureInScene(); // M9p E1: DBG → Andar → Tier 2, Tier 3 e Tiers: sim (D-349)
+            changed |= AutoBuySetup.EnsureInScene(); // M9q E1: DBG → Loja → Auto: liberar e a vez da compra automática
+            changed |= AutomationScreenSetup.EnsureInScene(); // M9q E2: o aviso do COLETAR, o AUTO da bomba e o Descanso no Boost
             changed |= BombV84Setup.EnsureInScene(); // M9n E2: "Bomba liberada!", a loja trancada até o 5/50 e o DBG → Bomba
             changed |= RareAdsV84Setup.EnsureInScene(); // M9o E2: a ampulheta, a janela que fecha, os temas do Boost, o Descansar ×2
 

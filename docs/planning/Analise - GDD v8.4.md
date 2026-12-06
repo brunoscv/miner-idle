@@ -201,8 +201,8 @@ Mesmo processo da D-298: blocos em sequência, cada um com plano de marco aprova
 | **3. Estagiário offline** ([M9l](Marco%209l%20-%20Estagiario%20offline.md), plano aprovado em 2026-11-26, ✅ aprovado em 2026-12-01, D-387) | online só corre atrás, Crítico dele, anúncio que dobra o offline | médio |
 | **4. Bomba do v8.4** ([M9n](Marco%209n%20-%20Bomba%20do%20v8.4.md), plano aprovado em 2026-12-01, D-395…D-399; ✅ fechado em 2026-12-06, D-409) | andar 5/50, 110%…190% − 1%/andar, 1 cristal → área, permanente nova, Bombardeador na carga | médio |
 | **5. Raro e anúncios do v8.4** ([M9o](Marco%209o%20-%20Raro%20e%20anuncios%20do%20v8.4.md), plano aprovado em 2026-12-02, D-400…D-406; ✅ fechado em 2026-12-06, D-410) | contador visível, cartas novas, modal fecha sozinho, 3 temas de anúncio com passos (D-358, no lugar dos 9 em abas), Ganância com tier 2, anúncio que dobra o descanso | médio |
-| **6. Cristais tier 2 e 3** | sorteio por andar, vida, lascas, peso na barra; arte provisória | médio, depende de arte |
-| **7. Automação e progressão** | compra automática (30, 40), bomba automática (25), Auto Upgrade do Descanso, pular andares no começo do dia, lista dos marcos | médio/grande |
+| **6. Cristais tier 2 e 3** ([M9p](Marco%209p%20-%20Cristais%20tier%202%20e%203.md), plano aprovado em 2026-12-06, D-411…D-416) | sorteio por andar, vida, lascas, peso na barra; arte provisória | médio, depende de arte |
+| **7. Automação e progressão** ([M9q](Marco%209q%20-%20Automacao%20e%20progressao.md), plano aprovado em 2026-12-06, D-417…D-424) | compra automática (30, 40), bomba automática (25), Auto Upgrade do Descanso, pular andares no começo do dia, lista dos marcos | médio/grande |
 
 **Ordem sugerida:** responder as perguntas → **1** (é a base) → **2** → **3** → **4** → **5** → **6** → **7**. O **M9i** fecha antes como está (E1…E8 e #23); a E9 (a bateria de testes) vai junto dos testes longos do fim, porque os números do v8.4 mudam vários testes que mediriam o v8.2.
 

@@ -62,13 +62,13 @@ namespace MinersIdle.Tests
             _tapInput = UnityEngine.Object.FindAnyObjectByType<TapInput>();
             if (rules != null) _runner.UseRules(rules);
 
-            _runner.Simulation.AutoBomb = true; // as bombas voam e explodem pela primeira vez
+            _runner.Simulation.DebugAutoBomb = true; // as bombas voam e explodem pela primeira vez
             _runner.TimeScale = 20f;
             _runner.ForceCritical = true;
             yield return new WaitForSecondsRealtime(2f);
             _runner.ForceCritical = false;
             yield return new WaitForSecondsRealtime(1.5f);
-            _runner.Simulation.AutoBomb = false;
+            _runner.Simulation.DebugAutoBomb = false;
             _runner.TimeScale = 1f;
 
             // O pool de cristais na lotação máxima (e um pouco mais): um cristal a mais na tela do que no aquecimento

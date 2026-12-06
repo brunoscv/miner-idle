@@ -58,6 +58,7 @@ namespace MinersIdle.UI
             simulation.StatsChanged += OnStatsChanged;
             simulation.CaveChanged += OnCaveChanged;
             simulation.RareWindowChanged += OnRareWindowChanged;
+            simulation.AutoPurchased += OnAutoPurchased;
         }
 
         protected override void Unsubscribe(MiningSimulation simulation)
@@ -66,6 +67,14 @@ namespace MinersIdle.UI
             simulation.StatsChanged -= OnStatsChanged;
             simulation.CaveChanged -= OnCaveChanged;
             simulation.RareWindowChanged -= OnRareWindowChanged;
+            simulation.AutoPurchased -= OnAutoPurchased;
+        }
+
+        /// <summary>M9q (D-417): o card da linha que a compra automática comprou pisca (o som é o da compra, de sempre).</summary>
+        void OnAutoPurchased(UpgradeId id)
+        {
+            for (int i = 0; i < cards.Length; i++)
+                if (_hasEntry.Length > i && _hasEntry[i] && cards[i].Upgrade == id) cards[i].Flash();
         }
 
         protected override void Rebuild(MiningSimulation simulation)

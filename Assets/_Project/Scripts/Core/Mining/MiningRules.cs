@@ -53,7 +53,7 @@ namespace MinersIdle.Core
             int levelsPerBiome = 1, double offlineMaxSeconds = 6 * 3600,
             RewardFormula rewardFormula = RewardFormula.Growth, double offlineDeepMaxSeconds = 0, int offlineDeepFloor = 0,
             int autoAdvanceFloor = 0, int internFloor = 0, int rareFloor = 0, bool internOfflineOnly = false,
-            double floorWallLifeFactor = 0)
+            double floorWallLifeFactor = 0, CrystalTiers crystalTiers = null)
         {
             if (initialCrystals < 0) throw new ArgumentOutOfRangeException(nameof(initialCrystals));
             if (firstCrystalDistance < 0) throw new ArgumentOutOfRangeException(nameof(firstCrystalDistance));
@@ -111,6 +111,7 @@ namespace MinersIdle.Core
             InternOfflineOnly = internOfflineOnly;
             RareFloor = rareFloor;
             FloorWallLifeFactor = floorWallLifeFactor;
+            Tiers = crystalTiers ?? CrystalTiers.None();
             ArrivalStrike = arrivalStrike;
             SwingRecovery = swingRecovery;
             PickaxeFormula = pickaxeFormula;
@@ -267,5 +268,11 @@ namespace MinersIdle.Core
         /// vida dela: cada golpe paga o dano, D-348).
         /// </summary>
         public double FloorWallRewardIn(int floor) => FloorWallLifeFactor * CrystalRewardIn(floor);
+
+        /// <summary>
+        /// Os cristais tier 2 e tier 3 (M9p, GDD v8.4 §3.1, D-349). Sem eles (<see cref="CrystalTiers.None"/>, os balanços
+        /// de antes do v8.4), todo cristal é o base.
+        /// </summary>
+        public CrystalTiers Tiers { get; }
     }
 }

@@ -265,7 +265,7 @@ namespace MinersIdle.Tests
             try
             {
                 panel.ToggleAuto();
-                Assert.That(Simulation.AutoBomb, Is.True);
+                Assert.That(Simulation.DebugAutoBomb, Is.True);
                 Simulation.Tick(0.01);
                 Assert.That(thrown, Is.EqualTo(1), "cheia, sai na hora");
                 for (int i = 0; i < 2; i++)
@@ -281,7 +281,7 @@ namespace MinersIdle.Tests
                 Simulation.BombThrown -= OnThrown;
                 panel.ToggleAuto();
             }
-            Assert.That(Simulation.AutoBomb, Is.False, "desliga no mesmo botão");
+            Assert.That(Simulation.DebugAutoBomb, Is.False, "desliga no mesmo botão");
             yield return null;
         }
     }

@@ -60,6 +60,12 @@ namespace MinersIdle.Core
         /// </summary>
         internal Func<bool> RollRare { get; set; }
 
+        /// <summary>
+        /// O tier de cada cristal que nasce e não é raro (M9p, D-349): 1 = o base. <c>null</c> = todos base. A vida e as
+        /// lascas saem dos valores do andar × <see cref="CrystalTiers.HealthFactor"/>.
+        /// </summary>
+        internal Func<int> RollTier { get; set; }
+
         /// <summary>O primeiro da fila (o alvo do anão), ou <c>null</c> com a fila vazia.</summary>
         public Crystal Front => _crystals.Count > 0 ? _crystals[0] : null;
 
@@ -136,10 +142,33 @@ namespace MinersIdle.Core
 
         Crystal Add(double distance)
         {
-            var crystal = new Crystal(_nextId++, distance, _health, _reward);
-            if (RollRare != null && RollRare()) crystal.MarkRare();
+            bool rare = RollRare != null && RollRare();
+            int tier = rare || RollTier == null ? 1 : RollTier(); // D-349: o raro é sempre base
+            var crystal = NewCrystal(distance, tier);
+            if (rare) crystal.MarkRare();
             _crystals.Add(crystal);
             return crystal;
+        }
+
+        Crystal NewCrystal(double distance, int tier)
+        {
+            if (tier <= 1) return new Crystal(_nextId++, distance, _health, _reward);
+            var tiers = _rules.Tiers;
+            double factor = tiers.HealthFactor(tier);
+            return new Crystal(_nextId++, distance, _health * factor, _reward * factor, tier, tiers.BarWeight(tier));
+        }
+
+        /// <summary>
+        /// Atalho do debug (M9p, DBG → Cristal → Tier): troca o cristal pelo mesmo lugar com o tier dado, inteiro. O raro e a
+        /// parede não trocam. Devolve o novo, ou <c>null</c>.
+        /// </summary>
+        internal Crystal ReplaceTier(Crystal crystal, int tier)
+        {
+            int index = _crystals.IndexOf(crystal);
+            if (index < 0 || crystal.IsRare || crystal.IsWall) return null;
+            var replacement = NewCrystal(crystal.Distance, tier);
+            _crystals[index] = replacement;
+            return replacement;
         }
     }
 }

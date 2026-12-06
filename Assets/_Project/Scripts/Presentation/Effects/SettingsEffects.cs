@@ -39,7 +39,14 @@ namespace MinersIdle.Presentation
             if (soundBoard != null) soundBoard.Volume = settings.EffectsVolume;
             if (screenShake != null) screenShake.ShakeEnabled = settings.ScreenShake;
             if (haptics != null) haptics.Enabled = settings.Vibration;
-            if (runner != null) runner.AutoAdvance = settings.AutoAdvance;
+            if (runner != null)
+            {
+                runner.AutoAdvance = settings.AutoAdvance;
+                // M9q (D-420): a automação do v8.4; o runner passa a cada partida.
+                runner.AutoBomb = settings.AutoBomb;
+                runner.DwarfAutoBuy = settings.AutoBuy;
+                runner.InternAutoBuy = settings.InternAutoBuy;
+            }
             // M9i #23 (D-344): só vale com o app na frente; em segundo plano o aparelho volta ao tempo de tela dele.
             Screen.sleepTimeout = settings.KeepScreenOn ? SleepTimeout.NeverSleep : SleepTimeout.SystemSetting;
         }
