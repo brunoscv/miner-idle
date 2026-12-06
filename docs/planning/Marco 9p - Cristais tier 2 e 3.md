@@ -161,5 +161,5 @@ Total: **~9–13 h**.
 | E0 Mockups | ✅ aprovada em 2026-12-06 ("Aprovo, faz a E2") | `tools/ci/out/m9p-e0-fila.png`, `-quebra.png`, `-cores.png` |
 | E1 O núcleo | 🔶 feita em 2026-12-06 | Compila; falta rodar o setup (Editor aberto). Ver "Como ficou" na E1 |
 | E2 Na tela | 🔶 feita em 2026-12-06 | Compila; falta rodar o setup e ver no Play. Ver "Como ficou" na E2 |
-| E3 Documentos e conferência | 🔶 Guia de Balanceamento (§4.1, §4.5) feito em 2026-12-06 | Falta o README/Roadmap ao fechar; a subida vai para a bateria do fim |
+| E3 Documentos e conferência | ✅ feita em 2026-12-06 | Guia de Balanceamento (§4.1, §4.5), README, Roadmap e análise; a subida vai para a bateria do fim |
 | **Marco** | ⏳ | Testes automáticos na bateria do fim do v8.4 |

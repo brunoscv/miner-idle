@@ -196,7 +196,7 @@ No v8.4 são **3 temas** (D-358), cada um com 3 passos: o 1º anúncio dá o Cur
 |---|---|---|
 | Ganância | lascas ×Multiplier e o raro no tier 2 enquanto dura | ×2 / 20 min · ×2 / 40 min · ×4 / 80 min |
 | Fúria | dano e dano do crítico ×Multiplier | ×2 / 20 min · ×2 / 40 min · ×4 / 80 min |
-| Descanso | soma Offline Hours ao teto do offline (até 8 h); o Auto Upgrade entra no bloco 7 (D-403) | +1 h / 20 min · +2 h / 40 min · +4 h / 80 min |
+| Descanso | soma Offline Hours ao teto do offline (até 8 h) e liga o **Auto Upgrade** pelo tempo do passo: as melhorias do anão compram sozinhas como "Sempre", mesmo antes do andar 30 e com "Nunca" (D-403, D-421; §4.10) | +1 h / 20 min · +2 h / 40 min · +4 h / 80 min |
 
 O ×2 do Médio é provisório, até o Apellon responder (P12 da análise do v8.4). **Ad Offers** e **Ad Rare Tier 2 Minutes** são do v8.2 e ficam vazios no `Balance_GDD_v84`.
 
@@ -229,11 +229,53 @@ Permanentes (custo em lascas vermelhas; a maioria `Base Cost + Cost Growth^n`):
 
 Todas em `Assets/_Project/Scripts/Core/Economy/Permanents.cs`.
 
+### 4.10 Automação e marcos (M9q)
+
+**Os marcos** (o recorde de andar libera para sempre, D-253, D-363). A lista sai das regras (`FloorMilestoneList`), na
+ordem do andar; um campo em 0 tira o marco (e o tracinho da barra):
+
+| Andar | Marco | Campo |
+|---|---|---|
+| 3 | avanço automático | **Auto Advance Floor** |
+| 5 | a bomba | **Bomb Floor** |
+| 10 | o cristal raro | **Rare Floor** |
+| 15 | o dia começa com o estagiário | **Intern Start Floor** |
+| 20 | offline de 6 h | **Offline Deep Floor** |
+| 25 | **bomba automática** | **Auto Bomb Floor** |
+| 30 | **compra automática** (anão) | **Auto Buy Floor** |
+| 40 | **compra do estagiário** | **Intern Auto Buy Floor** |
+| 45 | lascas vermelhas em dobro | **Red Shards Double Floor** |
+| 50 | a bomba tier 2 | **Bomb Tier 2 Floor** |
+| 60 | −100 cristais em todo andar | **Floor Discount Floor** · **Floor Discount** |
+
+**A compra automática** (D-359, D-417…D-419), em `AutoBuyer.cs`:
+
+| Funcionalidade | Regra | Onde mexer |
+|---|---|---|
+| A sequência | uma só, na ordem da loja: Picareta, Velocidade, Mineração, Crítico, Estagiário (o grupo do anão, do andar 30) e as 4 do estagiário (do 40). Linha no MÁX, trancada ou de um grupo desligado sai da vez | `AutoBuyer.DwarfLines` / `InternLines` (código) |
+| "Muito cara" | a linha da vez custa mais que **2×** a mais barata de todas: a vez vai para a mais barata; se não, compra 1 nível e a vez passa à seguinte; sem lascas, espera | `AutoBuyer.TooExpensiveFactor` = 2 (código) |
+| O ritmo | com o jogo aberto, uma decisão a cada **0,5 s** de jogo (comprando ou esperando) | `MiningSimulation.AutoBuyInterval` = 0,5 (código) |
+| Os modos | **Sempre**: com o jogo aberto e no COLETAR · **Só offline**: só no COLETAR, de uma vez, depois do ×2 · **Nunca**. Fábrica: anão Sempre, estagiário Só offline (D-420) | AJUSTES (`settings.json`, não o save) |
+| Auto Upgrade | o anúncio Descanso faz o grupo do anão valer como Sempre pelo tempo do passo (20 / 40 / 80 min) | **Ad Themes** (o tempo do passo do Descanso) |
+
+**A bomba automática** (D-353, D-424): do **Auto Bomb Floor** (25) em diante, com o ajuste ligado (fábrica), a bomba sai
+assim que enche, se houver cristal no alcance. Num save em que a bomba nunca foi lançada à mão, espera o primeiro
+lançamento. O jogador ainda pode lançar à mão.
+
+**O começo do dia** (D-362, D-422): com **Skip Free Floors At Start** ligado, o INICIAR vai direto ao primeiro andar que
+pede algum cristal (`FloorRequirement` > 0), numa transição só, sem parede; o recorde e as lascas vermelhas contam lá. Com
+a Memória no máximo (−500) e o −100 do andar 60, os andares até o ~120 pediriam 0: o pulo vai até o último andar que pede
+algo.
+
+Com os campos de andar em 0 e o pulo desligado (os balanços de antes do v8.4), não há automação e o dia começa no 1.
+
+Código: `AutoBuyer.cs`, `FloorMilestoneList.cs`, `FloorMilestones.cs` e `MiningSimulation` (a compra, a bomba e o pulo).
+
 ## 5. Cuidados
 
 - **Max Level 0 desliga** a linha (some da loja). É o jeito certo de tirar uma melhoria do teste.
 - **Valores inválidos desligam o sistema, com aviso no Console** (`[Valores] …`): fração da bomba fora de 0–1, carta repetida, anúncio sem minutos etc. Se uma coisa "sumiu", olhe o Console.
-- **Setup repõe alguns campos** quando roda (menu `Tools → Miners Idle → Projeto` e todo build): o `Balance_GDD_v84` só nasce se não existe (apagar ele faz o setup criar de novo a partir do v8.2 com os números do v8.4); no v84, zerar o **Intern Start Floor** ou o Max Level do **Short Time** faz o setup preencher de novo os marcos ou as permanentes novas. Na cópia (`Balance_Teste`) isso não acontece.
+- **Setup repõe alguns campos** quando roda (menu `Tools → Miners Idle → Projeto` e todo build): o `Balance_GDD_v84` só nasce se não existe (apagar ele faz o setup criar de novo a partir do v8.2 com os números do v8.4); no v84, zerar o **Intern Start Floor**, o Max Level do **Short Time** ou o **Auto Buy Floor** faz o setup preencher de novo os marcos, as permanentes novas ou os marcos da automação (25, 30, 40 e o pulo). Na cópia (`Balance_Teste`) isso não acontece.
 - **Testes automáticos** (`Tests/EditMode/GddV8RulesTests.cs`, `CalculationTests.cs`, `AdOffersTests.cs`, `RareCounterTests.cs`, `PlayMode/CalculationsPanelTests.cs`) leem o `Balance_GDD_v8` (o v8.2) e conferem os números de lá. Combinado com o Bruno: na bateria do fim do v8.4 eles passam a medir o `Balance_GDD_v84`.
 - **Build para o celular** usa o balanço que estiver no campo **Rules** do Mining Runner na cena `Game`. Para testar no aparelho com a cópia, basta ela estar ligada lá.
 - **Textos da loja** ("+10% de dano" etc.) vêm de `ShopCatalog.asset` com o valor calculado pelo núcleo; mudar o Effect atualiza o número mostrado.

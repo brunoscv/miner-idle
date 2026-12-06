@@ -230,5 +230,5 @@ Total: **~15–21 h**.
 | E0 Mockups | ✅ aprovado em 2026-12-06 | 4 folhas em `tools/ci/out/m9q-e0-*.png` |
 | E1 O núcleo | 🔶 feito em 2026-12-06 | Compila (núcleo, jogo, telas, editor e os dois projetos de teste); falta rodar o setup e testar no Play |
 | E2 Na tela | 🔶 feito em 2026-12-06 | Mockups aprovados ("Aprovo, faz a E2"); compila (telas, editor e os dois projetos de teste); falta rodar o setup e ver no Play |
-| E3 Documentos e conferência | ⏳ | — |
+| E3 Documentos e conferência | ✅ feita em 2026-12-06 | Guia de Balanceamento §4.10 (e o Descanso em §4.8), README, Roadmap e análise (§6: o v8.4 inteiro no jogo); as decisões já estavam (D-417…D-424); a subida vai para a bateria do fim |
 | **Marco** | ⏳ | Testes automáticos na bateria do fim do v8.4 |
