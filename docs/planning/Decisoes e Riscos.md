@@ -585,6 +585,14 @@ Plano do [M9q](Marco%209q%20-%20Automacao%20e%20progressao.md) aprovado pelo Bru
 | **D-423** | **A lista dos marcos (P7):** tocar na barra do andar abre um modal no estilo dos AJUSTES, uma linha por marco (o andar, o nome, uma frase); os liberados com ✓ e apagados de leve, o próximo em destaque. Ao chegar num marco pela primeira vez, a placa ganha "Liberou: …". A barra ganha os tracinhos do 15, 25, 30, 40, 45 e 60. Detalha a D-363. | M9q, D-363 |
 | **D-424** | **A bomba automática (P8):** joga assim que enche, se houver cristal no alcance (no tier 1, o alvo do anão); a faixa mostra "AUTO" no lugar do "ARRASTE", e o jogador ainda pode jogar à mão. Num save sem o primeiro lançamento à mão (o aviso "Bomba liberada!"), o auto espera esse lançamento. | M9q, D-353, D-397 |
 
+### 1.27 As três frentes depois do v8.4, em 2026-12-06
+
+Com o GDD v8.4 inteiro no jogo, o Bruno organiza o trabalho em três frentes, que andam juntas.
+
+| ID | Decisão | Base |
+|---|---|---|
+| **D-425** | **Três frentes em paralelo (Bruno, 2026-12-06):** (1) **testar tudo o que foi implementado e melhorar**: a [Bateria de testes do v8.4](Bateria%20de%20testes%20do%20v8.4.md) e as correções da lista que o Bruno manda; (2) **a trilha sonora**: a música dos biomas, os sons das ações e os efeitos ([Lista de sons](Lista%20de%20sons.md)); (3) **a apresentação**: o splash (a arte do jogo e a do estúdio; a do Unity só se for obrigatória), a tela de carregamento com barra (no estilo do Clash of Clans) e a usabilidade, as coisas fora do gameplay que fazem o jogo ser bonito. Cada frente ganha plano de marco antes do código, como sempre; a regra de "um marco só começa quando o anterior foi aprovado" passa a valer **dentro de cada frente**. Quando a frente 1 trouxer correções, elas vêm primeiro (o APK do v8.4 sai dela). | D-298, D-347 |
+
 ## 2. Aguardando aprovação do Bruno (ordenadas pelo que bloqueiam)
 
 Legenda: **Bloq.** = bloqueia a partir de qual marco · **Rec.** = recomendação.
