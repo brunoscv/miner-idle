@@ -146,6 +146,8 @@ README, Direção de Arte e Assets (a abertura e o ícone), `CREDITS.md` se entr
 | E0 | ➖ dispensada (D-439): montada direto no jogo, vista no DBG → "Abertura" | 2026-12-11 |
 | E1 | 🔶 feita, falta o teste no celular: a logo do estúdio no preto, a tela 2 (D-434); o começo do Android já é preto e sem ícone (o tema do Unity 6: fundo preto, ícone transparente), a câmera da Bootstrap preta e o primeiro quadro só preto (a logo entra no esmaecer) | 2026-12-11 |
 | E2 | 🔶 feita, falta o teste do Bruno: a barra de verdade (D-436) embaixo (D-438), com o passo, a dica sorteada e a versão (D-437); textos em `Data/OpeningTexts`; a abertura atravessa a troca de cena e o save e o offline acontecem antes dela sair. DBG → "Abertura" mostra a barra andando pelos 4 passos. Depois (D-442): com tudo carregado, a barra espera 5 s em 95% para a dica e a arte serem vistas | 2026-12-11 |
+| Arte | as 3 telas de início trocadas pelas versões com as cores novas do anão do Apellon (`ArtSource/logo/inicio1…3-novo-anao`, mesmos arquivos `title_1…3`, mesmo tamanho) | 2026-12-11 |
+| Ícone | as 3 opções do ícone refeitas com as artes novas (`ArtSource/logo/icone1…3-novo-anao`): `app_icon_N.png` e `app_icon_N_android.png` (80 dp, D-444) por `tools/art/app_icon.py`; continua a 2 de fábrica (D-441) | 2026-12-11 |
 | E3 | 🔶 feita, falta ver no celular: o ícone 2 (D-441), adaptativo, em `Art/AppIcon` (os 3 convertidos para PNG) | 2026-12-11 |
 | E4 | — | — |
 | E5 | — | — |
