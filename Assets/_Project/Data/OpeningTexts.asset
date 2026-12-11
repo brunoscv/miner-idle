@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9ad52ccf2acf55b46a66a480d9aecc24, type: 3}
+  m_Name: OpeningTexts
+  m_EditorClassIdentifier: MinersIdle.Game::MinersIdle.Game.OpeningTexts
+  steps:
+  - "Abrindo a mina\u2026"
+  - "Lendo o save\u2026"
+  - "Contando o que o estagi\xE1rio minerou\u2026"
+  - "Preparando a mina\u2026"
+  tips:
+  - Toque na barra do andar para ver os marcos.
+  - "O estagi\xE1rio continua minerando com o jogo fechado."
+  - Os cristais grandes contam mais na barra do andar.
+  - O cristal raro abre a escolha entre duas cartas.
+  - "Deslize a bomba at\xE9 os cristais: ela quebra v\xE1rios de uma vez."
+  - "Nos AJUSTES d\xE1 para lan\xE7ar a bomba com um toque."
+  - 'Descansar fecha o dia: as lascas vermelhas compram melhorias para sempre.'
+  - Com a barra do andar cheia, o DESCER leva ao andar seguinte.
+  - No andar 25 a bomba passa a sair sozinha.
+  - "No andar 30 o jogo come\xE7a a comprar as melhorias por voc\xEA."
+  - 'Volte depois: o COLETAR junta o que foi minerado com o jogo fechado.'
+  - "Os golpes cr\xEDticos d\xE3o muito mais dano."
+  - Cada bioma novo traz uma caverna e uma cor de cristal.
+  versionFormat: v{0}

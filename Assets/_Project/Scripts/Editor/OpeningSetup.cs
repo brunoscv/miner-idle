@@ -1,5 +1,6 @@
 using MinersIdle.Game;
 using MinersIdle.UI;
+using TMPro;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -24,6 +25,38 @@ namespace MinersIdle.EditorTools
         const int DefaultScreen = 1;
 
         const string OpeningName = "Opening";
+        const string TextsPath = "Assets/_Project/Data/OpeningTexts.asset";
+        const string LoadingName = "Loading";
+        /// <summary>A abertura fica por cima de tudo (a da Bootstrap atravessa a troca de cena, D-436).</summary>
+        const int BootSortingOrder = 1000, PreviewSortingOrder = 1000;
+
+        static readonly string[] Steps =
+        {
+            "Abrindo a mina…", "Lendo o save…", "Contando o que o estagiário minerou…", "Preparando a mina…",
+        };
+
+        /// <summary>D-437: as dicas (uma por abertura). Primeira lista; o Bruno corta e muda no asset.</summary>
+        static readonly string[] Tips =
+        {
+            "Toque na barra do andar para ver os marcos.",
+            "O estagiário continua minerando com o jogo fechado.",
+            "Os cristais grandes contam mais na barra do andar.",
+            "O cristal raro abre a escolha entre duas cartas.",
+            "Deslize a bomba até os cristais: ela quebra vários de uma vez.",
+            "Nos AJUSTES dá para lançar a bomba com um toque.",
+            "Descansar fecha o dia: as lascas vermelhas compram melhorias para sempre.",
+            "Com a barra do andar cheia, o DESCER leva ao andar seguinte.",
+            "No andar 25 a bomba passa a sair sozinha.",
+            "No andar 30 o jogo começa a comprar as melhorias por você.",
+            "Volte depois: o COLETAR junta o que foi minerado com o jogo fechado.",
+            "Os golpes críticos dão muito mais dano.",
+            "Cada bioma novo traz uma caverna e uma cor de cristal.",
+        };
+
+        static readonly Color ShadeColor = new Color(0f, 0f, 0f, 0.55f);
+        static readonly Color StepColor = new Color32(0xF5, 0xF7, 0xF8, 0xFF);
+        static readonly Color TipColor = new Color32(0xE8, 0xD9, 0xB8, 0xFF);
+        static readonly Color VersionColor = new Color32(0xB8, 0xA8, 0x88, 0xFF);
         const string DebugButtonName = "Opening";
 
         static bool HasArt()
@@ -67,12 +100,16 @@ namespace MinersIdle.EditorTools
             var bootstrap = Object.FindAnyObjectByType<GameBootstrap>();
             if (bootstrap == null) return true;
             var existing = Object.FindAnyObjectByType<OpeningScreens>(FindObjectsInactive.Include);
+            var texts = EnsureTexts();
             if (existing != null)
             {
-                if (EnsureDefaultScreen(existing))
+                bool changed = EnsureDefaultScreen(existing);
+                changed |= EnsureBootTiming(existing, BootSortingOrder);
+                changed |= EnsureLoading(existing, texts);
+                if (changed)
                 {
                     EditorSceneManager.SaveScene(scene);
-                    Debug.Log($"[Setup] Abertura: a tela de início de fábrica é a {DefaultScreen + 1} (D-434).");
+                    Debug.Log($"[Setup] Abertura da Bootstrap atualizada: a tela {DefaultScreen + 1} (D-434) e a barra (D-436).");
                 }
                 return true;
             }
@@ -80,7 +117,8 @@ namespace MinersIdle.EditorTools
             var oldSplash = GameObject.Find("Splash");
             if (oldSplash != null) Object.DestroyImmediate(oldSplash);
 
-            var opening = Build(previewOnly: false, sortingOrder: 100);
+            var opening = Build(previewOnly: false, sortingOrder: BootSortingOrder);
+            EnsureLoading(opening, texts);
             GrayboxSetup.SetReferences(bootstrap, ("opening", opening), ("splash", null));
             EditorSceneManager.SaveScene(scene);
             Debug.Log("[Setup] Abertura nova na cena Bootstrap: logo do estúdio no preto e a tela de início (M10b).");
@@ -97,11 +135,13 @@ namespace MinersIdle.EditorTools
             var opening = Object.FindAnyObjectByType<OpeningScreens>(FindObjectsInactive.Include);
             if (opening == null)
             {
-                opening = Build(previewOnly: true, sortingOrder: 500);
+                opening = Build(previewOnly: true, sortingOrder: PreviewSortingOrder);
                 Debug.Log("[Setup] Abertura: cópia escondida na cena Game para o DBG (M10b).");
                 changed = true;
             }
             changed |= EnsureDefaultScreen(opening);
+            changed |= EnsureBootTiming(opening, PreviewSortingOrder);
+            changed |= EnsureLoading(opening, EnsureTexts());
 
             var debugPanel = Object.FindAnyObjectByType<DebugPanel>(FindObjectsInactive.Include);
             var grid = debugPanel != null ? debugPanel.transform.Find("Content/Buttons") : null;
@@ -112,6 +152,125 @@ namespace MinersIdle.EditorTools
             GrayboxSetup.SetReferences(debug, ("button", button), ("opening", opening));
             Debug.Log("[Setup] Painel de debug: botão \"Abertura\" (as 3 telas de início, M10b).");
             return true;
+        }
+
+        /// <summary>Os textos da tela de início (D-437), criados uma vez; depois, o que o Bruno mudar no asset fica.</summary>
+        static OpeningTexts EnsureTexts()
+        {
+            var texts = AssetDatabase.LoadAssetAtPath<OpeningTexts>(TextsPath);
+            if (texts != null) return texts;
+            texts = ScriptableObject.CreateInstance<OpeningTexts>();
+            texts.SetFromSetup(Steps, Tips, "v{0}");
+            AssetDatabase.CreateAsset(texts, TextsPath);
+            AssetDatabase.SaveAssets();
+            Debug.Log($"[Setup] Abertura: textos dos passos e {Tips.Length} dicas em {TextsPath} (D-437).");
+            return texts;
+        }
+
+        /// <summary>D-436: a tela de início fica ~1 s no mínimo (P4) e a abertura vai por cima de tudo.</summary>
+        static bool EnsureBootTiming(OpeningScreens opening, int sortingOrder)
+        {
+            bool changed = false;
+            var so = new SerializedObject(opening);
+            var title = so.FindProperty("titleSeconds");
+            if (!Mathf.Approximately(title.floatValue, 1f))
+            {
+                title.floatValue = 1f;
+                so.ApplyModifiedPropertiesWithoutUndo();
+                changed = true;
+            }
+            var canvas = opening.GetComponent<Canvas>();
+            if (canvas != null && canvas.sortingOrder != sortingOrder)
+            {
+                canvas.sortingOrder = sortingOrder;
+                changed = true;
+            }
+            return changed;
+        }
+
+        /// <summary>
+        /// A barra de carregamento (D-436…D-438), embaixo da tela de início: uma faixa escura para ler, o passo, a barra
+        /// de madeira, a dica e a versão no canto. Fica abaixo do preto da logo (que a cobre no começo).
+        /// </summary>
+        static bool EnsureLoading(OpeningScreens opening, OpeningTexts texts)
+        {
+            var screens = new SerializedObject(opening).FindProperty("screens").objectReferenceValue as GameObject;
+            if (screens == null || screens.transform.Find(LoadingName) != null) return false;
+            var font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(UiSkinSetup.GameFontPath);
+            var numbers = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(UiSkinSetup.NumbersFontPath);
+
+            var loading = new GameObject(LoadingName, typeof(RectTransform));
+            loading.transform.SetParent(screens.transform, false);
+            var loadingRect = (RectTransform)loading.transform;
+            loadingRect.anchorMin = Vector2.zero;
+            loadingRect.anchorMax = Vector2.one;
+            loadingRect.offsetMin = loadingRect.offsetMax = Vector2.zero;
+            var studio = screens.transform.Find("Studio");
+            if (studio != null) loading.transform.SetSiblingIndex(studio.GetSiblingIndex()); // abaixo do preto da logo
+
+            var shade = NewImage("Shade", loading.transform, ShadeColor, raycast: false);
+            Bottom(shade.rectTransform, 0f, 0f, 1f, 80f, stretch: true);
+
+            var step = NewText("Step", loading.transform, font, 8f, StepColor, TextAlignmentOptions.Center);
+            Bottom(step.rectTransform, 0f, 58f, 240f, 12f);
+
+            var frame = NewImage("Frame", loading.transform, Color.white, raycast: false);
+            frame.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(UiSkinSetup.WoodFolder + "/bars/bar_frame_large.png");
+            frame.type = Image.Type.Sliced;
+            Bottom(frame.rectTransform, 0f, 38f, 200f, 16f);
+            var fillArea = new GameObject("FillArea", typeof(RectTransform));
+            fillArea.transform.SetParent(frame.transform, false);
+            var areaRect = (RectTransform)fillArea.transform;
+            areaRect.anchorMin = Vector2.zero;
+            areaRect.anchorMax = Vector2.one;
+            areaRect.offsetMin = new Vector2(3f, 3f);
+            areaRect.offsetMax = new Vector2(-3f, -3f);
+            var fill = NewImage("Fill", fillArea.transform, Color.white, raycast: false);
+            fill.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(UiSkinSetup.WoodFolder + "/bars/bar_fill_xp_large.png");
+            fill.type = Image.Type.Sliced;
+            fill.rectTransform.anchorMax = new Vector2(0f, 1f); // o OpeningBar abre conforme carrega
+
+            var tip = NewText("Tip", loading.transform, font, 7f, TipColor, TextAlignmentOptions.Top);
+            tip.textWrappingMode = TextWrappingModes.Normal;
+            Bottom(tip.rectTransform, 0f, 10f, 236f, 24f);
+
+            var version = NewText("Version", loading.transform, numbers != null ? numbers : font, 5f, VersionColor,
+                                  TextAlignmentOptions.BottomRight);
+            var versionRect = version.rectTransform;
+            versionRect.anchorMin = versionRect.anchorMax = versionRect.pivot = new Vector2(1f, 0f);
+            versionRect.anchoredPosition = new Vector2(-4f, 2f);
+            versionRect.sizeDelta = new Vector2(80f, 8f);
+
+            var bar = loading.AddComponent<OpeningBar>();
+            GrayboxSetup.SetReferences(bar, ("opening", opening), ("texts", texts), ("fill", fill.rectTransform),
+                                       ("step", step), ("tip", tip), ("version", version));
+            Debug.Log("[Setup] Abertura: a barra de carregamento embaixo, com o passo, a dica e a versão (M10b E2).");
+            return true;
+        }
+
+        /// <summary>Um retângulo preso embaixo, centrado (ou esticado na largura).</summary>
+        static void Bottom(RectTransform rect, float x, float y, float width, float height, bool stretch = false)
+        {
+            rect.anchorMin = new Vector2(stretch ? 0f : 0.5f, 0f);
+            rect.anchorMax = new Vector2(stretch ? 1f : 0.5f, 0f);
+            rect.pivot = new Vector2(0.5f, 0f);
+            rect.anchoredPosition = new Vector2(x, y);
+            rect.sizeDelta = new Vector2(stretch ? 0f : width, height);
+        }
+
+        static TMP_Text NewText(string name, Transform parent, TMP_FontAsset font, float size, Color color,
+                                TextAlignmentOptions alignment)
+        {
+            var go = new GameObject(name, typeof(RectTransform), typeof(TextMeshProUGUI));
+            go.transform.SetParent(parent, false);
+            var text = go.GetComponent<TextMeshProUGUI>();
+            if (font != null) text.font = font;
+            text.fontSize = size;
+            text.color = color;
+            text.alignment = alignment;
+            text.raycastTarget = false;
+            text.textWrappingMode = TextWrappingModes.NoWrap;
+            return text;
         }
 
         /// <summary>A tela de início de fábrica (D-434) no componente e só ela ligada. Devolve se mudou.</summary>

@@ -15,6 +15,9 @@ namespace MinersIdle.Game
     /// <see cref="splashSeconds"/> e some num esmaecer antes do jogo aparecer.
     /// M10b (2026-12-11): a abertura nova (<see cref="OpeningScreens"/>: a logo do estúdio no preto e a tela de início)
     /// toma o lugar da arte única quando está na cena.
+    /// M10b E2 (D-436): com a abertura, a barra segue os passos de verdade: a cena Game carregando por trás (até 70%), a
+    /// troca de cena com o save e os AJUSTES, o offline (se houve) e um quadro para a mina se montar. A abertura atravessa
+    /// a troca de cena (<c>DontDestroyOnLoad</c>) e só sai com o jogo pronto.
     /// </summary>
     public class GameBootstrap : MonoBehaviour
     {
@@ -48,15 +51,13 @@ namespace MinersIdle.Game
         IEnumerator LoadGame()
         {
             var load = SceneManager.LoadSceneAsync(GameSceneName);
-            load.completed += _ => HandOverSave();
             if (opening != null)
             {
-                // A cena carrega por trás da abertura; entra quando a tela de início ficou o mínimo e esmaeceu.
-                load.allowSceneActivation = false;
-                yield return opening.RunBoot(() => load.progress >= 0.9f);
-                load.allowSceneActivation = true;
+                yield return LoadWithOpening(load);
                 yield break;
             }
+            load.completed += _ => HandOverSave();
+            load.completed += _ => Destroy(gameObject);
             if (splash == null) yield break;
 
             // A cena carrega por trás da arte; só entra quando a arte já ficou o tempo mínimo e esmaeceu.
@@ -71,6 +72,50 @@ namespace MinersIdle.Game
             }
             splash.alpha = 0f;
             load.allowSceneActivation = true;
+        }
+
+        /// <summary>
+        /// M10b E2 (D-436): a barra de verdade. Até 70%, a cena Game carregando (o Unity para em 0,9 até poder entrar);
+        /// a troca de cena só acontece com a tela de início à vista (a logo do estúdio fica limpa); depois o save, o offline
+        /// e um quadro para a mina se montar. A abertura esmaece sozinha quando a barra enche.
+        /// </summary>
+        IEnumerator LoadWithOpening(AsyncOperation load)
+        {
+            const float SceneShare = 0.7f, SaveShare = 0.85f, OfflineShare = 0.95f;
+
+            DontDestroyOnLoad(opening.gameObject); // atravessa a troca de cena
+            load.allowSceneActivation = false;
+            bool ready = false, swapped = false;
+            load.completed += _ =>
+            {
+                HandOverSave();
+                swapped = true;
+            };
+            opening.StartBoot(() => ready);
+
+            while (load.progress < 0.9f)
+            {
+                opening.SetProgress(SceneShare * load.progress / 0.9f, OpeningScreens.StepOpenScene);
+                yield return null;
+            }
+            opening.SetProgress(SceneShare, OpeningScreens.StepOpenScene);
+            while (!opening.IsTitleShown) yield return null;
+
+            opening.SetProgress(SaveShare, OpeningScreens.StepReadSave);
+            yield return null; // o texto do passo aparece antes do tranco da troca
+            load.allowSceneActivation = true;
+            while (!swapped) yield return null;
+
+            var runner = FindAnyObjectByType<MiningRunner>();
+            if (runner != null && runner.Simulation != null && runner.Simulation.PendingOffline.HasShards)
+                opening.SetProgress(OfflineShare, OpeningScreens.StepOffline);
+            yield return null; // o Start da cena Game (a mina se monta)
+            opening.SetProgress(1f, OpeningScreens.StepPrepare);
+            ready = true;
+
+            while (opening != null && opening.IsPlaying) yield return null;
+            if (opening != null) Destroy(opening.gameObject);
+            Destroy(gameObject);
         }
 
         void HandOverSave()
@@ -89,8 +134,6 @@ namespace MinersIdle.Game
                                new CalculationStore(new FileSaveStore(Application.persistentDataPath, CalculationStore.FileName)));
             else
                 Debug.LogError("[Bootstrap] A cena Game não tem MiningRunner: o jogo vai rodar sem save.");
-
-            Destroy(gameObject);
         }
     }
 }

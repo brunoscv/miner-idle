@@ -613,6 +613,10 @@ Plano do [M10a](Marco%2010a%20-%20Som%20e%20musica.md) aprovado pelo Bruno com a
 | ID | Decisão | Base |
 |---|---|---|
 | **D-434** | **A abertura (P1 do M10b):** o estúdio é o **Allumia Studio**; a abertura começa com a logo dele, branca sobre fundo preto, e depois revela a tela de início com a arte do jogo (no lugar da `Splash.jpg`). O Bruno mandou 3 telas de início; a de fábrica é a **2** (o anão no carrinho, com "Idle Mining RPG"). As outras duas ficam no DBG → "Abertura" para comparar. | M10b, D-425 |
+| **D-436** | **A barra de carregamento é de verdade (P4 do M10b):** cada passo real empurra a barra (a cena Game até 70%, o save, o offline quando houve, a mina se montando), com o passo escrito em cima ("Abrindo a mina…"). A barra anda numa velocidade máxima (do vazio ao cheio em 1 s, para nada pular) e a tela de início fica no mínimo ~1 s, sem espera inventada. A abertura atravessa a troca de cena e só sai com o jogo pronto. | M10b, D-434 |
+| **D-437** | **O resto da tela de início (P5, P6):** sem "Toque para começar" (o jogo entra direto); uma **dica** sorteada por abertura (13 na primeira lista, em dados, `Data/OpeningTexts`, para o Bruno cortar e mudar) e a **versão** pequena no canto. | M10b |
+| **D-438** | **A barra fica embaixo** (sobre os trilhos da tela 2), numa faixa escura para ler, com a dica logo abaixo; não cobre o anão nem o nome. A moldura é a barra de madeira do kit (a mesma do raro e do anúncio). | M10b |
+| **D-439** | **Sem mockup antes (E0):** a arte de fundo já existe (as 3 telas do Bruno); a tela é montada direto no jogo e vista pelo DBG → "Abertura", que mostra a barra passando pelos 4 passos. | M10b |
 | **D-435** | **O volume de cada som é nosso (M10a):** cada efeito tem o seu volume no catálogo, acertado por nós ouvindo junto (o crítico e a bomba bem baixos, abaixo da quebra do cristal); o jogador só tem os dois deslizadores da D-428 (Efeitos e Música), sem um por som. | M10a, D-428 |
 
 ## 2. Aguardando aprovação do Bruno (ordenadas pelo que bloqueiam)

@@ -142,10 +142,10 @@ README, Direção de Arte e Assets (a abertura e o ícone), `CREDITS.md` se entr
 
 | Etapa | Estado | Data |
 |---|---|---|
-| Plano | 🔶 aguardando o Bruno (P1…P8) | 2026-12-06 |
-| E0 | — | — |
+| Plano | 🔶 P1 (D-434), P4–P6 (D-436…D-438) e E0 (D-439) respondidas; faltam P2, P3, P7, P8 | 2026-12-11 |
+| E0 | ➖ dispensada (D-439): montada direto no jogo, vista no DBG → "Abertura" | 2026-12-11 |
 | E1 | 🔶 adiantada, falta o teste do Bruno: o Bruno mandou a logo do **Allumia Studio** (responde a P1) e 3 telas de início (`ArtSource/logo/`); a Bootstrap abre com a logo branca no preto (esmaecer, ~1,5 s) e revela a tela de início (a **2** de fábrica, D-434), que esmaece quando o jogo carregou; a `Splash.jpg` saiu da cena. DBG → "Abertura N/3" toca a abertura por cima do jogo com cada tela (para o Apellon ver). Falta da E1: a cor de fundo do começo no Android | 2026-12-11 |
-| E2 | — | — |
+| E2 | 🔶 feita, falta o teste do Bruno: a barra de verdade (D-436) embaixo (D-438), com o passo, a dica sorteada e a versão (D-437); textos em `Data/OpeningTexts`; a abertura atravessa a troca de cena e o save e o offline acontecem antes dela sair. DBG → "Abertura" mostra a barra andando pelos 4 passos | 2026-12-11 |
 | E3 | — | — |
 | E4 | — | — |
 | E5 | — | — |
