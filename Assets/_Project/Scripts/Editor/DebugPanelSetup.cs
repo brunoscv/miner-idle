@@ -234,7 +234,18 @@ namespace MinersIdle.EditorTools
             (BonusMenuName, "Bonus", "Bônus", BonusMenuHeight, System.Array.Empty<string>()),
             // E os da Bomba (M9g, BombSetup): 2 fileiras de botões.
             (BombMenuName, "Bomb", "Bomba", 48f, System.Array.Empty<string>()),
+            // E os do Som (M10a E1, SoundSetup): a opção de agora no alto e um botão por som.
+            (SoundsMenuName, "Sounds", "Som", SoundsMenuHeight, System.Array.Empty<string>()),
         };
+
+        internal const string SoundsMenuName = "SoundsMenu";
+
+        /// <summary>
+        /// O menu Som (M10a E1): a opção de agora no alto (<see cref="SoundsTextHeight"/>) e 7 fileiras de botões (os 19
+        /// sons, o "Tocar de novo" e o Fechar).
+        /// </summary>
+        internal const float SoundsMenuHeight = 166f;
+        internal const float SoundsTextHeight = 26f;
 
         internal const string BombMenuName = "BombMenu";
 
@@ -267,7 +278,10 @@ namespace MinersIdle.EditorTools
 
         /// <summary>A ordem dos botões que ficam no DBG.</summary>
         static readonly string[] MainButtons =
-            { "Speed1", "Speed5", "Speed20", "Camera", "Shop", "Effects", "Cave", "Calc", "Day", "Intern", "Offline", "Bonus", "Bomb" };
+        {
+            "Speed1", "Speed5", "Speed20", "Camera", "Shop", "Effects", "Cave", "Calc", "Day", "Intern", "Offline", "Bonus", "Bomb",
+            "Sounds", "Opening",
+        };
 
         /// <summary>Altura da faixa do nível e custo das melhorias, no alto da Loja.</summary>
         const float ShopUpgradesHeight = 34f;
@@ -308,6 +322,7 @@ namespace MinersIdle.EditorTools
                 {
                     menu = CreateMenu(panel, name, height,
                                       name == "ShopMenu" ? ShopUpgradesHeight : name == CalcMenuName ? CalcTextHeight
+                                      : name == SoundsMenuName ? SoundsTextHeight
                                       : name == DayMenuName || name == InternMenuName || name == OfflineMenuName || name == BonusMenuName
                                           ? DayTextHeight : 0f);
                     var open = CreateButton(grid, buttonName, label);

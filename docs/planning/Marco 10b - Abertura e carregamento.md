@@ -144,7 +144,7 @@ README, Direção de Arte e Assets (a abertura e o ícone), `CREDITS.md` se entr
 |---|---|---|
 | Plano | 🔶 aguardando o Bruno (P1…P8) | 2026-12-06 |
 | E0 | — | — |
-| E1 | — | — |
+| E1 | 🔶 adiantada, falta o teste do Bruno: o Bruno mandou a logo do **Allumia Studio** (responde a P1) e 3 telas de início (`ArtSource/logo/`); a Bootstrap abre com a logo branca no preto (esmaecer, ~1,5 s) e revela a tela de início (a **2** de fábrica, D-434), que esmaece quando o jogo carregou; a `Splash.jpg` saiu da cena. DBG → "Abertura N/3" toca a abertura por cima do jogo com cada tela (para o Apellon ver). Falta da E1: a cor de fundo do começo no Android | 2026-12-11 |
 | E2 | — | — |
 | E3 | — | — |
 | E4 | — | — |

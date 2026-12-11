@@ -48,3 +48,18 @@ Todo asset de terceiros usado no jogo, com autor, origem e licença. Os packs cu
 | Arte de 23/11 do M9m (D-379): o anão (`miner_sheet`, 18 quadros de 36×48), as 8 bombas (`icon_bomb_1…8`), os ícones das lascas (`icon_crystal_2`, `icon_crystal_red_2`), os cristais com o chãozinho (`crystals_v8_ground`), o tier 2 (`crystal_tier2`), a parede da descida (`crystal_wall`), o chão e a parede dos andares 1–10 (`ground_01_set`) e a noite do descanso (`rest_screen`) | Apellon (SVGs em `ArtSource/`, convertidos pelo `tools/art/svg_to_png.py`) | `Assets/_Project/Art/Character`, `Art/UI`, `Art/UI/Bomb`, `Art/Crystals`, `Art/Tile/Ground` |
 | Folhas geradas da arte do Apellon no M9m: `bombs.png` (com a sombra do `icon_bomb` antigo) e `bombs_flight.png`, o raro dourado com terra (`crystal_v8_ground_rare`), o tier 2 e a parede nas 5 cores (`crystal_tier2_colors`, `crystal_wall_colors`) | derivadas do Apellon por troca de paleta no projeto (D-380, D-381, D-386, D-388) | `Assets/_Project/Art/UI`, `Assets/_Project/Art/Crystals` |
 | Esteio de madeira (`mine_wood`, D-91; `mine_wood_lamp` nos esteios com lampião, D-102), tiles de pedra, buraco e transição, e os chãos das 10 cavernas derivados deles por troca de paleta (`Art/Tile/Biomes`, D-102) | Apellon | `Assets/_Project/Art/Corridor`, `Assets/_Project/Art/Tile` |
+| Abertura (M10b): a logo do Allumia Studio (`studio_logo`) e as 3 telas de início (`title_1`…`title_3`) | Bruno Carvalho (originais em `ArtSource/logo/`) | `Assets/_Project/Art/Opening` |
+
+## Áudio
+
+Todos CC0 (D-429): uso comercial livre, sem crédito obrigatório (créditos apreciados). Só os arquivos que o jogo usa ficam em `Assets/_Vendor/Audio`, com a licença do pacote ao lado; os pacotes inteiros ficam em `ArtSource/audio/`. Baixados pelo Bruno em 2026-12-11.
+
+| Asset | Autor | Origem | Licença | No projeto |
+|---|---|---|---|---|
+| Impact Sounds 1.0 (golpe, quebra, crítico, tier 2/3, parede) | Kenney | https://kenney.nl/assets/impact-sounds | CC0 (`License.txt` junto) | `Assets/_Vendor/Audio/KenneyImpact` |
+| Interface Sounds (botões, janelas, carta, bomba pronta, sem saldo) | Kenney | https://kenney.nl/assets/interface-sounds | CC0 (`License.txt` junto) | `Assets/_Vendor/Audio/KenneyInterface` |
+| RPG Audio (moedas, COLETAR, porta do descanso, lançar) | Kenney | https://kenney.nl/assets/rpg-audio | CC0 (`License.txt` junto) | `Assets/_Vendor/Audio/KenneyRpg` |
+| The Essential Retro Video Game Sound Effects Collection [512 sounds] (moedas, fanfarras, quedas, explosões, menus) | Juhani Junkala (no OpenGameArt pelo SubspaceAudio) | https://opengameart.org/content/512-sound-effects-8-bit-style | CC0 (`INFO.txt` junto) | `Assets/_Vendor/Audio/Juhani512` |
+| Chiptune Medieval: Minstrel Dance (música da mina, biomas 1–3; entra na E3 do M10a) | RandomMind | https://opengameart.org/content/chiptune-medieval-minstrel-dance | CC0 | `ArtSource/audio/` (ainda fora do jogo) |
+| Chiptune Medieval: The Old Tower Inn (música do descanso; E3 do M10a) | RandomMind | https://opengameart.org/content/chiptune-medieval-the-old-tower-inn | CC0 | `ArtSource/audio/` (ainda fora do jogo) |
+| Digital Bananas (música da abertura, M10b) | Locomule | https://opengameart.org/content/digital-bananas | GPL 3.0 **ou** CC0, à escolha: usamos o CC0 | `ArtSource/audio/` (ainda fora do jogo) |

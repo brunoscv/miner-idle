@@ -593,6 +593,27 @@ Com o GDD v8.4 inteiro no jogo, o Bruno organiza o trabalho em três frentes, qu
 |---|---|---|
 | **D-425** | **Três frentes em paralelo (Bruno, 2026-12-06):** (1) **testar tudo o que foi implementado e melhorar**: a [Bateria de testes do v8.4](Bateria%20de%20testes%20do%20v8.4.md) e as correções da lista que o Bruno manda; (2) **a trilha sonora**: a música dos biomas, os sons das ações e os efeitos ([Lista de sons](Lista%20de%20sons.md)); (3) **a apresentação**: o splash (a arte do jogo e a do estúdio; a do Unity só se for obrigatória), a tela de carregamento com barra (no estilo do Clash of Clans) e a usabilidade, as coisas fora do gameplay que fazem o jogo ser bonito. Cada frente ganha plano de marco antes do código, como sempre; a regra de "um marco só começa quando o anterior foi aprovado" passa a valer **dentro de cada frente**. Quando a frente 1 trouxer correções, elas vêm primeiro (o APK do v8.4 sai dela). | D-298, D-347 |
 
+### 1.28 Marco 10a — som e música, em 2026-12-11
+
+Plano do [M10a](Marco%2010a%20-%20Som%20e%20musica.md) aprovado pelo Bruno com as oito recomendações ("aprovo as 8").
+
+| ID | Decisão | Base |
+|---|---|---|
+| **D-426** | **A música por grupo de biomas (P1):** 4 faixas do mesmo autor, uma por grupo: biomas **1–3** (alegre, a mina de todo dia), **4–6** (mais misteriosa), **7–8** (mais tensa) e **9–10** (épica), mais a faixa do **descanso**. A música fica no dado de cada bioma, para chegar às 10 depois sem mexer em código. | M10a, D-425 |
+| **D-427** | **A troca da música (P2):** troca suave de 1,5 s na transição de andar, só quando o grupo muda; dentro do grupo não reinicia. No descanso entra a faixa calma; na volta, a do bioma. Nas janelas (loja, AJUSTES, cartas) a música só abaixa um pouco, sem parar. | M10a |
+| **D-428** | **Os volumes nos AJUSTES (P3):** dois deslizadores, "Efeitos" (o de hoje, 80%) e "Música" (novo, 60% de fábrica), os dois de 5% em 5%. O `settings.json` passa à versão 3; o arquivo antigo ganha o padrão sem perder nada. | M10a, D-198 |
+| **D-429** | **As licenças do áudio (P4):** CC0 de preferência; CC-BY só se o som valer muito (aí entra a linha "Créditos" nos AJUSTES); Pixabay só para o que não achar em outro lugar, fora do git (D-65). Nunca NC, GPL ou feito por IA. Cada arquivo com link, autor, licença e data no `CREDITS.md`. | M10a, D-65 |
+| **D-430** | **O golpe rápido (P5):** até 4 variações do golpe, sorteadas, com a altura variando de leve; acima de 6 golpes por segundo, toca um golpe sim, outro não. O crítico e a quebra tocam sempre. Mesma ideia da D-346. | M10a, D-346 |
+| **D-431** | **A compra automática e a lasca (P6):** a compra automática toca o som da compra, mais baixo (D-417); a lasca voando começa sem som e só ganha som se fizer falta. | M10a, D-417 |
+| **D-432** | **O COLETAR e o resumo do dia (P7):** o COLETAR toca a cascata de moedas por cima da música do bioma; o resumo do dia fica com a música do descanso. Sem música nova para essas telas. | M10a |
+| **D-433** | **Quem escolhe os sons (P8):** o Bruno, ouvindo, a partir da [Lista de sons](Lista%20de%20sons.md) baixada em `ArtSource/Audio/<pacote>/`; pode mandar mais de um arquivo por som (as variações). Eu importo, ligo e registro a licença; na dúvida entre dois, os dois ficam no DBG → Som para comparar no jogo. | M10a |
+
+### 1.29 Marco 10b — abertura, em 2026-12-11
+
+| ID | Decisão | Base |
+|---|---|---|
+| **D-434** | **A abertura (P1 do M10b):** o estúdio é o **Allumia Studio**; a abertura começa com a logo dele, branca sobre fundo preto, e depois revela a tela de início com a arte do jogo (no lugar da `Splash.jpg`). O Bruno mandou 3 telas de início; a de fábrica é a **2** (o anão no carrinho, com "Idle Mining RPG"). As outras duas ficam no DBG → "Abertura" para comparar. | M10b, D-425 |
+
 ## 2. Aguardando aprovação do Bruno (ordenadas pelo que bloqueiam)
 
 Legenda: **Bloq.** = bloqueia a partir de qual marco · **Rec.** = recomendação.

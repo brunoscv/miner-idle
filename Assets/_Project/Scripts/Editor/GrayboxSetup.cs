@@ -166,6 +166,8 @@ namespace MinersIdle.EditorTools
             changed |= CrystalTierSetup.EnsureInScene(); // M9p E1: DBG → Andar → Tier 2, Tier 3 e Tiers: sim (D-349)
             changed |= AutoBuySetup.EnsureInScene(); // M9q E1: DBG → Loja → Auto: liberar e a vez da compra automática
             changed |= AutomationScreenSetup.EnsureInScene(); // M9q E2: o aviso do COLETAR, o AUTO da bomba e o Descanso no Boost
+            changed |= SoundSetup.EnsureInScene(); // M10a E1: os sons de verdade (catálogo) e o DBG → Som
+            changed |= OpeningSetup.EnsureInScene(); // M10b: a cópia da abertura e o DBG → "Abertura" (as 3 telas de início)
             changed |= BombV84Setup.EnsureInScene(); // M9n E2: "Bomba liberada!", a loja trancada até o 5/50 e o DBG → Bomba
             changed |= RareAdsV84Setup.EnsureInScene(); // M9o E2: a ampulheta, a janela que fecha, os temas do Boost, o Descansar ×2
 

@@ -13,6 +13,8 @@ namespace MinersIdle.Game
     ///
     /// Splash (2026-10-22): enquanto a cena Game carrega, a arte de abertura fica na tela por pelo menos
     /// <see cref="splashSeconds"/> e some num esmaecer antes do jogo aparecer.
+    /// M10b (2026-12-11): a abertura nova (<see cref="OpeningScreens"/>: a logo do estúdio no preto e a tela de início)
+    /// toma o lugar da arte única quando está na cena.
     /// </summary>
     public class GameBootstrap : MonoBehaviour
     {
@@ -26,6 +28,8 @@ namespace MinersIdle.Game
         [Tooltip("Tempo mínimo da arte de abertura na tela, em segundos.")]
         [SerializeField] float splashSeconds = 2f;
         [SerializeField] float splashFadeSeconds = 0.3f;
+        [Tooltip("M10b: a abertura nova (logo do estúdio e tela de início). Com ela, a arte única acima não é usada.")]
+        [SerializeField] OpeningScreens opening;
 
         void Awake()
         {
@@ -45,6 +49,14 @@ namespace MinersIdle.Game
         {
             var load = SceneManager.LoadSceneAsync(GameSceneName);
             load.completed += _ => HandOverSave();
+            if (opening != null)
+            {
+                // A cena carrega por trás da abertura; entra quando a tela de início ficou o mínimo e esmaeceu.
+                load.allowSceneActivation = false;
+                yield return opening.RunBoot(() => load.progress >= 0.9f);
+                load.allowSceneActivation = true;
+                yield break;
+            }
             if (splash == null) yield break;
 
             // A cena carrega por trás da arte; só entra quando a arte já ficou o tempo mínimo e esmaeceu.

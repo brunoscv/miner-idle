@@ -14,6 +14,34 @@ namespace MinersIdle.Presentation
         FloorDown,
         /// <summary>A bomba explodindo (M9g E3, D-316): um "bum" grave com estrondo de terra e o estalo do começo.</summary>
         Explosion,
+
+        // M10a: os sons novos (itens 8–20 da Lista de sons). Até a E2 ligar cada um no evento dele, só o DBG → Som toca;
+        // sem arquivo no catálogo, tocam um bipe neutro. Não reordenar: o catálogo e o DBG seguem a ordem do enum.
+
+        /// <summary>A quebra de um cristal tier 2 ou 3 (maior e mais cheia que a <see cref="Break"/>).</summary>
+        TierBreak,
+        /// <summary>A bomba saindo (o deslizar ou o toque).</summary>
+        BombThrow,
+        /// <summary>A bomba termina de carregar.</summary>
+        BombReady,
+        /// <summary>A parede da descida desabando.</summary>
+        WallBreak,
+        /// <summary>O toque num botão.</summary>
+        Button,
+        /// <summary>Uma janela abrindo (loja, AJUSTES, marcos, cartas).</summary>
+        WindowOpen,
+        /// <summary>Uma janela fechando.</summary>
+        WindowClose,
+        /// <summary>A carta do raro escolhida.</summary>
+        CardPick,
+        /// <summary>A placa "Liberou: …" na primeira chegada a um marco.</summary>
+        MilestoneUnlocked,
+        /// <summary>O COLETAR da volta (a cascata de moedas).</summary>
+        Collect,
+        /// <summary>O anão indo descansar.</summary>
+        Rest,
+        /// <summary>Uma compra sem saldo ou um item trancado.</summary>
+        Denied,
     }
 
     /// <summary>
@@ -122,8 +150,9 @@ namespace MinersIdle.Presentation
                         new Note(0f, 0.4f, Wave.Triangle, 110f, 34f, 0.55f),
                         new Note(0f, 0.22f, Wave.Square, 72f, 38f, 0.08f),
                     };
-                default:
-                    throw new ArgumentOutOfRangeException(nameof(sfx), sfx, null);
+                default: // M10a: os sons novos sem bipe próprio (o arquivo vem do catálogo); um "blip" neutro e curto
+                    if (sfx < 0 || (int)sfx >= Count) throw new ArgumentOutOfRangeException(nameof(sfx), sfx, null);
+                    return new[] { new Note(0f, 0.06f, Wave.Square, 880f, 880f, 0.25f) };
             }
         }
 

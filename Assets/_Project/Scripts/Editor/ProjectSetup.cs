@@ -1163,6 +1163,8 @@ namespace MinersIdle.EditorTools
         /// </summary>
         static void EnsureSplash()
         {
+            // M10b (2026-12-11): com a arte da abertura nova (logo do estúdio e telas de início), ela toma o lugar desta.
+            if (OpeningSetup.EnsureBootstrap(BootstrapScenePath)) return;
             if (!File.Exists(SplashPath)) return;
 
             PlayerSettings.SplashScreen.show = false;

@@ -107,6 +107,9 @@ namespace MinersIdle.UI
         [Tooltip("DBG → Bomba (M9g): Encher, Lançar, Próxima bomba, Automática e o Estilo da faixa (A+C ou C).")]
         [SerializeField] Button bombButton;
         [SerializeField] DebugMenu bombMenu;
+        [Tooltip("DBG → Som (M10a E1): ouvir cada som e trocar a opção durante o Play.")]
+        [SerializeField] Button soundsButton;
+        [SerializeField] DebugMenu soundsMenu;
 
         readonly object[] _statsArgs = new object[10];
 
@@ -165,6 +168,7 @@ namespace MinersIdle.UI
             if (offlineButton != null) offlineButton.onClick.AddListener(ToggleOffline);
             if (bonusButton != null) bonusButton.onClick.AddListener(ToggleBonus);
             if (bombButton != null) bombButton.onClick.AddListener(ToggleBomb);
+            if (soundsButton != null) soundsButton.onClick.AddListener(ToggleSounds);
         }
 
         void OnDisable()
@@ -203,6 +207,7 @@ namespace MinersIdle.UI
             if (offlineButton != null) offlineButton.onClick.RemoveListener(ToggleOffline);
             if (bonusButton != null) bonusButton.onClick.RemoveListener(ToggleBonus);
             if (bombButton != null) bombButton.onClick.RemoveListener(ToggleBomb);
+            if (soundsButton != null) soundsButton.onClick.RemoveListener(ToggleSounds);
         }
 
         void Update()
@@ -247,6 +252,7 @@ namespace MinersIdle.UI
             if (offlineMenu != null) offlineMenu.Hide();
             if (bonusMenu != null) bonusMenu.Hide();
             if (bombMenu != null) bombMenu.Hide();
+            if (soundsMenu != null) soundsMenu.Hide();
         }
 
         static bool IsMenuOpen(DebugMenu menu) => menu != null && menu.IsOpen;
@@ -260,6 +266,7 @@ namespace MinersIdle.UI
         void ToggleOffline() => ToggleMenu(offlineMenu);
         void ToggleBonus() => ToggleMenu(bonusMenu);
         void ToggleBomb() => ToggleMenu(bombMenu);
+        void ToggleSounds() => ToggleMenu(soundsMenu);
 
         void SetSpeed1() => runner.TimeScale = 1f;
         void SetSpeed5() => runner.TimeScale = 5f;

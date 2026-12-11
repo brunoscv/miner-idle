@@ -1,6 +1,6 @@
 # Marco 10a — Som e música
 
-> Plano de 2026-12-06, **aguardando o Bruno** (P1…P8). É a **frente 2** da D-425 (a trilha sonora), a parte de áudio do
+> Plano de 2026-12-06, **aprovado em 2026-12-11** com as oito recomendações ("aprovo as 8": P1…P8 → D-426…D-433). É a **frente 2** da D-425 (a trilha sonora), a parte de áudio do
 > M10 do [Roadmap](Roadmap.md). Anda junto com a frente 1 (os testes do v8.4) e a frente 3
 > ([M10b — Abertura e carregamento](Marco%2010b%20-%20Abertura%20e%20carregamento.md)). Os sons vêm da
 > [Lista de sons](Lista%20de%20sons.md): áudio de verdade, de bancos gratuitos com licença conferida (Bruno, 2026-12-06).
@@ -48,14 +48,14 @@ a vibração, o DBG "Som" de liga/desliga e os textos.
 
 | # | Pergunta | Recomendação |
 |---|---|---|
-| **P1** | **Uma música por bioma (10) ou menos faixas?** O jogo tem 10 biomas, 10 andares cada (Entrada da mina … Coração do vulcão). Com material gratuito é difícil achar 10 faixas que combinem entre si. | **4 faixas por grupo de biomas**, do mesmo autor: **1–3** (Entrada, Galeria, Veio: alegre, a mina de todo dia), **4–6** (Zona metálica, Câmara, Fenda cristalina: mais misteriosa), **7–8** (Profundidade térmica, Abismo: mais tensa), **9–10** (Núcleo, Coração do vulcão: épica). Mais a do descanso. Como a música fica no bioma (dados), dá para chegar às 10 depois sem mexer em código. |
-| **P2** | **Como a música troca?** | **Troca suave de 1,5 s** na transição de andar, só quando o grupo muda; no descanso, entra a faixa calma; na volta à mina, a do bioma. A música **não reinicia** a cada andar do mesmo grupo. Nas janelas (loja, AJUSTES, cartas) a música só **abaixa um pouco**, sem parar. |
-| **P3** | **O volume da música nos AJUSTES.** | Dois deslizadores: **"Efeitos"** (o de hoje, 80%) e **"Música"** (novo, **60%** de fábrica: a música fica por baixo dos golpes). Os dois de 5% em 5%, como hoje. |
-| **P4** | **Quais licenças aceitar?** | **CC0 de preferência**; **CC-BY** se o som valer muito (aí entra uma linha "Créditos" nos AJUSTES com os nomes, na E4); **Pixabay** só para o que não achar em outro lugar (fora do git, D-65). **Nunca** NC, GPL ou feito por IA. |
-| **P5** | **O golpe chega a 10 por segundo** (Velocidade no máximo): todo golpe toca? | **Até 4 variações do golpe**, sorteadas, com a altura variando de leve (como hoje). Acima de **6 golpes por segundo**, toca **um golpe sim, outro não**, para o som não virar zumbido; o crítico e a quebra tocam sempre. Mesma ideia da D-346 nos efeitos visuais. |
-| **P6** | **A compra automática e a lasca voando** tocam toda vez? | A compra automática toca o som da compra **mais baixo** (D-417). A lasca voando **começa sem som**; entra só se, ouvindo o jogo, fizer falta. |
-| **P7** | **A música no COLETAR e no resumo do dia.** | O COLETAR toca a cascata de moedas por cima da música do bioma; o resumo do dia fica com a música do descanso. Sem música nova para essas telas. |
-| **P8** | **Quem escolhe os sons?** | **Você**, ouvindo: baixe os pacotes da [Lista de sons](Lista%20de%20sons.md) em `ArtSource/Audio/<pacote>/` e me diga o arquivo de cada linha (pode mandar mais de um por som, para as variações). Eu importo, ligo e registro a licença. Na dúvida entre dois, eu ligo os dois no DBG → Som para você comparar no jogo. |
+| **P1** (D-426) | **Uma música por bioma (10) ou menos faixas?** O jogo tem 10 biomas, 10 andares cada (Entrada da mina … Coração do vulcão). Com material gratuito é difícil achar 10 faixas que combinem entre si. | **4 faixas por grupo de biomas**, do mesmo autor: **1–3** (Entrada, Galeria, Veio: alegre, a mina de todo dia), **4–6** (Zona metálica, Câmara, Fenda cristalina: mais misteriosa), **7–8** (Profundidade térmica, Abismo: mais tensa), **9–10** (Núcleo, Coração do vulcão: épica). Mais a do descanso. Como a música fica no bioma (dados), dá para chegar às 10 depois sem mexer em código. |
+| **P2** (D-427) | **Como a música troca?** | **Troca suave de 1,5 s** na transição de andar, só quando o grupo muda; no descanso, entra a faixa calma; na volta à mina, a do bioma. A música **não reinicia** a cada andar do mesmo grupo. Nas janelas (loja, AJUSTES, cartas) a música só **abaixa um pouco**, sem parar. |
+| **P3** (D-428) | **O volume da música nos AJUSTES.** | Dois deslizadores: **"Efeitos"** (o de hoje, 80%) e **"Música"** (novo, **60%** de fábrica: a música fica por baixo dos golpes). Os dois de 5% em 5%, como hoje. |
+| **P4** (D-429) | **Quais licenças aceitar?** | **CC0 de preferência**; **CC-BY** se o som valer muito (aí entra uma linha "Créditos" nos AJUSTES com os nomes, na E4); **Pixabay** só para o que não achar em outro lugar (fora do git, D-65). **Nunca** NC, GPL ou feito por IA. |
+| **P5** (D-430) | **O golpe chega a 10 por segundo** (Velocidade no máximo): todo golpe toca? | **Até 4 variações do golpe**, sorteadas, com a altura variando de leve (como hoje). Acima de **6 golpes por segundo**, toca **um golpe sim, outro não**, para o som não virar zumbido; o crítico e a quebra tocam sempre. Mesma ideia da D-346 nos efeitos visuais. |
+| **P6** (D-431) | **A compra automática e a lasca voando** tocam toda vez? | A compra automática toca o som da compra **mais baixo** (D-417). A lasca voando **começa sem som**; entra só se, ouvindo o jogo, fizer falta. |
+| **P7** (D-432) | **A música no COLETAR e no resumo do dia.** | O COLETAR toca a cascata de moedas por cima da música do bioma; o resumo do dia fica com a música do descanso. Sem música nova para essas telas. |
+| **P8** (D-433) | **Quem escolhe os sons?** | **Você**, ouvindo: baixe os pacotes da [Lista de sons](Lista%20de%20sons.md) em `ArtSource/Audio/<pacote>/` e me diga o arquivo de cada linha (pode mandar mais de um por som, para as variações). Eu importo, ligo e registro a licença. Na dúvida entre dois, eu ligo os dois no DBG → Som para você comparar no jogo. |
 
 ## Etapas
 
@@ -72,6 +72,15 @@ A E1 começa assim que os 7 primeiros estiverem escolhidos; as outras escolhas p
 - O teto do golpe rápido (P5).
 - `CREDITS.md` com a seção Áudio.
 - DBG → Som com um botão por som.
+
+**Como ficou (2026-12-11):** o Bruno baixou os pacotes do Kenney (Impact, Interface, RPG Audio) e o de 512 efeitos
+em `ArtSource/audio/`; só os 79 arquivos que a tabela usa foram para `Assets/_Vendor/Audio/<pacote>/`, com a licença.
+A tabela fica no `SoundSetup` (a fonte da verdade: a escolha final muda a opção de fábrica lá) e gera
+`Data/SoundCatalog.asset`. Cada som tem de 3 a 6 opções, a primeira de fábrica; o golpe tem "metal pesado (todos)", as 5
+variações em sequência, e cada uma sozinha. O DBG → Som (botão novo no DBG) tem um botão por som: o primeiro toque toca a
+opção de agora, tocar de novo passa para a próxima; o alto do menu mostra o nome da opção ("Golpe: metal pesado 2
+(3/6)") e "Tocar de novo" repete. A escolha no DBG vale só no Play. Os 12 sons novos já entram no enum e no catálogo para
+serem ouvidos no DBG; tocar no jogo é a E2.
 
 ### E2 — Os sons novos
 
@@ -163,9 +172,9 @@ tempo), [Direção de Arte e Assets](../design/Direcao%20de%20Arte%20e%20Assets.
 
 | Etapa | Estado | Data |
 |---|---|---|
-| Plano | 🔶 aguardando o Bruno (P1…P8) | 2026-12-06 |
-| E0 | — | — |
-| E1 | — | — |
+| Plano | ✅ aprovado ("aprovo as 8"): P1…P8 → D-426…D-433 | 2026-12-11 |
+| E0 (escolha) | 🔶 com o Bruno: baixar os pacotes e escolher os 7 primeiros sons | — |
+| E1 | 🔶 feita, falta o teste do Bruno: catálogo (`SoundCatalog`) com a primeira escolha por nome e duração; golpe = os 5 `impactMetal_heavy` do Kenney em sequência (escolha do Bruno; um a mais que as 4 da D-430); DBG → Som com os 19 sons (os 12 novos só tocam no DBG até a E2) | 2026-12-11 |
 | E2 | — | — |
 | E3 | — | — |
 | E4 | — | — |

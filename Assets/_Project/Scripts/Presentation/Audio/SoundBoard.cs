@@ -9,6 +9,9 @@ namespace MinersIdle.Presentation
     /// do toque e o do combo saíram no M9g, D-311; a faísca no dedo não tem som). Só
     /// escuta a simulação. Os clipes são sintetizados uma vez no <c>Awake</c> (<see cref="SfxSynth"/>) e tocam num pool
     /// fixo de <see cref="AudioSource"/>: nada é criado durante o jogo. Desligável no DBG; o volume vem dos AJUSTES (M9, E4).
+    /// <para>M10a E1 (D-426…D-433): os sons de verdade vêm do <see cref="SoundCatalog"/>; o bipe fica de reserva para o som
+    /// sem arquivo. O golpe acima de 6 por segundo toca um sim, outro não (D-430); a compra automática toca mais baixo
+    /// (D-431). O DBG → Som troca a opção de cada som durante o Play (não fica salvo).</para>
     /// </summary>
     public sealed class SoundBoard : MiningViewBase
     {
@@ -21,12 +24,22 @@ namespace MinersIdle.Presentation
         [SerializeField, Range(0f, 0.2f)] float pitchJitter = 0.06f;
         [Tooltip("Intervalo mínimo, em segundos reais, para repetir o mesmo som (evita a parede de som com tempo ×20).")]
         [SerializeField, Min(0f)] float minRepeatSeconds = 0.03f;
+        [Tooltip("M10a: os arquivos de cada som (vazio = os bipes de antes).")]
+        [SerializeField] SoundCatalog catalog;
+        [Tooltip("D-430: golpes mais próximos que isto (em segundos reais) tocam um sim, outro não (6 por segundo).")]
+        [SerializeField, Min(0f)] float fastHitSeconds = 1f / 6f;
+        [Tooltip("D-431: o volume da compra automática, em relação à compra à mão.")]
+        [SerializeField, Range(0f, 1f)] float autoPurchaseVolume = 0.5f;
 
         AudioClip[] _clips;
         AudioSource[] _sources;
         float[] _lastPlayed;
         int[] _played;
         int _nextVoice;
+        int[] _option;   // a opção de cada som (a de fábrica do catálogo; o DBG → Som troca)
+        int[] _nextClip; // a próxima variação, nos sons em sequência
+        float _lastHitAt = float.NegativeInfinity;
+        int _fastHits;
 
         public bool SoundEnabled { get; set; } = true;
 
@@ -41,7 +54,14 @@ namespace MinersIdle.Presentation
         /// <summary>Quantas vezes o som tocou nesta cena (para os testes; não depende de haver placa de som).</summary>
         public int PlayedCount(Sfx sfx) => _played[(int)sfx];
 
-        public AudioClip ClipOf(Sfx sfx) => _clips[(int)sfx];
+        /// <summary>O primeiro arquivo da opção de agora, ou o bipe quando o som não tem arquivo.</summary>
+        public AudioClip ClipOf(Sfx sfx)
+        {
+            var clips = CurrentClips(sfx, out _);
+            return clips != null ? clips[0] : _clips[(int)sfx];
+        }
+
+        public SoundCatalog Catalog => catalog;
 
         void Awake()
         {
@@ -67,6 +87,13 @@ namespace MinersIdle.Presentation
             _lastPlayed = new float[_clips.Length];
             for (int i = 0; i < _lastPlayed.Length; i++) _lastPlayed[i] = float.NegativeInfinity;
             _played = new int[_clips.Length];
+            _option = new int[_clips.Length];
+            _nextClip = new int[_clips.Length];
+            for (int i = 0; i < _option.Length; i++)
+            {
+                var entry = catalog != null ? catalog.Find((Sfx)i) : null;
+                _option[i] = entry != null ? entry.Chosen : 0;
+            }
         }
 
         void OnDestroy()
@@ -97,12 +124,19 @@ namespace MinersIdle.Presentation
 
         void OnHit(MiningHit hit)
         {
-            Play(Sfx.Hit, 1f + Random.Range(-pitchJitter, pitchJitter));
+            // D-430: acima de 6 golpes por segundo, um sim, outro não (o crítico e a quebra tocam sempre).
+            float now = Time.unscaledTime;
+            _fastHits = now - _lastHitAt < fastHitSeconds ? _fastHits + 1 : 0;
+            _lastHitAt = now;
+            if (_fastHits % 2 == 0) Play(Sfx.Hit, 1f + Random.Range(-pitchJitter, pitchJitter));
             if (hit.IsCritical) Play(Sfx.Critical);
         }
 
         void OnBroken(Crystal crystal) => Play(Sfx.Break);
-        void OnPurchased(UpgradeId id, int level) => Play(Sfx.Purchase);
+
+        /// <summary>D-431: a compra automática toca o mesmo som, mais baixo.</summary>
+        void OnPurchased(UpgradeId id, int level) =>
+            Play(Sfx.Purchase, 1f, Simulation != null && Simulation.IsAutoPurchase ? autoPurchaseVolume : 1f);
 
         /// <summary>Um raro quebrou (D-225): a janela abre, ou ganha um na fila, com o som de marco.</summary>
         void OnRareWindowChanged(RareWindow window)
@@ -113,7 +147,7 @@ namespace MinersIdle.Presentation
         /// <summary>O boost do AD entrou (D-231): o som de marco.</summary>
         void OnAdBoostGranted() => Play(Sfx.Milestone);
 
-        public void Play(Sfx sfx, float pitch = 1f)
+        public void Play(Sfx sfx, float pitch = 1f, float volumeScale = 1f)
         {
             if (!SoundEnabled) return;
 
@@ -123,11 +157,77 @@ namespace MinersIdle.Presentation
             _lastPlayed[index] = now;
             _played[index]++;
 
+            var clip = NextClip(sfx, out float entryVolume);
             var source = NextVoice();
-            source.clip = _clips[index];
+            source.clip = clip;
             source.pitch = pitch;
-            source.volume = volume;
+            source.volume = volume * entryVolume * volumeScale;
             source.Play();
+        }
+
+        /// <summary>As variações da opção de agora (null sem arquivo) e o volume do som no catálogo.</summary>
+        IReadOnlyList<AudioClip> CurrentClips(Sfx sfx, out float entryVolume)
+        {
+            entryVolume = 1f;
+            var entry = catalog != null ? catalog.Find(sfx) : null;
+            if (entry == null || entry.Options.Count == 0) return null;
+            int option = _option != null ? Mathf.Clamp(_option[(int)sfx], 0, entry.Options.Count - 1) : entry.Chosen;
+            var clips = entry.Options[option]?.Clips;
+            if (clips == null || clips.Count == 0 || clips[0] == null) return null;
+            entryVolume = entry.Volume;
+            return clips;
+        }
+
+        /// <summary>O arquivo que toca agora: a próxima variação (em sequência ou sorteada), ou o bipe sem arquivo.</summary>
+        AudioClip NextClip(Sfx sfx, out float entryVolume)
+        {
+            int index = (int)sfx;
+            var clips = CurrentClips(sfx, out entryVolume);
+            if (clips == null) return _clips[index];
+            if (clips.Count == 1) return clips[0];
+            var entry = catalog.Find(sfx);
+            int pick = entry.Sequence ? _nextClip[index]++ % clips.Count : Random.Range(0, clips.Count);
+            return clips[pick] != null ? clips[pick] : _clips[index];
+        }
+
+        // ── DBG → Som (M10a E1): ouvir cada opção durante o Play ─────────────────────────────────────────────────────
+
+        /// <summary>Quantas opções o som tem no catálogo (0 = só o bipe).</summary>
+        public int OptionCount(Sfx sfx)
+        {
+            var entry = catalog != null ? catalog.Find(sfx) : null;
+            return entry != null ? entry.Options.Count : 0;
+        }
+
+        /// <summary>A opção de agora (0 = a primeira).</summary>
+        public int OptionIndex(Sfx sfx) => _option != null ? _option[(int)sfx] : 0;
+
+        /// <summary>O nome da opção de agora ("bipe" sem arquivo).</summary>
+        public string OptionName(Sfx sfx)
+        {
+            var entry = catalog != null ? catalog.Find(sfx) : null;
+            if (entry == null || entry.Options.Count == 0) return null;
+            return entry.Options[Mathf.Clamp(OptionIndex(sfx), 0, entry.Options.Count - 1)]?.Name;
+        }
+
+        /// <summary>O nome curto do som no catálogo (null sem entrada).</summary>
+        public string LabelOf(Sfx sfx) => catalog != null ? catalog.Find(sfx)?.Label : null;
+
+        /// <summary>Passa para a próxima opção do som (volta à primeira depois da última), com as variações do começo.</summary>
+        public void NextOption(Sfx sfx)
+        {
+            int count = OptionCount(sfx);
+            if (count == 0 || _option == null) return;
+            int index = (int)sfx;
+            _option[index] = (_option[index] + 1) % count;
+            _nextClip[index] = 0;
+        }
+
+        /// <summary>Toca o som como no jogo (o DBG → Som), mesmo logo depois de outro igual.</summary>
+        public void Preview(Sfx sfx)
+        {
+            if (_lastPlayed != null) _lastPlayed[(int)sfx] = float.NegativeInfinity;
+            Play(sfx);
         }
 
         /// <summary>A próxima voz livre, em rodízio; se todas estão tocando, corta a da vez.</summary>
