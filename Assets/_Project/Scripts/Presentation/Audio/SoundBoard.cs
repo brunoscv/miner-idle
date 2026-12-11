@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using MinersIdle.Core;
+using MinersIdle.Game;
 using UnityEngine;
 
 namespace MinersIdle.Presentation
@@ -104,8 +105,35 @@ namespace MinersIdle.Presentation
             }
         }
 
+        /// <summary>
+        /// D-442: a abertura do começo do jogo ainda na tela (a cena Game já roda por trás dela). Os efeitos ficam calados
+        /// até ela sair; a música não (ela é do <see cref="MusicPlayer"/>). Procurada uma vez, no Start.
+        /// </summary>
+        OpeningScreens _opening;
+
+        /// <summary>Os efeitos esperam a abertura sair (D-442).</summary>
+        public bool IsHeldByOpening => _opening != null;
+
+        void Start()
+        {
+            foreach (var opening in FindObjectsByType<OpeningScreens>(FindObjectsInactive.Exclude))
+            {
+                if (!opening.IsPlaying) continue;
+                _opening = opening;
+                opening.Finished += ReleaseOpening;
+                break;
+            }
+        }
+
+        void ReleaseOpening()
+        {
+            if (_opening != null) _opening.Finished -= ReleaseOpening;
+            _opening = null;
+        }
+
         void OnDestroy()
         {
+            ReleaseOpening();
             if (_clips == null) return;
             foreach (var clip in _clips) Destroy(clip);
         }
@@ -225,7 +253,7 @@ namespace MinersIdle.Presentation
 
         public void Play(Sfx sfx, float pitch = 1f, float volumeScale = 1f)
         {
-            if (!SoundEnabled) return;
+            if (!SoundEnabled || _opening != null) return;
 
             int index = (int)sfx;
             if (IsUiSound(sfx)) _uiSoundFrame = Time.frameCount;

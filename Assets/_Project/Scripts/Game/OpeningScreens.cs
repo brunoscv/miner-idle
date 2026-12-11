@@ -45,11 +45,17 @@ namespace MinersIdle.Game
         [SerializeField, Min(0f)] float previewTitleSeconds = 3f;
         [Tooltip("D-436: a barra leva no mínimo isto do vazio ao cheio (a velocidade máxima; não é espera inventada).")]
         [SerializeField, Min(0.01f)] float fillSeconds = 1f;
+        [Tooltip("D-442: no começo do jogo, com tudo carregado, a barra para aqui e espera holdSeconds (para a dica, a barra e " +
+                 "a arte serem vistas); depois vai a 100% e o jogo entra.")]
+        [SerializeField, Range(0f, 1f)] float holdAt = 0.95f;
+        [Tooltip("D-442: a espera em holdAt, em segundos (0 = sem espera, como na D-436).")]
+        [SerializeField, Min(0f)] float holdSeconds = 5f;
 
         /// <summary>Os passos do carregamento (os textos estão nos <c>OpeningTexts</c>, na mesma ordem).</summary>
         public const int StepOpenScene = 0, StepReadSave = 1, StepOffline = 2, StepPrepare = 3, StepCount = 4;
 
         float _target;
+        float _cap = 1f; // D-442: até onde a barra pode ir antes da espera
         readonly float[] _stepStart = new float[StepCount];
 
         public int ScreenCount => titleScreens.Length;
@@ -94,13 +100,15 @@ namespace MinersIdle.Game
         void ResetProgress()
         {
             Progress = _target = 0f;
+            _cap = 1f;
             for (int i = 0; i < StepCount; i++) _stepStart[i] = float.PositiveInfinity;
             _stepStart[StepOpenScene] = 0f;
         }
 
         void Update()
         {
-            if (Progress < _target) Progress = Mathf.MoveTowards(Progress, _target, Time.unscaledDeltaTime / fillSeconds);
+            float goal = Mathf.Min(_target, _cap);
+            if (Progress < goal) Progress = Mathf.MoveTowards(Progress, goal, Time.unscaledDeltaTime / fillSeconds);
         }
 
         void Awake()
@@ -139,6 +147,13 @@ namespace MinersIdle.Game
             IsTitleShown = true;
 
             float shownAt = Time.unscaledTime;
+            // D-442: com tudo carregado, a barra espera em holdAt antes do fim.
+            if (_cap < 1f)
+            {
+                while ((ready != null && !ready()) || Progress < _cap - 1e-4f) yield return null;
+                yield return Wait(holdSeconds);
+                _cap = 1f;
+            }
             while ((ready != null && !ready()) || Progress < 1f || Time.unscaledTime - shownAt < titleMinSeconds)
                 yield return null;
 
@@ -157,6 +172,7 @@ namespace MinersIdle.Game
         {
             StopAllCoroutines();
             ResetProgress();
+            if (holdSeconds > 0f) _cap = holdAt; // D-442: só no começo do jogo, não no DBG
             StartCoroutine(Run(ready, titleSeconds));
         }
 
@@ -182,12 +198,17 @@ namespace MinersIdle.Game
         }
 
         /// <summary>Para e esconde (o toque na abertura do DBG).</summary>
+        /// <summary>A abertura acabou (esmaeceu ou foi fechada). O <c>SoundBoard</c> solta os efeitos aqui (D-442).</summary>
+        public event Action Finished;
+
         public void Hide()
         {
             StopAllCoroutines();
+            bool wasPlaying = IsPlaying;
             IsPlaying = false;
             IsTitleShown = false;
             if (screens != null) screens.SetActive(false);
+            if (wasPlaying) Finished?.Invoke();
         }
 
         void ShowChosenScreen()
