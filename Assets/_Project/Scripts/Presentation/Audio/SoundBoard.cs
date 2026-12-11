@@ -109,6 +109,7 @@ namespace MinersIdle.Presentation
             simulation.UpgradePurchased += OnPurchased;
             simulation.RareWindowChanged += OnRareWindowChanged;
             simulation.AdBoostGranted += OnAdBoostGranted;
+            simulation.BombThrown += OnBombThrown;
         }
 
         protected override void Unsubscribe(MiningSimulation simulation)
@@ -118,6 +119,7 @@ namespace MinersIdle.Presentation
             simulation.UpgradePurchased -= OnPurchased;
             simulation.RareWindowChanged -= OnRareWindowChanged;
             simulation.AdBoostGranted -= OnAdBoostGranted;
+            simulation.BombThrown -= OnBombThrown;
         }
 
         protected override void Rebuild(MiningSimulation simulation) { }
@@ -146,6 +148,9 @@ namespace MinersIdle.Presentation
 
         /// <summary>O boost do AD entrou (D-231): o som de marco.</summary>
         void OnAdBoostGranted() => Play(Sfx.Milestone);
+
+        /// <summary>M10a: a bomba sai da mão (o fim do deslize); o "bum" vem na chegada (BombFlightView).</summary>
+        void OnBombThrown(IReadOnlyList<Crystal> targets) => Play(Sfx.BombThrow);
 
         public void Play(Sfx sfx, float pitch = 1f, float volumeScale = 1f)
         {

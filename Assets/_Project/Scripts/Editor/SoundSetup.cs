@@ -52,27 +52,31 @@ namespace MinersIdle.EditorTools
                 O("metal pesado 3", Impact + "impactMetal_heavy_003.ogg"),
                 O("metal pesado 4", Impact + "impactMetal_heavy_004.ogg"),
             }),
-            (Sfx.Critical, "Crítico", 0.8f, false, new[]
+            // 2026-12-11: os agudos de 8 bits ficaram horríveis em cima do golpe (Bruno); agora metal e sino do Kenney.
+            (Sfx.Critical, "Crítico", 0.7f, false, new[]
             {
-                O("agudo 6", Retro + "sfx_sounds_high6.wav"),
-                O("agudo 1", Retro + "sfx_sounds_high1.wav"),
-                O("agudo 2", Retro + "sfx_sounds_high2.wav"),
+                O("metal leve (todos)", Range(Impact, "impactMetal_light_", 0, 4, ".ogg")),
                 O("sino curto", Impact + "impactBell_heavy_004.ogg"),
+                O("prato leve", Impact + "impactPlate_light_000.ogg"),
+                O("metal médio", Impact + "impactMetal_medium_000.ogg"),
             }),
+            // 2026-12-11: o vidro pesado ficou ruim (Bruno); agora o vidro curto da Interface, mais "cristal".
             (Sfx.Break, "Quebra", 0.9f, false, new[]
             {
-                O("vidro pesado", Impact + "impactGlass_heavy_000.ogg", Impact + "impactGlass_heavy_002.ogg",
-                  Impact + "impactGlass_heavy_003.ogg"),
-                O("vidro leve", Range(Impact, "impactGlass_light_", 0, 4, ".ogg")),
-                O("vidro médio", Range(Impact, "impactGlass_medium_", 0, 4, ".ogg")),
-                O("8 bits", Retro + "sfx_sounds_impact8.wav"),
+                O("cristal", Ui + "glass_001.ogg"),
+                O("vidrinhos (todos)", Ui + "glass_002.ogg", Ui + "glass_003.ogg", Ui + "glass_005.ogg", Ui + "glass_006.ogg"),
+                O("cristal longo", Ui + "glass_004.ogg"),
+                O("sino médio", Impact + "impactBell_heavy_003.ogg"),
+                O("lata (todos)", Range(Impact, "impactTin_medium_", 0, 4, ".ogg")),
             }),
+            // 2026-12-11: a moeda de 8 bits ficou ruim (Bruno); agora mais curta e mais "de verdade".
             (Sfx.Purchase, "Compra", 0.8f, false, new[]
             {
-                O("moeda 1", Retro + "sfx_coin_single1.wav"),
-                O("moeda 3", Retro + "sfx_coin_single3.wav"),
-                O("moeda dupla", Retro + "sfx_coin_double1.wav"),
                 O("moedas na mão", Rpg + "handleCoins2.ogg"),
+                O("moeda curta", Retro + "sfx_coin_single2.wav"),
+                O("moeda dupla 4", Retro + "sfx_coin_double4.wav"),
+                O("bolsinha", Rpg + "handleSmallLeather.ogg"),
+                O("pingo", Ui + "drop_002.ogg"),
             }),
             (Sfx.Milestone, "Marco", 0.8f, false, new[]
             {
@@ -81,12 +85,14 @@ namespace MinersIdle.EditorTools
                 O("power-up 1", Retro + "sfx_sounds_powerup1.wav"),
                 O("power-up 5", Retro + "sfx_sounds_powerup5.wav"),
             }),
-            (Sfx.FloorDown, "Descida", 0.8f, false, new[]
+            // 2026-12-11: a queda de 8 bits ficou ruim (Bruno); agora a madeira da mina rangendo e o baque.
+            (Sfx.FloorDown, "Descida", 0.9f, false, new[]
             {
-                O("queda 1", Retro + "sfx_sounds_falling1.wav"),
-                O("queda 11", Retro + "sfx_sounds_falling11.wav"),
-                O("queda 2", Retro + "sfx_sounds_falling2.wav"),
-                O("portal 5", Retro + "sfx_movement_portal5.wav"),
+                O("madeira rangendo", Rpg + "creak1.ogg"),
+                O("rangido longo", Rpg + "creak2.ogg"),
+                O("baque na madeira (todos)", Range(Impact, "impactWood_heavy_", 0, 4, ".ogg")),
+                O("portal 3", Retro + "sfx_movement_portal3.wav"),
+                O("queda 3", Retro + "sfx_sounds_falling3.wav"),
             }),
             (Sfx.Explosion, "Explosão", 1f, false, new[]
             {
@@ -186,6 +192,8 @@ namespace MinersIdle.EditorTools
                 changed = true;
             }
             changed |= EnsureDebugMenu(board);
+            changed |= EnsureDenied(board);
+            changed |= EnsureWindowSounds(board);
             return changed;
         }
 
@@ -309,6 +317,49 @@ namespace MinersIdle.EditorTools
             so.ApplyModifiedPropertiesWithoutUndo();
             Debug.Log("[Setup] Painel de debug: menu Som com um botão por som (M10a E1).");
             return true;
+        }
+
+        /// <summary>O "sem saldo" nas lojas (o toque num botão de compra apagado), M10a 2026-12-11.</summary>
+        static bool EnsureDenied(SoundBoard board)
+        {
+            if (board == null) return false;
+            bool changed = false;
+            foreach (var view in new MonoBehaviour[]
+                     {
+                         Object.FindAnyObjectByType<ShopView>(FindObjectsInactive.Include),
+                         Object.FindAnyObjectByType<RestShopScreen>(FindObjectsInactive.Include),
+                         Object.FindAnyObjectByType<QuickShopView>(FindObjectsInactive.Include),
+                     })
+            {
+                if (view == null) continue;
+                var property = new SerializedObject(view).FindProperty("soundBoard");
+                if (property == null || property.objectReferenceValue == board) continue;
+                GrayboxSetup.SetReferences(view, ("soundBoard", board));
+                changed = true;
+            }
+            if (changed) Debug.Log("[Setup] Sons: \"sem saldo\" nas lojas (M10a).");
+            return changed;
+        }
+
+        /// <summary>
+        /// O abrir e o fechar das janelas (M10a 2026-12-11): um <see cref="WindowSound"/> no objeto "screen" de cada tela
+        /// do Voltar. O raro fica de fora: já abre com o som de marco.
+        /// </summary>
+        static bool EnsureWindowSounds(SoundBoard board)
+        {
+            if (board == null) return false;
+            int added = 0;
+            foreach (var behaviour in Object.FindObjectsByType<MonoBehaviour>(FindObjectsInactive.Include))
+            {
+                if (!(behaviour is IBackHandler) || behaviour is RareWindowView) continue;
+                var screen = new SerializedObject(behaviour).FindProperty("screen")?.objectReferenceValue as GameObject;
+                if (screen == null || screen.GetComponent<WindowSound>() != null) continue;
+                var sound = screen.AddComponent<WindowSound>();
+                GrayboxSetup.SetReferences(sound, ("soundBoard", board));
+                added++;
+            }
+            if (added > 0) Debug.Log($"[Setup] Sons: abrir e fechar em {added} janelas (M10a).");
+            return added > 0;
         }
 
         /// <summary>Os arquivos que a tabela usa, para conferência (o caminho dentro de <c>Assets/_Vendor/Audio</c>).</summary>

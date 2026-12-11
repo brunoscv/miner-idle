@@ -27,6 +27,8 @@ namespace MinersIdle.UI
         public enum Tab { Run, Permanents, Intern }
 
         [SerializeField] ShopCatalog catalog;
+        [Tooltip("M10a: o \"sem saldo\" no toque num botão de compra apagado.")]
+        [SerializeField] SoundBoard soundBoard;
         [SerializeField] UpgradeRowView rowPrefab;
         [SerializeField] Transform rowsParent;
 
@@ -96,25 +98,31 @@ namespace MinersIdle.UI
         public bool IsConsultNoteShown => consultNote != null && consultNote.gameObject.activeInHierarchy;
         float _scrollTop;
 
+        /// <summary>M10a: o toque num botão de compra apagado.</summary>
+        void Denied()
+        {
+            if (soundBoard != null) soundBoard.Play(Sfx.Denied);
+        }
+
         void Awake()
         {
             title.text = catalog.ShopTitle;
             foreach (var entry in catalog.Entries)
             {
                 var row = Instantiate(rowPrefab, rowsParent);
-                row.Bind(catalog, entry, Buy);
+                row.Bind(catalog, entry, Buy, Denied);
                 _rows.Add(row);
             }
             foreach (var entry in catalog.PermanentEntries)
             {
                 var row = Instantiate(permanentRowPrefab, permanentRowsParent);
-                row.Bind(catalog, entry, BuyPermanent);
+                row.Bind(catalog, entry, BuyPermanent, Denied);
                 _permanentRows.Add(row);
             }
             foreach (var entry in catalog.InternEntries)
             {
                 var row = Instantiate(rowPrefab, internRowsParent);
-                row.Bind(catalog, entry, Buy);
+                row.Bind(catalog, entry, Buy, Denied);
                 _internRows.Add(row);
             }
             if (consultNote != null) consultNote.text = catalog.PermanentsConsultNote;

@@ -1,0 +1,367 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7494582992ec7084d8945e0c8886ec88, type: 3}
+  m_Name: SoundCatalog
+  m_EditorClassIdentifier: MinersIdle.Presentation::MinersIdle.Presentation.SoundCatalog
+  entries:
+  - sfx: 0
+    label: Golpe
+    volume: 0.7
+    sequence: 1
+    options:
+    - name: metal pesado (todos)
+      clips:
+      - {fileID: 8300000, guid: 135acd37ffbc2ef47b7106993f8912bb, type: 3}
+      - {fileID: 8300000, guid: 6407e5b09f6942f4a9afd7355f03e26c, type: 3}
+      - {fileID: 8300000, guid: f47b00af7d775a0499055c7786ea4e71, type: 3}
+      - {fileID: 8300000, guid: 136c5cfe155bbb941880d8c5ee0d40e7, type: 3}
+      - {fileID: 8300000, guid: 4c7eaeb3c2232f6499a350979eac59d0, type: 3}
+    - name: metal pesado 0
+      clips:
+      - {fileID: 8300000, guid: 135acd37ffbc2ef47b7106993f8912bb, type: 3}
+    - name: metal pesado 1
+      clips:
+      - {fileID: 8300000, guid: 6407e5b09f6942f4a9afd7355f03e26c, type: 3}
+    - name: metal pesado 2
+      clips:
+      - {fileID: 8300000, guid: f47b00af7d775a0499055c7786ea4e71, type: 3}
+    - name: metal pesado 3
+      clips:
+      - {fileID: 8300000, guid: 136c5cfe155bbb941880d8c5ee0d40e7, type: 3}
+    - name: metal pesado 4
+      clips:
+      - {fileID: 8300000, guid: 4c7eaeb3c2232f6499a350979eac59d0, type: 3}
+    chosen: 0
+  - sfx: 1
+    label: "Cr\xEDtico"
+    volume: 0.7
+    sequence: 0
+    options:
+    - name: metal leve (todos)
+      clips:
+      - {fileID: 8300000, guid: ce97060c2633e224d8d27187ab12da98, type: 3}
+      - {fileID: 8300000, guid: 209ec7479f5ce0443b2d3894f58578df, type: 3}
+      - {fileID: 8300000, guid: c7d57375c7b717c48a9757f4b380b5d6, type: 3}
+      - {fileID: 8300000, guid: 7586806646a3e7a46a808f4f37e4c824, type: 3}
+      - {fileID: 8300000, guid: bf03a1a159db9ae4aa9cdced13617baf, type: 3}
+    - name: sino curto
+      clips:
+      - {fileID: 8300000, guid: 3b030620f1a47a547b1480977e5c1c5d, type: 3}
+    - name: prato leve
+      clips:
+      - {fileID: 8300000, guid: 88e18b50679b02b40ab0d98addefa7e5, type: 3}
+    - name: "metal m\xE9dio"
+      clips:
+      - {fileID: 8300000, guid: 54f4e173764d1874bbd141385d1bb8e8, type: 3}
+    chosen: 0
+  - sfx: 2
+    label: Quebra
+    volume: 0.9
+    sequence: 0
+    options:
+    - name: cristal
+      clips:
+      - {fileID: 8300000, guid: 6f1bf0139c952dc4383b27d3c95ce856, type: 3}
+    - name: vidrinhos (todos)
+      clips:
+      - {fileID: 8300000, guid: 26e47a680a2f1d241bdf91dc7c0b4459, type: 3}
+      - {fileID: 8300000, guid: 6d5de69db1084ae4b9ab152e5b24b8d0, type: 3}
+      - {fileID: 8300000, guid: b3d45310c6908614eb99a62e6457676c, type: 3}
+      - {fileID: 8300000, guid: e06ad6d59d1e034429455d0eed57a423, type: 3}
+    - name: cristal longo
+      clips:
+      - {fileID: 8300000, guid: eaa7a9d1ee7a6f4409852b20ce5a1f50, type: 3}
+    - name: "sino m\xE9dio"
+      clips:
+      - {fileID: 8300000, guid: c5900e476395ef24a84f088235e0cec4, type: 3}
+    - name: lata (todos)
+      clips:
+      - {fileID: 8300000, guid: 031b02cba0f921843aac548815b13cfd, type: 3}
+      - {fileID: 8300000, guid: 5b66716a75c9e824fb0359e96fa8862f, type: 3}
+      - {fileID: 8300000, guid: 856c18af786a5b04cbc9750748e75060, type: 3}
+      - {fileID: 8300000, guid: 021d5e5b4368fb8479f66a9915193c68, type: 3}
+      - {fileID: 8300000, guid: 14c7a69f6d11b0e4085714cbe6c8870b, type: 3}
+    chosen: 0
+  - sfx: 3
+    label: Compra
+    volume: 0.8
+    sequence: 0
+    options:
+    - name: "moedas na m\xE3o"
+      clips:
+      - {fileID: 8300000, guid: 6e66d9f646116064cbddb88026924d1f, type: 3}
+    - name: moeda curta
+      clips:
+      - {fileID: 8300000, guid: edc4904a2ad8a214b9edabb832e6d88e, type: 3}
+    - name: moeda dupla 4
+      clips:
+      - {fileID: 8300000, guid: f03e8ae73d1702a4cbb7d2487a178ddb, type: 3}
+    - name: bolsinha
+      clips:
+      - {fileID: 8300000, guid: 4f04d44a58c8ab946a50b9a22c15f54f, type: 3}
+    - name: pingo
+      clips:
+      - {fileID: 8300000, guid: b9bf2e2da813edb498eacd9e43c94405, type: 3}
+    chosen: 0
+  - sfx: 4
+    label: Marco
+    volume: 0.8
+    sequence: 0
+    options:
+    - name: fanfarra 3
+      clips:
+      - {fileID: 8300000, guid: c2800b4910feafd46b66e9e3e1015c3f, type: 3}
+    - name: fanfarra 2
+      clips:
+      - {fileID: 8300000, guid: 4b5fa988706af0f4e87ba5b4dc8bcaa6, type: 3}
+    - name: power-up 1
+      clips:
+      - {fileID: 8300000, guid: d52ff4f14c8573b42b85a3e0d3033f86, type: 3}
+    - name: power-up 5
+      clips:
+      - {fileID: 8300000, guid: 333940ab7d8d68f46a3a492ebb4e8590, type: 3}
+    chosen: 0
+  - sfx: 5
+    label: Descida
+    volume: 0.9
+    sequence: 0
+    options:
+    - name: madeira rangendo
+      clips:
+      - {fileID: 8300000, guid: 8973d8c2a33243a44beaa86f1ee50f2a, type: 3}
+    - name: rangido longo
+      clips:
+      - {fileID: 8300000, guid: e80c0cf16f4632c41bfcf9176c71db17, type: 3}
+    - name: baque na madeira (todos)
+      clips:
+      - {fileID: 8300000, guid: d57ec49497531654981981ae50efa38b, type: 3}
+      - {fileID: 8300000, guid: 543f9b7570251114cbf7a8833a235ef6, type: 3}
+      - {fileID: 8300000, guid: d8c36c4cbed9d24458c1db17b94f4cfd, type: 3}
+      - {fileID: 8300000, guid: 315416178e6198b46abddb97fd7a5642, type: 3}
+      - {fileID: 8300000, guid: 28fcdeab4e3b495458a90db11eef3a1a, type: 3}
+    - name: portal 3
+      clips:
+      - {fileID: 8300000, guid: 225b14246dadd7c4b9363914aadd2295, type: 3}
+    - name: queda 3
+      clips:
+      - {fileID: 8300000, guid: 83030c67d87eb0e4ab64ea9d6f84f062, type: 3}
+    chosen: 0
+  - sfx: 6
+    label: "Explos\xE3o"
+    volume: 1
+    sequence: 0
+    options:
+    - name: curta forte 4
+      clips:
+      - {fileID: 8300000, guid: c60c43415ea23e24d9b7e95e698acf56, type: 3}
+    - name: curta forte 12
+      clips:
+      - {fileID: 8300000, guid: 46f851f0799bc7f47b96d5dda55e2a13, type: 3}
+    - name: curta suave 1
+      clips:
+      - {fileID: 8300000, guid: 34326226c6e512e449cf6bb87ead7c10, type: 3}
+    - name: "m\xE9dia 1"
+      clips:
+      - {fileID: 8300000, guid: 14ac4d7a0190abe43afebae6c7ff6510, type: 3}
+    chosen: 0
+  - sfx: 7
+    label: Tier 2/3
+    volume: 1
+    sequence: 0
+    options:
+    - name: vidro pesado longo
+      clips:
+      - {fileID: 8300000, guid: 0934d7b923f10cb4a9670fd263b2be6e, type: 3}
+      - {fileID: 8300000, guid: 3dca6d6f9c1b5ba45abd94f0d9d962f9, type: 3}
+    - name: "vidro m\xE9dio"
+      clips:
+      - {fileID: 8300000, guid: 7d3f2162ef8722741aea1306d0f2ffcf, type: 3}
+      - {fileID: 8300000, guid: a222e50ded26ea54dbb86701e4e24b33, type: 3}
+      - {fileID: 8300000, guid: 01d3d81d7391ebe42affcd4756a1f966, type: 3}
+      - {fileID: 8300000, guid: 27450f1878237f148aa8b8eb2dad38cc, type: 3}
+      - {fileID: 8300000, guid: 4196e737953d1114ba8915dfaff71b3b, type: 3}
+    - name: 8 bits
+      clips:
+      - {fileID: 8300000, guid: f585f670dcd5bf8498db8495675db0d1, type: 3}
+    chosen: 0
+  - sfx: 8
+    label: "Lan\xE7ar"
+    volume: 0.8
+    sequence: 0
+    options:
+    - name: assobio
+      clips:
+      - {fileID: 8300000, guid: 6c71734d1ac1e21429507afa046ff1b6, type: 3}
+    - name: pulo 6
+      clips:
+      - {fileID: 8300000, guid: 8d943913580083a41a7ac52c3aba9b93, type: 3}
+    - name: faca
+      clips:
+      - {fileID: 8300000, guid: 97473321c28a184488b70c15b73dce8a, type: 3}
+    chosen: 0
+  - sfx: 9
+    label: Bomba pronta
+    volume: 0.7
+    sequence: 0
+    options:
+    - name: bong
+      clips:
+      - {fileID: 8300000, guid: 132db01c26fa6bc4da1984703efcd1b7, type: 3}
+    - name: pluck
+      clips:
+      - {fileID: 8300000, guid: d3244ecf4f706914d8daaa70a958f738, type: 3}
+    - name: power-up 3
+      clips:
+      - {fileID: 8300000, guid: 3ebae2fe0e2377c419be3c0b5cab3746, type: 3}
+    chosen: 0
+  - sfx: 10
+    label: Parede
+    volume: 1
+    sequence: 0
+    options:
+    - name: "minera\xE7\xE3o"
+      clips:
+      - {fileID: 8300000, guid: 7e7596bfbdc2dcb44b654c806060c788, type: 3}
+      - {fileID: 8300000, guid: 50b39edfc59f8204abce18377ec1b5e5, type: 3}
+      - {fileID: 8300000, guid: e0c172ea99b020d44adfe7486850746a, type: 3}
+      - {fileID: 8300000, guid: 49c89a7ca378ddb42aa32fd18ccfed79, type: 3}
+      - {fileID: 8300000, guid: a3899fbf08910d84cba2d7fc8c42e4fe, type: 3}
+    - name: "explos\xE3o suave"
+      clips:
+      - {fileID: 8300000, guid: 8250770bf5b2cb146854b5f9d4ac748a, type: 3}
+    - name: 8 bits
+      clips:
+      - {fileID: 8300000, guid: 525ea288a09175e4fab3e73f03663b97, type: 3}
+    chosen: 0
+  - sfx: 11
+    label: "Bot\xE3o"
+    volume: 0.6
+    sequence: 0
+    options:
+    - name: clique
+      clips:
+      - {fileID: 8300000, guid: 676625158843fa04e953bb339d122c0f, type: 3}
+    - name: "sele\xE7\xE3o"
+      clips:
+      - {fileID: 8300000, guid: 7472326e3c8dfc7429538dfd47cd340f, type: 3}
+    - name: tique
+      clips:
+      - {fileID: 8300000, guid: c70f2c541c2a23f489f7e00bc11b7388, type: 3}
+    - name: 8 bits
+      clips:
+      - {fileID: 8300000, guid: 52b485b75dfbba04a9b3178d3c27f16c, type: 3}
+    chosen: 0
+  - sfx: 12
+    label: Abrir
+    volume: 0.6
+    sequence: 0
+    options:
+    - name: abrir
+      clips:
+      - {fileID: 8300000, guid: 8db93d6aba69c13498f42ada479d50e5, type: 3}
+    - name: maximizar
+      clips:
+      - {fileID: 8300000, guid: 5777b82cf409a014cb0aaa4fa894d4f5, type: 3}
+    - name: 8 bits
+      clips:
+      - {fileID: 8300000, guid: b2087403087ee1b4abca95d3dd1b46f7, type: 3}
+    chosen: 0
+  - sfx: 13
+    label: Fechar
+    volume: 0.6
+    sequence: 0
+    options:
+    - name: fechar
+      clips:
+      - {fileID: 8300000, guid: 9b53b8dea2aed294c97933183b51b541, type: 3}
+    - name: minimizar
+      clips:
+      - {fileID: 8300000, guid: 6ba8b2a242fdc814d9143a07be9dd88f, type: 3}
+    - name: 8 bits
+      clips:
+      - {fileID: 8300000, guid: 39b52ebfd3151ee44a1b10c579dd1b11, type: 3}
+    chosen: 0
+  - sfx: 14
+    label: Carta
+    volume: 0.8
+    sequence: 0
+    options:
+    - name: "confirma\xE7\xE3o 1"
+      clips:
+      - {fileID: 8300000, guid: ff8dfbd4be501cd4a9b5535df9534c56, type: 3}
+    - name: "confirma\xE7\xE3o 3"
+      clips:
+      - {fileID: 8300000, guid: e247d4adb53035846b079b57fc284131, type: 3}
+    - name: power-up 5
+      clips:
+      - {fileID: 8300000, guid: 333940ab7d8d68f46a3a492ebb4e8590, type: 3}
+    chosen: 0
+  - sfx: 15
+    label: Liberou
+    volume: 0.9
+    sequence: 0
+    options:
+    - name: fanfarra 1
+      clips:
+      - {fileID: 8300000, guid: 9ae4ebd098476f34286361891289c98e, type: 3}
+    - name: power-up 10
+      clips:
+      - {fileID: 8300000, guid: 5ecfd7b5474beb24a9544ada62673e6c, type: 3}
+    - name: "confirma\xE7\xE3o 2"
+      clips:
+      - {fileID: 8300000, guid: 22ee1500ad863734fa5a81ef2d6e56fc, type: 3}
+    chosen: 0
+  - sfx: 16
+    label: COLETAR
+    volume: 0.9
+    sequence: 0
+    options:
+    - name: "moedas na m\xE3o"
+      clips:
+      - {fileID: 8300000, guid: 2c3ded96e07e7614ca29a5376d75f1f7, type: 3}
+    - name: cascata 1
+      clips:
+      - {fileID: 8300000, guid: c2d2445a408746940b4f100b40d295b1, type: 3}
+    - name: cascata 3
+      clips:
+      - {fileID: 8300000, guid: e39c7139119081547b9e6323e32f5dbc, type: 3}
+    chosen: 0
+  - sfx: 17
+    label: Descansar
+    volume: 0.8
+    sequence: 0
+    options:
+    - name: porta fechando
+      clips:
+      - {fileID: 8300000, guid: 1b975f4cf23c542419414864f5d83db8, type: 3}
+    - name: pausa 5
+      clips:
+      - {fileID: 8300000, guid: efb58a862d045a24ab917f5ce841ad1c, type: 3}
+    - name: pausa 7
+      clips:
+      - {fileID: 8300000, guid: d0430590c74c6694db3946416266453e, type: 3}
+    chosen: 0
+  - sfx: 18
+    label: Sem saldo
+    volume: 0.7
+    sequence: 0
+    options:
+    - name: erro 4
+      clips:
+      - {fileID: 8300000, guid: e72343dd95898354283e93c2054e94b8, type: 3}
+    - name: erro 8
+      clips:
+      - {fileID: 8300000, guid: 26adc6197f5ad1e4889f4ed6a3494ce5, type: 3}
+    - name: negativo 1
+      clips:
+      - {fileID: 8300000, guid: f609a6886ff8e3f4ba958669b7e9a1c7, type: 3}
+    chosen: 0

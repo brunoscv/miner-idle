@@ -18,6 +18,8 @@ namespace MinersIdle.UI
     public sealed class QuickShopView : MiningViewBase
     {
         [SerializeField] ShopCatalog catalog;
+        [Tooltip("M10a: o \"sem saldo\" no toque num botão de compra apagado.")]
+        [SerializeField] SoundBoard soundBoard;
         [SerializeField] QuickShopCard[] cards = System.Array.Empty<QuickShopCard>();
         [Tooltip("O Canvas próprio dos cards: ordena por cima da janela do raro enquanto ela está aberta.")]
         [SerializeField] Canvas overlay;
@@ -48,8 +50,14 @@ namespace MinersIdle.UI
                     if (cards[i] != null) cards[i].gameObject.SetActive(false);
                     continue;
                 }
-                cards[i].Bind(catalog, entry, Buy);
+                cards[i].Bind(catalog, entry, Buy, Denied);
             }
+        }
+
+        /// <summary>M10a: o toque num card de compra apagado.</summary>
+        void Denied()
+        {
+            if (soundBoard != null) soundBoard.Play(Sfx.Denied);
         }
 
         protected override void Subscribe(MiningSimulation simulation)

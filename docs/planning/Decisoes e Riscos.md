@@ -608,11 +608,12 @@ Plano do [M10a](Marco%2010a%20-%20Som%20e%20musica.md) aprovado pelo Bruno com a
 | **D-432** | **O COLETAR e o resumo do dia (P7):** o COLETAR toca a cascata de moedas por cima da música do bioma; o resumo do dia fica com a música do descanso. Sem música nova para essas telas. | M10a |
 | **D-433** | **Quem escolhe os sons (P8):** o Bruno, ouvindo, a partir da [Lista de sons](Lista%20de%20sons.md) baixada em `ArtSource/Audio/<pacote>/`; pode mandar mais de um arquivo por som (as variações). Eu importo, ligo e registro a licença; na dúvida entre dois, os dois ficam no DBG → Som para comparar no jogo. | M10a |
 
-### 1.29 Marco 10b — abertura, em 2026-12-11
+### 1.29 Marco 10b — abertura, e o volume dos sons (M10a), em 2026-12-11
 
 | ID | Decisão | Base |
 |---|---|---|
 | **D-434** | **A abertura (P1 do M10b):** o estúdio é o **Allumia Studio**; a abertura começa com a logo dele, branca sobre fundo preto, e depois revela a tela de início com a arte do jogo (no lugar da `Splash.jpg`). O Bruno mandou 3 telas de início; a de fábrica é a **2** (o anão no carrinho, com "Idle Mining RPG"). As outras duas ficam no DBG → "Abertura" para comparar. | M10b, D-425 |
+| **D-435** | **O volume de cada som é nosso (M10a):** cada efeito tem o seu volume no catálogo, acertado por nós ouvindo junto (o crítico e a bomba bem baixos, abaixo da quebra do cristal); o jogador só tem os dois deslizadores da D-428 (Efeitos e Música), sem um por som. | M10a, D-428 |
 
 ## 2. Aguardando aprovação do Bruno (ordenadas pelo que bloqueiam)
 

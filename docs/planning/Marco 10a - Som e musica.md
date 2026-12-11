@@ -82,6 +82,26 @@ opção de agora, tocar de novo passa para a próxima; o alto do menu mostra o n
 (3/6)") e "Tocar de novo" repete. A escolha no DBG vale só no Play. Os 12 sons novos já entram no enum e no catálogo para
 serem ouvidos no DBG; tocar no jogo é a E2.
 
+**Primeiro teste do Bruno (2026-12-11):** a quebra, a descida, a compra e o crítico ficaram ruins: as opções foram
+trocadas (crítico e quebra com metal, sino e o vidro curto do Kenney; compra com moedas de verdade; descida com a madeira
+rangendo), e os arquivos que saíram da tabela saíram de `Assets/_Vendor/Audio`. A Explosão ficou boa. Adiantados da E2,
+porque faziam falta: o "sem saldo" (toque num botão de compra apagado, nas 3 lojas), o abrir e o fechar das janelas
+(as telas do Voltar, menos o raro, que já toca o marco) e o lançar da bomba (no fim do deslize).
+
+**Segundo teste do Bruno (2026-12-11):** ficam de fábrica, aprovados: **Compra** "moedas na mão", **Sem saldo**
+"erro 4", **Descida** "madeira rangendo", **Lançar** "assobio" e **Explosão** "curta forte 4". O volume de cada som
+fica com a gente, sem deslizador para o jogador (D-435).
+
+#### Sons a mudar (pendências do Bruno)
+
+| Som | O que falta | Quem |
+|---|---|---|
+| **Quebra do cristal** | nenhuma opção serviu: precisa de um som **de cristal quebrando** | Bruno procura e manda o arquivo; até lá fica a opção de agora |
+| **Abrir e fechar janelas** | as opções da Interface não agradaram | Bruno procura e manda o arquivo |
+| **Crítico** | o som é aceitável, mas tem de ser **bem baixo** | volume na E4 |
+| **Bomba** (lançar e explosão) | **bem baixa**, abaixo da quebra do cristal | volume na E4 |
+| **Os outros volumes** | acertar cada um ouvindo junto (D-435) | E4 |
+
 ### E2 — Os sons novos
 
 - Os ganchos que faltam para os itens 8 a 20 da lista (cada um ouve o evento que já existe: lançamento e carga da bomba,

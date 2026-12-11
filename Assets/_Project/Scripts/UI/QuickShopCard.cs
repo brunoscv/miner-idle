@@ -50,8 +50,9 @@ namespace MinersIdle.UI
         /// <summary>O card está piscando por uma compra automática (para testes).</summary>
         public bool IsFlashing => _flashLeft > 0f;
 
-        public void Bind(ShopCatalog catalog, ShopCatalog.Entry entry, Action<UpgradeId> buy)
+        public void Bind(ShopCatalog catalog, ShopCatalog.Entry entry, Action<UpgradeId> buy, Action denied = null)
         {
+            DeniedClick.Attach(button, denied); // M10a: o toque sem saldo
             _catalog = catalog;
             _entry = entry;
             _buy = buy;

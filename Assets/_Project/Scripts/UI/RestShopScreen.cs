@@ -24,6 +24,8 @@ namespace MinersIdle.UI
 
         [SerializeField] FeedbackTexts texts;
         [SerializeField] ShopCatalog catalog;
+        [Tooltip("M10a: o \"sem saldo\" no toque num botão de compra apagado.")]
+        [SerializeField] SoundBoard soundBoard;
         [SerializeField] PermanentRowView rowPrefab;
         [SerializeField] Transform rowsParent;
 
@@ -102,6 +104,12 @@ namespace MinersIdle.UI
         public string LevelText => levelValue.text;
         public string GainedText => gainedValue.text;
 
+        /// <summary>M10a: o toque num botão de compra apagado.</summary>
+        void Denied()
+        {
+            if (soundBoard != null) soundBoard.Play(Sfx.Denied);
+        }
+
         void Awake()
         {
             levelLabel.text = texts.SummaryLevelLabel;
@@ -112,7 +120,7 @@ namespace MinersIdle.UI
             foreach (var entry in catalog.PermanentEntries)
             {
                 var row = Instantiate(rowPrefab, rowsParent);
-                row.Bind(catalog, entry, Buy);
+                row.Bind(catalog, entry, Buy, Denied);
                 _rows.Add(row);
             }
             _zzzHome = new Vector2[zzzLetters.Length];

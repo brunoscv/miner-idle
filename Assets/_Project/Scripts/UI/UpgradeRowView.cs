@@ -48,8 +48,9 @@ namespace MinersIdle.UI
         public string ButtonText => buyLabel.text;
 
         /// <summary>Monta a linha uma vez (textos fixos e o clique); depois só <see cref="Refresh"/>.</summary>
-        public void Bind(ShopCatalog catalog, ShopCatalog.Entry entry, Action<UpgradeId> buy)
+        public void Bind(ShopCatalog catalog, ShopCatalog.Entry entry, Action<UpgradeId> buy, Action denied = null)
         {
+            DeniedClick.Attach(buyButton, denied); // M10a: o toque sem saldo
             _catalog = catalog;
             _entry = entry;
             _buy = buy;
