@@ -117598,7 +117598,7 @@ MonoBehaviour:
   previewOnly: 1
   skip: {fileID: 625162563}
   logoFadeSeconds: 0.4
-  studioSeconds: 1.5
+  studioSeconds: 3
   fadeSeconds: 0.3
   titleSeconds: 1
   previewTitleSeconds: 3

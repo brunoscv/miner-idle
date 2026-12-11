@@ -37,7 +37,7 @@ namespace MinersIdle.Game
 
         [SerializeField, Min(0f)] float logoFadeSeconds = 0.4f;
         [Tooltip("Tempo da logo do estúdio inteira na tela.")]
-        [SerializeField, Min(0f)] float studioSeconds = 1.5f;
+        [SerializeField, Min(0f)] float studioSeconds = 3f; // D-443: a logo parada 3 s
         [SerializeField, Min(0f)] float fadeSeconds = 0.3f;
         [Tooltip("Tempo mínimo da tela de início no começo do jogo (ela fica mais se a cena Game ainda não carregou).")]
         [SerializeField, Min(0f)] float titleSeconds = 1f; // D-436: título ~1 s (P4)

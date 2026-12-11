@@ -167,6 +167,9 @@ namespace MinersIdle.EditorTools
             return texts;
         }
 
+        /// <summary>D-443: a logo do estúdio fica parada 3 s (sem contar o aparecer e o sumir).</summary>
+        const float StudioSeconds = 3f;
+
         /// <summary>D-436: a tela de início fica ~1 s no mínimo (P4) e a abertura vai por cima de tudo.</summary>
         static bool EnsureBootTiming(OpeningScreens opening, int sortingOrder)
         {
@@ -176,6 +179,13 @@ namespace MinersIdle.EditorTools
             if (!Mathf.Approximately(title.floatValue, 1f))
             {
                 title.floatValue = 1f;
+                so.ApplyModifiedPropertiesWithoutUndo();
+                changed = true;
+            }
+            var studio = so.FindProperty("studioSeconds");
+            if (!Mathf.Approximately(studio.floatValue, StudioSeconds))
+            {
+                studio.floatValue = StudioSeconds; // D-443
                 so.ApplyModifiedPropertiesWithoutUndo();
                 changed = true;
             }
