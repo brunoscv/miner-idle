@@ -73,6 +73,7 @@ MonoBehaviour:
   settingsTitle: AJUSTES
   settingsVolumeLabel: Efeitos
   settingsVolumeFormat: '{0}%'
+  settingsMusicLabel: "M\xFAsica"
   settingsShakeLabel: Tremor da tela
   settingsVibrationLabel: "Vibra\xE7\xE3o"
   settingsAutoAdvanceLabel: "Avan\xE7o autom\xE1tico"

@@ -11,11 +11,29 @@ namespace MinersIdle.UI
     public sealed class WindowSound : MonoBehaviour
     {
         [SerializeField] SoundBoard soundBoard;
+        [Tooltip("M10a E3 (D-427): a música abaixa um pouco com a janela aberta.")]
+        [SerializeField] MusicPlayer music;
         [Tooltip("Segundos do começo da cena sem som (as janelas se arrumam).")]
         [SerializeField, Min(0f)] float quietStartSeconds = 0.5f;
 
-        void OnEnable() => Play(Sfx.WindowOpen);
-        void OnDisable() => Play(Sfx.WindowClose);
+        bool _ducking;
+
+        void OnEnable()
+        {
+            if (music != null && !_ducking)
+            {
+                music.WindowOpened();
+                _ducking = true;
+            }
+            Play(Sfx.WindowOpen);
+        }
+
+        void OnDisable()
+        {
+            if (music != null && _ducking) music.WindowClosed();
+            _ducking = false;
+            Play(Sfx.WindowClose);
+        }
 
         void Play(Sfx sfx)
         {

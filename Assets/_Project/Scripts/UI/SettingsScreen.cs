@@ -38,6 +38,10 @@ namespace MinersIdle.UI
         [SerializeField] TMP_Text volumeLabel;
         [SerializeField] Slider volumeSlider;
         [SerializeField] TMP_Text volumeValue;
+        [Tooltip("M10a E3 (D-428): a linha \"Música\" (opcional).")]
+        [SerializeField] TMP_Text musicLabel;
+        [SerializeField] Slider musicSlider;
+        [SerializeField] TMP_Text musicValue;
         [SerializeField] TMP_Text shakeLabel;
         [SerializeField] Button shakeButton;
         [SerializeField] TMP_Text vibrationLabel;
@@ -144,6 +148,13 @@ namespace MinersIdle.UI
             volumeSlider.minValue = 0f;
             volumeSlider.maxValue = VolumeSteps;
             volumeSlider.wholeNumbers = true;
+            if (musicLabel != null) musicLabel.text = texts.SettingsMusicLabel;
+            if (musicSlider != null)
+            {
+                musicSlider.minValue = 0f;
+                musicSlider.maxValue = VolumeSteps;
+                musicSlider.wholeNumbers = true;
+            }
             screen.SetActive(false);
             confirm.SetActive(false);
             credits.SetActive(false);
@@ -154,6 +165,7 @@ namespace MinersIdle.UI
             openButton.onClick.AddListener(Open);
             closeButton.onClick.AddListener(Close);
             volumeSlider.onValueChanged.AddListener(OnVolumeSlider);
+            if (musicSlider != null) musicSlider.onValueChanged.AddListener(OnMusicSlider);
             shakeButton.onClick.AddListener(ToggleShake);
             vibrationButton.onClick.AddListener(ToggleVibration);
             if (autoAdvanceButton != null) autoAdvanceButton.onClick.AddListener(ToggleAutoAdvance);
@@ -177,6 +189,7 @@ namespace MinersIdle.UI
             openButton.onClick.RemoveListener(Open);
             closeButton.onClick.RemoveListener(Close);
             volumeSlider.onValueChanged.RemoveListener(OnVolumeSlider);
+            if (musicSlider != null) musicSlider.onValueChanged.RemoveListener(OnMusicSlider);
             shakeButton.onClick.RemoveListener(ToggleShake);
             vibrationButton.onClick.RemoveListener(ToggleVibration);
             if (autoAdvanceButton != null) autoAdvanceButton.onClick.RemoveListener(ToggleAutoAdvance);
@@ -274,12 +287,27 @@ namespace MinersIdle.UI
             if (changed && soundBoard != null && screen.activeInHierarchy) soundBoard.Play(Sfx.Hit);
         }
 
+        void OnMusicSlider(float step) => settings.MusicVolume = step / VolumeSteps;
+
+        /// <summary>M10a E3: o deslizador da música em passos de 5% (para os testes).</summary>
+        public void SetMusicStep(int step)
+        {
+            if (musicSlider != null) musicSlider.value = Mathf.Clamp(step, 0, VolumeSteps);
+        }
+
+        public string MusicText => musicValue != null ? musicValue.text : "";
+
         /// <summary>Os controles mostram os ajustes de agora (também quando mudam por fora, como no DBG).</summary>
         void Refresh()
         {
             int step = Mathf.RoundToInt(settings.EffectsVolume * VolumeSteps);
             volumeSlider.SetValueWithoutNotify(step);
             volumeValue.text = string.Format(texts.SettingsVolumeFormat, Mathf.RoundToInt(settings.EffectsVolume * 100f));
+            if (musicSlider != null)
+            {
+                musicSlider.SetValueWithoutNotify(Mathf.RoundToInt(settings.MusicVolume * VolumeSteps));
+                musicValue.text = string.Format(texts.SettingsVolumeFormat, Mathf.RoundToInt(settings.MusicVolume * 100f));
+            }
             ((Image)shakeButton.targetGraphic).sprite = settings.ScreenShake ? toggleOn : toggleOff;
             ((Image)vibrationButton.targetGraphic).sprite = settings.Vibration ? toggleOn : toggleOff;
             RefreshAutoAdvance();

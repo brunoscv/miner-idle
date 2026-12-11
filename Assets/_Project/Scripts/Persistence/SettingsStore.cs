@@ -12,12 +12,18 @@ namespace MinersIdle.Persistence
     [Serializable]
     public sealed class SettingsData
     {
-        /// <summary>2 = a automação do M9q (D-420). Um arquivo da versão 1 abre com os padrões novos e os ajustes de antes.</summary>
-        public const int CurrentVersion = 2;
+        /// <summary>
+        /// 2 = a automação do M9q (D-420); 3 = o volume da música (M10a E3, D-428). Um arquivo de versão anterior abre com os
+        /// padrões novos e os ajustes de antes (o campo que falta fica com o valor de fábrica).
+        /// </summary>
+        public const int CurrentVersion = 3;
         public const float DefaultEffectsVolume = 0.8f;
+        public const float DefaultMusicVolume = 0.6f;
 
         public int version = CurrentVersion;
         public float effectsVolume = DefaultEffectsVolume;
+        /// <summary>M10a E3 (D-428): o volume da música, de 0 a 1. Fábrica: 60%.</summary>
+        public float musicVolume = DefaultMusicVolume;
         public bool screenShake = true;
         public bool vibration = true;
         /// <summary>O avanço automático do Próximo Andar (M9c E3, P6): ligado de fábrica; só vale depois do andar 5.</summary>

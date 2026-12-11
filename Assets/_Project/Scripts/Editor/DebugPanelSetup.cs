@@ -241,10 +241,10 @@ namespace MinersIdle.EditorTools
         internal const string SoundsMenuName = "SoundsMenu";
 
         /// <summary>
-        /// O menu Som (M10a E1): a opção de agora no alto (<see cref="SoundsTextHeight"/>) e 7 fileiras de botões (os 19
-        /// sons, o "Tocar de novo" e o Fechar).
+        /// O menu Som (M10a E1): a opção de agora no alto (<see cref="SoundsTextHeight"/>) e 8 fileiras de botões (os 19
+        /// sons, os 2 da música do E3, o "Tocar de novo" e o Fechar).
         /// </summary>
-        internal const float SoundsMenuHeight = 166f;
+        internal const float SoundsMenuHeight = 185f;
         internal const float SoundsTextHeight = 26f;
 
         internal const string BombMenuName = "BombMenu";

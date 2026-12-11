@@ -206,6 +206,7 @@ GameObject:
   - component: {fileID: 10442577}
   - component: {fileID: 10442576}
   - component: {fileID: 10442575}
+  - component: {fileID: 10442578}
   m_Layer: 0
   m_Name: ResetFraming
   m_TagString: Untagged
@@ -315,6 +316,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 10442573}
   m_CullTransparentMesh: 1
+--- !u!114 &10442578
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 10442573}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9e180531301ebb4aa529f42f488e251, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MinersIdle.UI::MinersIdle.UI.ButtonSound
+  soundBoard: {fileID: 1917694917}
+  target: {fileID: 10442575}
 --- !u!1 &11370692
 GameObject:
   m_ObjectHideFlags: 0
@@ -732,6 +747,143 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 23526088}
   m_CullTransparentMesh: 1
+--- !u!1 &28399545
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 28399546}
+  - component: {fileID: 28399547}
+  - component: {fileID: 28399548}
+  m_Layer: 0
+  m_Name: Value
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &28399546
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 28399545}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1420796221}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!222 &28399547
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 28399545}
+  m_CullTransparentMesh: 1
+--- !u!114 &28399548
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 28399545}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 0
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_text: 
+  m_isRightToLeft: 0
+  m_fontAsset: {fileID: 11400000, guid: e31d0d47c9d029c43b03f143f8ea39de, type: 2}
+  m_sharedMaterial: {fileID: -3280438337009227075, guid: e31d0d47c9d029c43b03f143f8ea39de, type: 2}
+  m_fontSharedMaterials: []
+  m_fontMaterial: {fileID: 0}
+  m_fontMaterials: []
+  m_fontColor32:
+    serializedVersion: 2
+    rgba: 4294967295
+  m_fontColor: {r: 0.9490196, g: 0.6627451, b: 0, a: 1}
+  m_enableVertexGradient: 0
+  m_colorMode: 3
+  m_fontColorGradient:
+    topLeft: {r: 1, g: 1, b: 1, a: 1}
+    topRight: {r: 1, g: 1, b: 1, a: 1}
+    bottomLeft: {r: 1, g: 1, b: 1, a: 1}
+    bottomRight: {r: 1, g: 1, b: 1, a: 1}
+  m_fontColorGradientPreset: {fileID: 0}
+  m_spriteAsset: {fileID: 0}
+  m_tintAllSprites: 0
+  m_StyleSheet: {fileID: 0}
+  m_TextStyleHashCode: 0
+  m_overrideHtmlColors: 0
+  m_faceColor:
+    serializedVersion: 2
+    rgba: 4294967295
+  m_fontSize: 6
+  m_fontSizeBase: 6
+  m_fontWeight: 400
+  m_enableAutoSizing: 0
+  m_fontSizeMin: 18
+  m_fontSizeMax: 72
+  m_fontStyle: 0
+  m_HorizontalAlignment: 4
+  m_VerticalAlignment: 4096
+  m_textAlignment: 65535
+  m_characterSpacing: 0
+  m_characterHorizontalScale: 1
+  m_wordSpacing: 0
+  m_lineSpacing: 0
+  m_lineSpacingMax: 0
+  m_paragraphSpacing: 0
+  m_charWidthMaxAdj: 0
+  m_TextWrappingMode: 0
+  m_wordWrappingRatios: 0.4
+  m_overflowMode: 0
+  m_linkedTextComponent: {fileID: 0}
+  parentLinkedComponent: {fileID: 0}
+  m_enableKerning: 0
+  m_ActiveFontFeatures: 6e72656bu
+  m_enableExtraPadding: 0
+  checkPaddingRequired: 0
+  m_isRichText: 1
+  m_EmojiFallbackSupport: 1
+  m_parseCtrlCharacters: 1
+  m_isOrthographic: 1
+  m_isCullingEnabled: 0
+  m_horizontalMapping: 0
+  m_verticalMapping: 0
+  m_uvLineOffset: 0
+  m_geometrySortingOrder: 0
+  m_IsTextObjectScaleStatic: 0
+  m_VertexBufferAutoSizeReduction: 0
+  m_useMaxVisibleDescender: 1
+  m_pageToDisplay: 1
+  m_margin: {x: 0, y: 1, z: 6, w: 0}
+  m_isUsingLegacyAnimationComponent: 0
+  m_isVolumetricText: 0
+  m_hasFontAssetChanged: 0
+  m_baseMaterial: {fileID: 0}
+  m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
 --- !u!1 &28854790
 GameObject:
   m_ObjectHideFlags: 0
@@ -1094,6 +1246,7 @@ GameObject:
   - component: {fileID: 38177667}
   - component: {fileID: 38177666}
   - component: {fileID: 38177665}
+  - component: {fileID: 38177668}
   m_Layer: 0
   m_Name: Watch
   m_TagString: Untagged
@@ -1203,6 +1356,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 38177663}
   m_CullTransparentMesh: 1
+--- !u!114 &38177668
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 38177663}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9e180531301ebb4aa529f42f488e251, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MinersIdle.UI::MinersIdle.UI.ButtonSound
+  soundBoard: {fileID: 1917694917}
+  target: {fileID: 38177665}
 --- !u!1 &45416357
 GameObject:
   m_ObjectHideFlags: 0
@@ -2004,6 +2171,7 @@ GameObject:
   - component: {fileID: 57693389}
   - component: {fileID: 57693388}
   - component: {fileID: 57693387}
+  - component: {fileID: 57693390}
   m_Layer: 0
   m_Name: Watch
   m_TagString: Untagged
@@ -2113,6 +2281,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 57693385}
   m_CullTransparentMesh: 1
+--- !u!114 &57693390
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 57693385}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9e180531301ebb4aa529f42f488e251, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MinersIdle.UI::MinersIdle.UI.ButtonSound
+  soundBoard: {fileID: 1917694917}
+  target: {fileID: 57693387}
 --- !u!1 &59405341
 GameObject:
   m_ObjectHideFlags: 0
@@ -2321,6 +2503,7 @@ GameObject:
   - component: {fileID: 62201145}
   - component: {fileID: 62201144}
   - component: {fileID: 62201143}
+  - component: {fileID: 62201146}
   m_Layer: 0
   m_Name: Collect
   m_TagString: Untagged
@@ -2430,6 +2613,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 62201141}
   m_CullTransparentMesh: 1
+--- !u!114 &62201146
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 62201141}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9e180531301ebb4aa529f42f488e251, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MinersIdle.UI::MinersIdle.UI.ButtonSound
+  soundBoard: {fileID: 1917694917}
+  target: {fileID: 62201143}
 --- !u!1 &62300585
 GameObject:
   m_ObjectHideFlags: 0
@@ -3599,6 +3796,7 @@ GameObject:
   - component: {fileID: 78776861}
   - component: {fileID: 78776860}
   - component: {fileID: 78776862}
+  - component: {fileID: 78776863}
   m_Layer: 0
   m_Name: PermanentsTab
   m_TagString: Untagged
@@ -3709,6 +3907,20 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &78776863
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 78776858}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9e180531301ebb4aa529f42f488e251, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MinersIdle.UI::MinersIdle.UI.ButtonSound
+  soundBoard: {fileID: 1917694917}
+  target: {fileID: 78776862}
 --- !u!1 &80436953
 GameObject:
   m_ObjectHideFlags: 0
@@ -3721,6 +3933,7 @@ GameObject:
   - component: {fileID: 80436957}
   - component: {fileID: 80436956}
   - component: {fileID: 80436955}
+  - component: {fileID: 80436958}
   m_Layer: 0
   m_Name: Minus
   m_TagString: Untagged
@@ -3830,6 +4043,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 80436953}
   m_CullTransparentMesh: 1
+--- !u!114 &80436958
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 80436953}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9e180531301ebb4aa529f42f488e251, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MinersIdle.UI::MinersIdle.UI.ButtonSound
+  soundBoard: {fileID: 1917694917}
+  target: {fileID: 80436955}
 --- !u!1 &80578830
 GameObject:
   m_ObjectHideFlags: 0
@@ -5307,6 +5534,42 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 100188443}
   m_CullTransparentMesh: 1
+--- !u!1 &100836405
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 100836406}
+  m_Layer: 0
+  m_Name: HandleArea
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &100836406
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100836405}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1875611185}
+  m_Father: {fileID: 1143876126}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &101346040
 GameObject:
   m_ObjectHideFlags: 0
@@ -9890,6 +10153,7 @@ GameObject:
   - component: {fileID: 209147417}
   - component: {fileID: 209147416}
   - component: {fileID: 209147415}
+  - component: {fileID: 209147418}
   m_Layer: 0
   m_Name: Mound
   m_TagString: Untagged
@@ -9999,6 +10263,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 209147413}
   m_CullTransparentMesh: 1
+--- !u!114 &209147418
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 209147413}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9e180531301ebb4aa529f42f488e251, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MinersIdle.UI::MinersIdle.UI.ButtonSound
+  soundBoard: {fileID: 1917694917}
+  target: {fileID: 209147415}
 --- !u!1 &210830149
 GameObject:
   m_ObjectHideFlags: 0
@@ -10637,6 +10915,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: MinersIdle.UI::MinersIdle.UI.WindowSound
   soundBoard: {fileID: 1917694917}
+  music: {fileID: 491685549}
   quietStartSeconds: 0.5
 --- !u!1 &219524626
 GameObject:
@@ -11007,6 +11286,7 @@ GameObject:
   - component: {fileID: 221183424}
   - component: {fileID: 221183426}
   - component: {fileID: 221183423}
+  - component: {fileID: 221183427}
   m_Layer: 0
   m_Name: Close
   m_TagString: Untagged
@@ -11138,6 +11418,20 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &221183427
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 221183421}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9e180531301ebb4aa529f42f488e251, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MinersIdle.UI::MinersIdle.UI.ButtonSound
+  soundBoard: {fileID: 1917694917}
+  target: {fileID: 221183426}
 --- !u!1 &225877913
 GameObject:
   m_ObjectHideFlags: 0
@@ -11500,6 +11794,7 @@ GameObject:
   - component: {fileID: 230942533}
   - component: {fileID: 230942532}
   - component: {fileID: 230942531}
+  - component: {fileID: 230942535}
   m_Layer: 0
   m_Name: Close
   m_TagString: Untagged
@@ -11631,6 +11926,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 230942529}
   m_CullTransparentMesh: 1
+--- !u!114 &230942535
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 230942529}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9e180531301ebb4aa529f42f488e251, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MinersIdle.UI::MinersIdle.UI.ButtonSound
+  soundBoard: {fileID: 1917694917}
+  target: {fileID: 230942532}
 --- !u!1 &231837748
 GameObject:
   m_ObjectHideFlags: 0
@@ -12971,6 +13280,7 @@ GameObject:
   - component: {fileID: 242817413}
   - component: {fileID: 242817415}
   - component: {fileID: 242817412}
+  - component: {fileID: 242817416}
   m_Layer: 0
   m_Name: Double
   m_TagString: Untagged
@@ -13107,6 +13417,20 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &242817416
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 242817410}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9e180531301ebb4aa529f42f488e251, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MinersIdle.UI::MinersIdle.UI.ButtonSound
+  soundBoard: {fileID: 1917694917}
+  target: {fileID: 242817415}
 --- !u!1 &247979475
 GameObject:
   m_ObjectHideFlags: 0
@@ -13429,6 +13753,8 @@ RectTransform:
   - {fileID: 1247484648}
   - {fileID: 2107899564}
   - {fileID: 1040239910}
+  - {fileID: 995870606}
+  - {fileID: 583921443}
   - {fileID: 1355617553}
   - {fileID: 45945234}
   m_Father: {fileID: 566958658}
@@ -14620,6 +14946,7 @@ GameObject:
   - component: {fileID: 277657789}
   - component: {fileID: 277657788}
   - component: {fileID: 277657787}
+  - component: {fileID: 277657790}
   m_Layer: 0
   m_Name: NextFloorButton
   m_TagString: Untagged
@@ -14731,6 +15058,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 277657785}
   m_CullTransparentMesh: 1
+--- !u!114 &277657790
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 277657785}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9e180531301ebb4aa529f42f488e251, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MinersIdle.UI::MinersIdle.UI.ButtonSound
+  soundBoard: {fileID: 1917694917}
+  target: {fileID: 277657787}
 --- !u!1 &280027571
 GameObject:
   m_ObjectHideFlags: 0
@@ -15903,6 +16244,7 @@ GameObject:
   - component: {fileID: 293668256}
   - component: {fileID: 293668255}
   - component: {fileID: 293668254}
+  - component: {fileID: 293668257}
   m_Layer: 0
   m_Name: Watch
   m_TagString: Untagged
@@ -16012,6 +16354,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 293668252}
   m_CullTransparentMesh: 1
+--- !u!114 &293668257
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 293668252}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9e180531301ebb4aa529f42f488e251, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MinersIdle.UI::MinersIdle.UI.ButtonSound
+  soundBoard: {fileID: 1917694917}
+  target: {fileID: 293668254}
 --- !u!1 &294783434
 GameObject:
   m_ObjectHideFlags: 0
@@ -16024,6 +16380,7 @@ GameObject:
   - component: {fileID: 294783438}
   - component: {fileID: 294783437}
   - component: {fileID: 294783436}
+  - component: {fileID: 294783439}
   m_Layer: 0
   m_Name: Close
   m_TagString: Untagged
@@ -16133,6 +16490,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 294783434}
   m_CullTransparentMesh: 1
+--- !u!114 &294783439
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 294783434}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9e180531301ebb4aa529f42f488e251, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MinersIdle.UI::MinersIdle.UI.ButtonSound
+  soundBoard: {fileID: 1917694917}
+  target: {fileID: 294783436}
 --- !u!1 &296383676
 GameObject:
   m_ObjectHideFlags: 0
@@ -16282,6 +16653,7 @@ GameObject:
   - component: {fileID: 299019916}
   - component: {fileID: 299019915}
   - component: {fileID: 299019917}
+  - component: {fileID: 299019918}
   m_Layer: 0
   m_Name: Button
   m_TagString: Untagged
@@ -16391,6 +16763,20 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &299019918
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 299019913}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9e180531301ebb4aa529f42f488e251, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MinersIdle.UI::MinersIdle.UI.ButtonSound
+  soundBoard: {fileID: 1917694917}
+  target: {fileID: 299019917}
 --- !u!1 &303757811
 GameObject:
   m_ObjectHideFlags: 0
@@ -16602,6 +16988,143 @@ CanvasRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 305961789}
+  m_CullTransparentMesh: 1
+--- !u!1 &307503802
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 307503803}
+  - component: {fileID: 307503805}
+  - component: {fileID: 307503804}
+  m_Layer: 0
+  m_Name: Label
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &307503803
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 307503802}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 995870606}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &307503804
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 307503802}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 0
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_text: "M\xFAsica: pr\xF3xima"
+  m_isRightToLeft: 0
+  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontSharedMaterials: []
+  m_fontMaterial: {fileID: 0}
+  m_fontMaterials: []
+  m_fontColor32:
+    serializedVersion: 2
+    rgba: 4294967295
+  m_fontColor: {r: 0.9607843, g: 0.96862745, b: 0.972549, a: 1}
+  m_enableVertexGradient: 0
+  m_colorMode: 3
+  m_fontColorGradient:
+    topLeft: {r: 1, g: 1, b: 1, a: 1}
+    topRight: {r: 1, g: 1, b: 1, a: 1}
+    bottomLeft: {r: 1, g: 1, b: 1, a: 1}
+    bottomRight: {r: 1, g: 1, b: 1, a: 1}
+  m_fontColorGradientPreset: {fileID: 0}
+  m_spriteAsset: {fileID: 0}
+  m_tintAllSprites: 0
+  m_StyleSheet: {fileID: 0}
+  m_TextStyleHashCode: 0
+  m_overrideHtmlColors: 0
+  m_faceColor:
+    serializedVersion: 2
+    rgba: 4294967295
+  m_fontSize: 7
+  m_fontSizeBase: 7
+  m_fontWeight: 400
+  m_enableAutoSizing: 0
+  m_fontSizeMin: 18
+  m_fontSizeMax: 72
+  m_fontStyle: 0
+  m_HorizontalAlignment: 2
+  m_VerticalAlignment: 512
+  m_textAlignment: 65535
+  m_characterSpacing: 0
+  m_characterHorizontalScale: 1
+  m_wordSpacing: 0
+  m_lineSpacing: 0
+  m_lineSpacingMax: 0
+  m_paragraphSpacing: 0
+  m_charWidthMaxAdj: 0
+  m_TextWrappingMode: 0
+  m_wordWrappingRatios: 0.4
+  m_overflowMode: 0
+  m_linkedTextComponent: {fileID: 0}
+  parentLinkedComponent: {fileID: 0}
+  m_enableKerning: 0
+  m_ActiveFontFeatures: 6e72656bu
+  m_enableExtraPadding: 0
+  checkPaddingRequired: 0
+  m_isRichText: 1
+  m_EmojiFallbackSupport: 1
+  m_parseCtrlCharacters: 1
+  m_isOrthographic: 1
+  m_isCullingEnabled: 0
+  m_horizontalMapping: 0
+  m_verticalMapping: 0
+  m_uvLineOffset: 0
+  m_geometrySortingOrder: 0
+  m_IsTextObjectScaleStatic: 0
+  m_VertexBufferAutoSizeReduction: 0
+  m_useMaxVisibleDescender: 1
+  m_pageToDisplay: 1
+  m_margin: {x: 0, y: 0, z: 0, w: 0}
+  m_isUsingLegacyAnimationComponent: 0
+  m_isVolumetricText: 0
+  m_hasFontAssetChanged: 0
+  m_baseMaterial: {fileID: 0}
+  m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!222 &307503805
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 307503802}
   m_CullTransparentMesh: 1
 --- !u!1 &308617696
 GameObject:
@@ -17768,6 +18291,7 @@ GameObject:
   - component: {fileID: 327739329}
   - component: {fileID: 327739328}
   - component: {fileID: 327739327}
+  - component: {fileID: 327739330}
   m_Layer: 0
   m_Name: Edge
   m_TagString: Untagged
@@ -17877,6 +18401,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 327739325}
   m_CullTransparentMesh: 1
+--- !u!114 &327739330
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 327739325}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9e180531301ebb4aa529f42f488e251, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MinersIdle.UI::MinersIdle.UI.ButtonSound
+  soundBoard: {fileID: 1917694917}
+  target: {fileID: 327739327}
 --- !u!114 &332648696
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -18523,6 +19061,7 @@ GameObject:
   - component: {fileID: 333604640}
   - component: {fileID: 333604639}
   - component: {fileID: 333604638}
+  - component: {fileID: 333604642}
   m_Layer: 0
   m_Name: QuickCard_Speed
   m_TagString: Untagged
@@ -18658,6 +19197,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 333604636}
   m_CullTransparentMesh: 1
+--- !u!114 &333604642
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 333604636}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9e180531301ebb4aa529f42f488e251, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MinersIdle.UI::MinersIdle.UI.ButtonSound
+  soundBoard: {fileID: 1917694917}
+  target: {fileID: 333604639}
 --- !u!1 &334841076
 GameObject:
   m_ObjectHideFlags: 0
@@ -20419,6 +20972,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: MinersIdle.UI::MinersIdle.UI.WindowSound
   soundBoard: {fileID: 1917694917}
+  music: {fileID: 491685549}
   quietStartSeconds: 0.5
 --- !u!1 &377224236
 GameObject:
@@ -22180,6 +22734,7 @@ GameObject:
   - component: {fileID: 404608344}
   - component: {fileID: 404608343}
   - component: {fileID: 404608342}
+  - component: {fileID: 404608345}
   m_Layer: 0
   m_Name: CloseX
   m_TagString: Untagged
@@ -22301,6 +22856,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 404608340}
   m_CullTransparentMesh: 1
+--- !u!114 &404608345
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 404608340}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9e180531301ebb4aa529f42f488e251, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MinersIdle.UI::MinersIdle.UI.ButtonSound
+  soundBoard: {fileID: 1917694917}
+  target: {fileID: 404608342}
 --- !u!1 &405646659
 GameObject:
   m_ObjectHideFlags: 0
@@ -23088,6 +23657,7 @@ GameObject:
   - component: {fileID: 422762606}
   - component: {fileID: 422762605}
   - component: {fileID: 422762604}
+  - component: {fileID: 422762607}
   m_Layer: 0
   m_Name: Plus
   m_TagString: Untagged
@@ -23197,6 +23767,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 422762602}
   m_CullTransparentMesh: 1
+--- !u!114 &422762607
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 422762602}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9e180531301ebb4aa529f42f488e251, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MinersIdle.UI::MinersIdle.UI.ButtonSound
+  soundBoard: {fileID: 1917694917}
+  target: {fileID: 422762604}
 --- !u!1 &424895254
 GameObject:
   m_ObjectHideFlags: 0
@@ -23209,6 +23793,7 @@ GameObject:
   - component: {fileID: 424895257}
   - component: {fileID: 424895256}
   - component: {fileID: 424895258}
+  - component: {fileID: 424895259}
   m_Layer: 0
   m_Name: Start
   m_TagString: Untagged
@@ -23318,6 +23903,20 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &424895259
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 424895254}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9e180531301ebb4aa529f42f488e251, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MinersIdle.UI::MinersIdle.UI.ButtonSound
+  soundBoard: {fileID: 1917694917}
+  target: {fileID: 424895258}
 --- !u!1 &429182437
 GameObject:
   m_ObjectHideFlags: 0
@@ -24905,6 +25504,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: MinersIdle.UI::MinersIdle.UI.WindowSound
   soundBoard: {fileID: 1917694917}
+  music: {fileID: 491685549}
   quietStartSeconds: 0.5
 --- !u!1 &464238498
 GameObject:
@@ -24918,6 +25518,7 @@ GameObject:
   - component: {fileID: 464238502}
   - component: {fileID: 464238501}
   - component: {fileID: 464238500}
+  - component: {fileID: 464238503}
   m_Layer: 0
   m_Name: LowDwarf
   m_TagString: Untagged
@@ -25027,6 +25628,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 464238498}
   m_CullTransparentMesh: 1
+--- !u!114 &464238503
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 464238498}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9e180531301ebb4aa529f42f488e251, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MinersIdle.UI::MinersIdle.UI.ButtonSound
+  soundBoard: {fileID: 1917694917}
+  target: {fileID: 464238500}
 --- !u!1 &469684330
 GameObject:
   m_ObjectHideFlags: 0
@@ -25392,6 +26007,7 @@ GameObject:
   - component: {fileID: 473279486}
   - component: {fileID: 473279485}
   - component: {fileID: 473279487}
+  - component: {fileID: 473279488}
   m_Layer: 0
   m_Name: Stay
   m_TagString: Untagged
@@ -25501,6 +26117,20 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &473279488
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 473279483}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9e180531301ebb4aa529f42f488e251, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MinersIdle.UI::MinersIdle.UI.ButtonSound
+  soundBoard: {fileID: 1917694917}
+  target: {fileID: 473279487}
 --- !u!1 &479461568
 GameObject:
   m_ObjectHideFlags: 0
@@ -25759,6 +26389,66 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 487635034}
   m_CullTransparentMesh: 1
+--- !u!1 &491685548
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 491685550}
+  - component: {fileID: 491685549}
+  m_Layer: 0
+  m_Name: Music
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &491685549
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 491685548}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 00e3c7869a6686a4b8a7d464fa918186, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MinersIdle.Presentation::MinersIdle.Presentation.MusicPlayer
+  runner: {fileID: 1673760089}
+  biomes:
+  - {fileID: 11400000, guid: 1062777fd71fffe4285684c1a56a29e7, type: 2}
+  - {fileID: 11400000, guid: afa675084eed29842af0be99aad75c2b, type: 2}
+  - {fileID: 11400000, guid: 0f801c32f0d75624185bf4e4ccf1f062, type: 2}
+  - {fileID: 11400000, guid: 2b32c4f479ed34040bbdfb8f83c29ec1, type: 2}
+  - {fileID: 11400000, guid: 0124977fd5e8d0e4ba93b5af7105085a, type: 2}
+  - {fileID: 11400000, guid: a4c3a10c3cf203e4d927a32d368781d7, type: 2}
+  - {fileID: 11400000, guid: 4dee9d050da10494fbb87c9a0cb1260d, type: 2}
+  - {fileID: 11400000, guid: 3bdd1704c22ae6b43a67ded320956077, type: 2}
+  - {fileID: 11400000, guid: c5b1ad018769faa4ab7dbe229b56b5c9, type: 2}
+  - {fileID: 11400000, guid: 7ec4eb017d86b7a4ca021f55ece46ab4, type: 2}
+  restMusic: {fileID: 8300000, guid: 97ec50d3d441f2241a8134635a638af2, type: 3}
+  crossfadeSeconds: 1.5
+  windowVolume: 0.6
+  mixVolume: 0.7
+--- !u!4 &491685550
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 491685548}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 872139008}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &493938711
 GameObject:
   m_ObjectHideFlags: 0
@@ -26358,6 +27048,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: MinersIdle.UI::MinersIdle.UI.WindowSound
   soundBoard: {fileID: 1917694917}
+  music: {fileID: 491685549}
   quietStartSeconds: 0.5
 --- !u!1 &499211905
 GameObject:
@@ -27503,6 +28194,7 @@ GameObject:
   - component: {fileID: 519605279}
   - component: {fileID: 519605278}
   - component: {fileID: 519605277}
+  - component: {fileID: 519605280}
   m_Layer: 0
   m_Name: Watch
   m_TagString: Untagged
@@ -27612,6 +28304,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 519605275}
   m_CullTransparentMesh: 1
+--- !u!114 &519605280
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 519605275}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9e180531301ebb4aa529f42f488e251, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MinersIdle.UI::MinersIdle.UI.ButtonSound
+  soundBoard: {fileID: 1917694917}
+  target: {fileID: 519605277}
 --- !u!1 &520249945
 GameObject:
   m_ObjectHideFlags: 0
@@ -30239,6 +30945,7 @@ GameObject:
   - component: {fileID: 566765070}
   - component: {fileID: 566765069}
   - component: {fileID: 566765071}
+  - component: {fileID: 566765072}
   m_Layer: 0
   m_Name: Toggle
   m_TagString: Untagged
@@ -30347,6 +31054,20 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &566765072
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 566765067}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9e180531301ebb4aa529f42f488e251, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MinersIdle.UI::MinersIdle.UI.ButtonSound
+  soundBoard: {fileID: 1917694917}
+  target: {fileID: 566765071}
 --- !u!1 &566958657
 GameObject:
   m_ObjectHideFlags: 0
@@ -30384,7 +31105,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: -42}
-  m_SizeDelta: {x: -8, y: 166}
+  m_SizeDelta: {x: -8, y: 185}
   m_Pivot: {x: 0.5, y: 1}
 --- !u!114 &566958659
 MonoBehaviour:
@@ -30515,6 +31236,7 @@ GameObject:
   - component: {fileID: 571204248}
   - component: {fileID: 571204247}
   - component: {fileID: 571204246}
+  - component: {fileID: 571204251}
   m_Layer: 0
   m_Name: SlotTemplate
   m_TagString: Untagged
@@ -30659,6 +31381,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 571204244}
   m_CullTransparentMesh: 1
+--- !u!114 &571204251
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 571204244}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9e180531301ebb4aa529f42f488e251, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MinersIdle.UI::MinersIdle.UI.ButtonSound
+  soundBoard: {fileID: 1917694917}
+  target: {fileID: 571204248}
 --- !u!1 &574454306
 GameObject:
   m_ObjectHideFlags: 0
@@ -30671,6 +31407,7 @@ GameObject:
   - component: {fileID: 574454310}
   - component: {fileID: 574454309}
   - component: {fileID: 574454308}
+  - component: {fileID: 574454311}
   m_Layer: 0
   m_Name: Back
   m_TagString: Untagged
@@ -30780,6 +31517,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 574454306}
   m_CullTransparentMesh: 1
+--- !u!114 &574454311
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 574454306}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9e180531301ebb4aa529f42f488e251, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MinersIdle.UI::MinersIdle.UI.ButtonSound
+  soundBoard: {fileID: 1917694917}
+  target: {fileID: 574454308}
 --- !u!1 &575057798
 GameObject:
   m_ObjectHideFlags: 0
@@ -31099,6 +31850,127 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 580586819}
   m_CullTransparentMesh: 1
+--- !u!1 &583921442
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 583921443}
+  - component: {fileID: 583921446}
+  - component: {fileID: 583921445}
+  - component: {fileID: 583921444}
+  m_Layer: 0
+  m_Name: MusicToggle
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &583921443
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 583921442}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1642334071}
+  m_Father: {fileID: 254243749}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 100, y: 100}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &583921444
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 583921442}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
+  m_Navigation:
+    m_Mode: 3
+    m_WrapAround: 0
+    m_SelectOnUp: {fileID: 0}
+    m_SelectOnDown: {fileID: 0}
+    m_SelectOnLeft: {fileID: 0}
+    m_SelectOnRight: {fileID: 0}
+  m_Transition: 1
+  m_Colors:
+    m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
+    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
+    m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
+    m_ColorMultiplier: 1
+    m_FadeDuration: 0.1
+  m_SpriteState:
+    m_HighlightedSprite: {fileID: 0}
+    m_PressedSprite: {fileID: 0}
+    m_SelectedSprite: {fileID: 0}
+    m_DisabledSprite: {fileID: 0}
+  m_AnimationTriggers:
+    m_NormalTrigger: Normal
+    m_HighlightedTrigger: Highlighted
+    m_PressedTrigger: Pressed
+    m_SelectedTrigger: Selected
+    m_DisabledTrigger: Disabled
+  m_Interactable: 1
+  m_TargetGraphic: {fileID: 583921445}
+  m_OnClick:
+    m_PersistentCalls:
+      m_Calls: []
+--- !u!114 &583921445
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 583921442}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 0.22745098, g: 0.16470589, b: 0.11764706, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 0}
+  m_Type: 0
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!222 &583921446
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 583921442}
+  m_CullTransparentMesh: 1
 --- !u!1 &584425507
 GameObject:
   m_ObjectHideFlags: 0
@@ -31336,6 +32208,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: MinersIdle.Presentation::MinersIdle.Presentation.SettingsEffects
   settings: {fileID: 593257987}
   soundBoard: {fileID: 1917694917}
+  music: {fileID: 491685549}
   screenShake: {fileID: 825664070}
   haptics: {fileID: 593257986}
   runner: {fileID: 1673760089}
@@ -31870,6 +32743,7 @@ GameObject:
   - component: {fileID: 605519941}
   - component: {fileID: 605519940}
   - component: {fileID: 605519939}
+  - component: {fileID: 605519942}
   m_Layer: 0
   m_Name: Watch
   m_TagString: Untagged
@@ -31979,6 +32853,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 605519937}
   m_CullTransparentMesh: 1
+--- !u!114 &605519942
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 605519937}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9e180531301ebb4aa529f42f488e251, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MinersIdle.UI::MinersIdle.UI.ButtonSound
+  soundBoard: {fileID: 1917694917}
+  target: {fileID: 605519939}
 --- !u!1 &605772193
 GameObject:
   m_ObjectHideFlags: 0
@@ -34103,6 +34991,7 @@ GameObject:
   - component: {fileID: 646284658}
   - component: {fileID: 646284657}
   - component: {fileID: 646284659}
+  - component: {fileID: 646284660}
   m_Layer: 0
   m_Name: Button
   m_TagString: Untagged
@@ -34212,6 +35101,20 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &646284660
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 646284655}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9e180531301ebb4aa529f42f488e251, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MinersIdle.UI::MinersIdle.UI.ButtonSound
+  soundBoard: {fileID: 1917694917}
+  target: {fileID: 646284659}
 --- !u!1 &648022961
 GameObject:
   m_ObjectHideFlags: 0
@@ -37779,6 +38682,7 @@ GameObject:
   - component: {fileID: 702265933}
   - component: {fileID: 702265932}
   - component: {fileID: 702265931}
+  - component: {fileID: 702265934}
   m_Layer: 0
   m_Name: ShopButton
   m_TagString: Untagged
@@ -37891,6 +38795,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 702265929}
   m_CullTransparentMesh: 1
+--- !u!114 &702265934
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 702265929}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9e180531301ebb4aa529f42f488e251, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MinersIdle.UI::MinersIdle.UI.ButtonSound
+  soundBoard: {fileID: 1917694917}
+  target: {fileID: 702265931}
 --- !u!1 &702452651
 GameObject:
   m_ObjectHideFlags: 0
@@ -38203,6 +39121,143 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!1 &706555638
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 706555639}
+  - component: {fileID: 706555640}
+  - component: {fileID: 706555641}
+  m_Layer: 0
+  m_Name: Label
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &706555639
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 706555638}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1420796221}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!222 &706555640
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 706555638}
+  m_CullTransparentMesh: 1
+--- !u!114 &706555641
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 706555638}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 0
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_text: 
+  m_isRightToLeft: 0
+  m_fontAsset: {fileID: 11400000, guid: ee2dfa4c89687654d86e8cd1df8ee8af, type: 2}
+  m_sharedMaterial: {fileID: -4624264490274306166, guid: ee2dfa4c89687654d86e8cd1df8ee8af, type: 2}
+  m_fontSharedMaterials: []
+  m_fontMaterial: {fileID: 0}
+  m_fontMaterials: []
+  m_fontColor32:
+    serializedVersion: 2
+    rgba: 4294967295
+  m_fontColor: {r: 0.9607843, g: 0.96862745, b: 0.972549, a: 1}
+  m_enableVertexGradient: 0
+  m_colorMode: 3
+  m_fontColorGradient:
+    topLeft: {r: 1, g: 1, b: 1, a: 1}
+    topRight: {r: 1, g: 1, b: 1, a: 1}
+    bottomLeft: {r: 1, g: 1, b: 1, a: 1}
+    bottomRight: {r: 1, g: 1, b: 1, a: 1}
+  m_fontColorGradientPreset: {fileID: 0}
+  m_spriteAsset: {fileID: 0}
+  m_tintAllSprites: 0
+  m_StyleSheet: {fileID: 0}
+  m_TextStyleHashCode: 0
+  m_overrideHtmlColors: 0
+  m_faceColor:
+    serializedVersion: 2
+    rgba: 4294967295
+  m_fontSize: 8.25
+  m_fontSizeBase: 8.25
+  m_fontWeight: 400
+  m_enableAutoSizing: 0
+  m_fontSizeMin: 18
+  m_fontSizeMax: 72
+  m_fontStyle: 0
+  m_HorizontalAlignment: 1
+  m_VerticalAlignment: 4096
+  m_textAlignment: 65535
+  m_characterSpacing: 0
+  m_characterHorizontalScale: 1
+  m_wordSpacing: 0
+  m_lineSpacing: 0
+  m_lineSpacingMax: 0
+  m_paragraphSpacing: 0
+  m_charWidthMaxAdj: 0
+  m_TextWrappingMode: 0
+  m_wordWrappingRatios: 0.4
+  m_overflowMode: 0
+  m_linkedTextComponent: {fileID: 0}
+  parentLinkedComponent: {fileID: 0}
+  m_enableKerning: 0
+  m_ActiveFontFeatures: 6e72656bu
+  m_enableExtraPadding: 0
+  checkPaddingRequired: 0
+  m_isRichText: 1
+  m_EmojiFallbackSupport: 1
+  m_parseCtrlCharacters: 1
+  m_isOrthographic: 1
+  m_isCullingEnabled: 0
+  m_horizontalMapping: 0
+  m_verticalMapping: 0
+  m_uvLineOffset: 0
+  m_geometrySortingOrder: 0
+  m_IsTextObjectScaleStatic: 0
+  m_VertexBufferAutoSizeReduction: 0
+  m_useMaxVisibleDescender: 1
+  m_pageToDisplay: 1
+  m_margin: {x: 24, y: 0, z: 0, w: 0}
+  m_isUsingLegacyAnimationComponent: 0
+  m_isVolumetricText: 0
+  m_hasFontAssetChanged: 0
+  m_baseMaterial: {fileID: 0}
+  m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
 --- !u!1 &709176726
 GameObject:
   m_ObjectHideFlags: 0
@@ -39638,6 +40693,7 @@ GameObject:
   - component: {fileID: 726334677}
   - component: {fileID: 726334676}
   - component: {fileID: 726334675}
+  - component: {fileID: 726334678}
   m_Layer: 0
   m_Name: Minus
   m_TagString: Untagged
@@ -39747,6 +40803,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 726334673}
   m_CullTransparentMesh: 1
+--- !u!114 &726334678
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 726334673}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9e180531301ebb4aa529f42f488e251, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MinersIdle.UI::MinersIdle.UI.ButtonSound
+  soundBoard: {fileID: 1917694917}
+  target: {fileID: 726334675}
 --- !u!1 &727981109
 GameObject:
   m_ObjectHideFlags: 0
@@ -40170,6 +41240,7 @@ GameObject:
   - component: {fileID: 730796815}
   - component: {fileID: 730796814}
   - component: {fileID: 730796813}
+  - component: {fileID: 730796816}
   m_Layer: 0
   m_Name: Toggle
   m_TagString: Untagged
@@ -40278,6 +41349,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 730796811}
   m_CullTransparentMesh: 1
+--- !u!114 &730796816
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 730796811}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9e180531301ebb4aa529f42f488e251, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MinersIdle.UI::MinersIdle.UI.ButtonSound
+  soundBoard: {fileID: 1917694917}
+  target: {fileID: 730796813}
 --- !u!1 &731846678
 GameObject:
   m_ObjectHideFlags: 0
@@ -40427,6 +41512,7 @@ GameObject:
   - component: {fileID: 732714874}
   - component: {fileID: 732714873}
   - component: {fileID: 732714872}
+  - component: {fileID: 732714875}
   m_Layer: 0
   m_Name: Minus
   m_TagString: Untagged
@@ -40536,6 +41622,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 732714870}
   m_CullTransparentMesh: 1
+--- !u!114 &732714875
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 732714870}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9e180531301ebb4aa529f42f488e251, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MinersIdle.UI::MinersIdle.UI.ButtonSound
+  soundBoard: {fileID: 1917694917}
+  target: {fileID: 732714872}
 --- !u!1 &733441532
 GameObject:
   m_ObjectHideFlags: 0
@@ -40612,6 +41712,7 @@ GameObject:
   - component: {fileID: 734088514}
   - component: {fileID: 734088513}
   - component: {fileID: 734088512}
+  - component: {fileID: 734088515}
   m_Layer: 0
   m_Name: Toggle
   m_TagString: Untagged
@@ -40720,6 +41821,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 734088510}
   m_CullTransparentMesh: 1
+--- !u!114 &734088515
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 734088510}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9e180531301ebb4aa529f42f488e251, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MinersIdle.UI::MinersIdle.UI.ButtonSound
+  soundBoard: {fileID: 1917694917}
+  target: {fileID: 734088512}
 --- !u!1 &742043790
 GameObject:
   m_ObjectHideFlags: 0
@@ -40854,6 +41969,7 @@ GameObject:
   - component: {fileID: 742906369}
   - component: {fileID: 742906368}
   - component: {fileID: 742906371}
+  - component: {fileID: 742906372}
   m_Layer: 0
   m_Name: AdButton
   m_TagString: Untagged
@@ -40989,6 +42105,20 @@ MonoBehaviour:
   labelColor: {r: 0.9607843, g: 0.96862745, b: 0.972549, a: 1}
   disabledLabelColor: {r: 0.74509805, g: 0.7058824, b: 0.6666667, a: 1}
   disabledIconAlpha: 0.35
+--- !u!114 &742906372
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 742906365}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9e180531301ebb4aa529f42f488e251, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MinersIdle.UI::MinersIdle.UI.ButtonSound
+  soundBoard: {fileID: 1917694917}
+  target: {fileID: 742906368}
 --- !u!1 &744845689
 GameObject:
   m_ObjectHideFlags: 0
@@ -42628,6 +43758,7 @@ GameObject:
   - component: {fileID: 767971884}
   - component: {fileID: 767971883}
   - component: {fileID: 767971882}
+  - component: {fileID: 767971885}
   m_Layer: 0
   m_Name: Minus
   m_TagString: Untagged
@@ -42737,6 +43868,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 767971880}
   m_CullTransparentMesh: 1
+--- !u!114 &767971885
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 767971880}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9e180531301ebb4aa529f42f488e251, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MinersIdle.UI::MinersIdle.UI.ButtonSound
+  soundBoard: {fileID: 1917694917}
+  target: {fileID: 767971882}
 --- !u!1 &770501273
 GameObject:
   m_ObjectHideFlags: 0
@@ -43650,6 +44795,7 @@ GameObject:
   - component: {fileID: 782541880}
   - component: {fileID: 782541879}
   - component: {fileID: 782541878}
+  - component: {fileID: 782541881}
   m_Layer: 0
   m_Name: Back
   m_TagString: Untagged
@@ -43759,6 +44905,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 782541876}
   m_CullTransparentMesh: 1
+--- !u!114 &782541881
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 782541876}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9e180531301ebb4aa529f42f488e251, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MinersIdle.UI::MinersIdle.UI.ButtonSound
+  soundBoard: {fileID: 1917694917}
+  target: {fileID: 782541878}
 --- !u!1 &783081596
 GameObject:
   m_ObjectHideFlags: 0
@@ -44682,6 +45842,7 @@ GameObject:
   - component: {fileID: 801823320}
   - component: {fileID: 801823319}
   - component: {fileID: 801823321}
+  - component: {fileID: 801823322}
   m_Layer: 0
   m_Name: Toggle
   m_TagString: Untagged
@@ -44790,6 +45951,20 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &801823322
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 801823317}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9e180531301ebb4aa529f42f488e251, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MinersIdle.UI::MinersIdle.UI.ButtonSound
+  soundBoard: {fileID: 1917694917}
+  target: {fileID: 801823321}
 --- !u!1 &807713487
 GameObject:
   m_ObjectHideFlags: 0
@@ -44923,6 +46098,7 @@ GameObject:
   - component: {fileID: 815911668}
   - component: {fileID: 815911667}
   - component: {fileID: 815911669}
+  - component: {fileID: 815911670}
   m_Layer: 0
   m_Name: InternTab
   m_TagString: Untagged
@@ -45033,6 +46209,20 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &815911670
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 815911665}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9e180531301ebb4aa529f42f488e251, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MinersIdle.UI::MinersIdle.UI.ButtonSound
+  soundBoard: {fileID: 1917694917}
+  target: {fileID: 815911669}
 --- !u!1 &815962749
 GameObject:
   m_ObjectHideFlags: 0
@@ -45181,6 +46371,7 @@ GameObject:
   - component: {fileID: 817855723}
   - component: {fileID: 817855725}
   - component: {fileID: 817855724}
+  - component: {fileID: 817855726}
   m_Layer: 0
   m_Name: SoundsMenu
   m_TagString: Untagged
@@ -45261,6 +46452,26 @@ MonoBehaviour:
   m_EditorClassIdentifier: MinersIdle.UI::MinersIdle.UI.DebugMenu
   content: {fileID: 566958657}
   close: {fileID: 45945235}
+--- !u!114 &817855726
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 817855722}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 13a5949e8f2115e4486d72d7f95333b7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MinersIdle.UI::MinersIdle.UI.MusicDebug
+  music: {fileID: 491685549}
+  nextButton: {fileID: 995870607}
+  toggleButton: {fileID: 583921444}
+  info: {fileID: 728283254}
+  onLabel: "M\xFAsica: sim"
+  offLabel: "M\xFAsica: n\xE3o"
+  infoFormat: "M\xFAsica: {0}"
+  noneName: nenhuma
 --- !u!1 &818928845
 GameObject:
   m_ObjectHideFlags: 0
@@ -46433,6 +47644,7 @@ GameObject:
   - component: {fileID: 843233555}
   - component: {fileID: 843233554}
   - component: {fileID: 843233553}
+  - component: {fileID: 843233556}
   m_Layer: 0
   m_Name: CloseX
   m_TagString: Untagged
@@ -46554,6 +47766,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 843233551}
   m_CullTransparentMesh: 1
+--- !u!114 &843233556
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 843233551}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9e180531301ebb4aa529f42f488e251, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MinersIdle.UI::MinersIdle.UI.ButtonSound
+  soundBoard: {fileID: 1917694917}
+  target: {fileID: 843233553}
 --- !u!1 &844842028
 GameObject:
   m_ObjectHideFlags: 0
@@ -48211,6 +49437,7 @@ Transform:
   - {fileID: 1940560807}
   - {fileID: 915409530}
   - {fileID: 661872693}
+  - {fileID: 491685550}
   m_Father: {fileID: 1673760090}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &872139009
@@ -48330,6 +49557,7 @@ GameObject:
   - component: {fileID: 876629439}
   - component: {fileID: 876629438}
   - component: {fileID: 876629437}
+  - component: {fileID: 876629441}
   m_Layer: 0
   m_Name: RestButton
   m_TagString: Untagged
@@ -48468,6 +49696,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 876629435}
   m_CullTransparentMesh: 1
+--- !u!114 &876629441
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 876629435}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9e180531301ebb4aa529f42f488e251, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MinersIdle.UI::MinersIdle.UI.ButtonSound
+  soundBoard: {fileID: 1917694917}
+  target: {fileID: 876629438}
 --- !u!1 &877019432
 GameObject:
   m_ObjectHideFlags: 0
@@ -48875,6 +50117,7 @@ GameObject:
   - component: {fileID: 883911144}
   - component: {fileID: 883911143}
   - component: {fileID: 883911142}
+  - component: {fileID: 883911145}
   m_Layer: 0
   m_Name: Plus
   m_TagString: Untagged
@@ -48984,6 +50227,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 883911140}
   m_CullTransparentMesh: 1
+--- !u!114 &883911145
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 883911140}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9e180531301ebb4aa529f42f488e251, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MinersIdle.UI::MinersIdle.UI.ButtonSound
+  soundBoard: {fileID: 1917694917}
+  target: {fileID: 883911142}
 --- !u!1 &888425963
 GameObject:
   m_ObjectHideFlags: 0
@@ -51066,6 +52323,7 @@ GameObject:
   - component: {fileID: 921556737}
   - component: {fileID: 921556736}
   - component: {fileID: 921556735}
+  - component: {fileID: 921556738}
   m_Layer: 0
   m_Name: Restart
   m_TagString: Untagged
@@ -51175,6 +52433,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 921556733}
   m_CullTransparentMesh: 1
+--- !u!114 &921556738
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 921556733}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9e180531301ebb4aa529f42f488e251, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MinersIdle.UI::MinersIdle.UI.ButtonSound
+  soundBoard: {fileID: 1917694917}
+  target: {fileID: 921556735}
 --- !u!1 &922580067
 GameObject:
   m_ObjectHideFlags: 0
@@ -53337,6 +54609,7 @@ GameObject:
   - component: {fileID: 954828710}
   - component: {fileID: 954828709}
   - component: {fileID: 954828708}
+  - component: {fileID: 954828711}
   m_Layer: 0
   m_Name: Plus
   m_TagString: Untagged
@@ -53446,6 +54719,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 954828706}
   m_CullTransparentMesh: 1
+--- !u!114 &954828711
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 954828706}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9e180531301ebb4aa529f42f488e251, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MinersIdle.UI::MinersIdle.UI.ButtonSound
+  soundBoard: {fileID: 1917694917}
+  target: {fileID: 954828708}
 --- !u!1 &958311855
 GameObject:
   m_ObjectHideFlags: 0
@@ -54580,6 +55867,7 @@ GameObject:
   - component: {fileID: 991205320}
   - component: {fileID: 991205319}
   - component: {fileID: 991205321}
+  - component: {fileID: 991205322}
   m_Layer: 0
   m_Name: RewardButton
   m_TagString: Untagged
@@ -54689,6 +55977,141 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &991205322
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 991205317}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9e180531301ebb4aa529f42f488e251, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MinersIdle.UI::MinersIdle.UI.ButtonSound
+  soundBoard: {fileID: 1917694917}
+  target: {fileID: 991205321}
+--- !u!1 &995870605
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 995870606}
+  - component: {fileID: 995870609}
+  - component: {fileID: 995870608}
+  - component: {fileID: 995870607}
+  m_Layer: 0
+  m_Name: MusicNext
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &995870606
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 995870605}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 307503803}
+  m_Father: {fileID: 254243749}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 100, y: 100}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &995870607
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 995870605}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
+  m_Navigation:
+    m_Mode: 3
+    m_WrapAround: 0
+    m_SelectOnUp: {fileID: 0}
+    m_SelectOnDown: {fileID: 0}
+    m_SelectOnLeft: {fileID: 0}
+    m_SelectOnRight: {fileID: 0}
+  m_Transition: 1
+  m_Colors:
+    m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
+    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
+    m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
+    m_ColorMultiplier: 1
+    m_FadeDuration: 0.1
+  m_SpriteState:
+    m_HighlightedSprite: {fileID: 0}
+    m_PressedSprite: {fileID: 0}
+    m_SelectedSprite: {fileID: 0}
+    m_DisabledSprite: {fileID: 0}
+  m_AnimationTriggers:
+    m_NormalTrigger: Normal
+    m_HighlightedTrigger: Highlighted
+    m_PressedTrigger: Pressed
+    m_SelectedTrigger: Selected
+    m_DisabledTrigger: Disabled
+  m_Interactable: 1
+  m_TargetGraphic: {fileID: 995870608}
+  m_OnClick:
+    m_PersistentCalls:
+      m_Calls: []
+--- !u!114 &995870608
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 995870605}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 0.22745098, g: 0.16470589, b: 0.11764706, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 0}
+  m_Type: 0
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!222 &995870609
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 995870605}
+  m_CullTransparentMesh: 1
 --- !u!1 &997326828
 GameObject:
   m_ObjectHideFlags: 0
@@ -55884,6 +57307,7 @@ GameObject:
   - component: {fileID: 1011197682}
   - component: {fileID: 1011197681}
   - component: {fileID: 1011197680}
+  - component: {fileID: 1011197683}
   m_Layer: 0
   m_Name: Back
   m_TagString: Untagged
@@ -55993,6 +57417,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1011197678}
   m_CullTransparentMesh: 1
+--- !u!114 &1011197683
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1011197678}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9e180531301ebb4aa529f42f488e251, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MinersIdle.UI::MinersIdle.UI.ButtonSound
+  soundBoard: {fileID: 1917694917}
+  target: {fileID: 1011197680}
 --- !u!1 &1013056423
 GameObject:
   m_ObjectHideFlags: 0
@@ -58200,6 +59638,7 @@ GameObject:
   - component: {fileID: 1058580437}
   - component: {fileID: 1058580436}
   - component: {fileID: 1058580435}
+  - component: {fileID: 1058580439}
   m_Layer: 0
   m_Name: RareHourglass
   m_TagString: Untagged
@@ -58325,6 +59764,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1058580433}
   m_CullTransparentMesh: 1
+--- !u!114 &1058580439
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1058580433}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9e180531301ebb4aa529f42f488e251, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MinersIdle.UI::MinersIdle.UI.ButtonSound
+  soundBoard: {fileID: 1917694917}
+  target: {fileID: 1058580436}
 --- !u!1 &1059835474
 GameObject:
   m_ObjectHideFlags: 0
@@ -58413,6 +59866,7 @@ GameObject:
   - component: {fileID: 1061421770}
   - component: {fileID: 1061421769}
   - component: {fileID: 1061421768}
+  - component: {fileID: 1061421772}
   m_Layer: 0
   m_Name: QuickCard_Pickaxe
   m_TagString: Untagged
@@ -58548,6 +60002,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1061421766}
   m_CullTransparentMesh: 1
+--- !u!114 &1061421772
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1061421766}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9e180531301ebb4aa529f42f488e251, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MinersIdle.UI::MinersIdle.UI.ButtonSound
+  soundBoard: {fileID: 1917694917}
+  target: {fileID: 1061421769}
 --- !u!1 &1068852520
 GameObject:
   m_ObjectHideFlags: 0
@@ -58834,6 +60302,7 @@ GameObject:
   - component: {fileID: 1069992109}
   - component: {fileID: 1069992108}
   - component: {fileID: 1069992107}
+  - component: {fileID: 1069992111}
   m_Layer: 0
   m_Name: Card1
   m_TagString: Untagged
@@ -58960,6 +60429,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1069992105}
   m_CullTransparentMesh: 1
+--- !u!114 &1069992111
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1069992105}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9e180531301ebb4aa529f42f488e251, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MinersIdle.UI::MinersIdle.UI.ButtonSound
+  soundBoard: {fileID: 1917694917}
+  target: {fileID: 1069992108}
 --- !u!1 &1070115352
 GameObject:
   m_ObjectHideFlags: 0
@@ -58972,6 +60455,7 @@ GameObject:
   - component: {fileID: 1070115356}
   - component: {fileID: 1070115355}
   - component: {fileID: 1070115354}
+  - component: {fileID: 1070115357}
   m_Layer: 0
   m_Name: Watch
   m_TagString: Untagged
@@ -59081,6 +60565,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1070115352}
   m_CullTransparentMesh: 1
+--- !u!114 &1070115357
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1070115352}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9e180531301ebb4aa529f42f488e251, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MinersIdle.UI::MinersIdle.UI.ButtonSound
+  soundBoard: {fileID: 1917694917}
+  target: {fileID: 1070115354}
 --- !u!1 &1070295543
 GameObject:
   m_ObjectHideFlags: 0
@@ -59231,6 +60729,7 @@ GameObject:
   - component: {fileID: 1078499956}
   - component: {fileID: 1078499955}
   - component: {fileID: 1078499954}
+  - component: {fileID: 1078499958}
   m_Layer: 0
   m_Name: Card2
   m_TagString: Untagged
@@ -59357,6 +60856,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1078499952}
   m_CullTransparentMesh: 1
+--- !u!114 &1078499958
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1078499952}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9e180531301ebb4aa529f42f488e251, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MinersIdle.UI::MinersIdle.UI.ButtonSound
+  soundBoard: {fileID: 1917694917}
+  target: {fileID: 1078499955}
 --- !u!1 &1084374049
 GameObject:
   m_ObjectHideFlags: 0
@@ -60267,6 +61780,7 @@ GameObject:
   - component: {fileID: 1120761380}
   - component: {fileID: 1120761379}
   - component: {fileID: 1120761378}
+  - component: {fileID: 1120761381}
   m_Layer: 0
   m_Name: Minus
   m_TagString: Untagged
@@ -60376,6 +61890,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1120761376}
   m_CullTransparentMesh: 1
+--- !u!114 &1120761381
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1120761376}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9e180531301ebb4aa529f42f488e251, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MinersIdle.UI::MinersIdle.UI.ButtonSound
+  soundBoard: {fileID: 1917694917}
+  target: {fileID: 1120761378}
 --- !u!1 &1121576683
 GameObject:
   m_ObjectHideFlags: 0
@@ -61356,6 +62884,96 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1141381520}
   m_CullTransparentMesh: 1
+--- !u!1 &1143876125
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1143876126}
+  - component: {fileID: 1143876127}
+  m_Layer: 0
+  m_Name: Slider
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &1143876126
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1143876125}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1469980632}
+  - {fileID: 1679275884}
+  - {fileID: 100836406}
+  m_Father: {fileID: 1420796221}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 1, y: 0.5}
+  m_AnchorMax: {x: 1, y: 0.5}
+  m_AnchoredPosition: {x: -32, y: 0}
+  m_SizeDelta: {x: 84, y: 14}
+  m_Pivot: {x: 1, y: 0.5}
+--- !u!114 &1143876127
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1143876125}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 67db9e8f0e2ae9c40bc1e2b64352a6b4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Slider
+  m_Navigation:
+    m_Mode: 3
+    m_WrapAround: 0
+    m_SelectOnUp: {fileID: 0}
+    m_SelectOnDown: {fileID: 0}
+    m_SelectOnLeft: {fileID: 0}
+    m_SelectOnRight: {fileID: 0}
+  m_Transition: 0
+  m_Colors:
+    m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
+    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
+    m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
+    m_ColorMultiplier: 1
+    m_FadeDuration: 0.1
+  m_SpriteState:
+    m_HighlightedSprite: {fileID: 0}
+    m_PressedSprite: {fileID: 0}
+    m_SelectedSprite: {fileID: 0}
+    m_DisabledSprite: {fileID: 0}
+  m_AnimationTriggers:
+    m_NormalTrigger: Normal
+    m_HighlightedTrigger: Highlighted
+    m_PressedTrigger: Pressed
+    m_SelectedTrigger: Selected
+    m_DisabledTrigger: Disabled
+  m_Interactable: 1
+  m_TargetGraphic: {fileID: 1875611186}
+  m_FillRect: {fileID: 1871718848}
+  m_HandleRect: {fileID: 1875611185}
+  m_Direction: 0
+  m_MinValue: 0
+  m_MaxValue: 20
+  m_WholeNumbers: 1
+  m_Value: 16
+  m_OnValueChanged:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!1 &1144074114
 GameObject:
   m_ObjectHideFlags: 0
@@ -62773,6 +64391,9 @@ MonoBehaviour:
   volumeLabel: {fileID: 1880017439}
   volumeSlider: {fileID: 521520621}
   volumeValue: {fileID: 1959759831}
+  musicLabel: {fileID: 706555641}
+  musicSlider: {fileID: 1143876127}
+  musicValue: {fileID: 28399548}
   shakeLabel: {fileID: 601618052}
   shakeButton: {fileID: 730796813}
   vibrationLabel: {fileID: 263540168}
@@ -62832,6 +64453,7 @@ GameObject:
   - component: {fileID: 1171893124}
   - component: {fileID: 1171893123}
   - component: {fileID: 1171893122}
+  - component: {fileID: 1171893125}
   m_Layer: 0
   m_Name: Delete
   m_TagString: Untagged
@@ -62941,6 +64563,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1171893120}
   m_CullTransparentMesh: 1
+--- !u!114 &1171893125
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1171893120}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9e180531301ebb4aa529f42f488e251, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MinersIdle.UI::MinersIdle.UI.ButtonSound
+  soundBoard: {fileID: 1917694917}
+  target: {fileID: 1171893122}
 --- !u!1 &1172830577
 GameObject:
   m_ObjectHideFlags: 0
@@ -63795,6 +65431,7 @@ GameObject:
   - component: {fileID: 1187155964}
   - component: {fileID: 1187155963}
   - component: {fileID: 1187155965}
+  - component: {fileID: 1187155966}
   m_Layer: 0
   m_Name: Button
   m_TagString: Untagged
@@ -63904,6 +65541,20 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &1187155966
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1187155961}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9e180531301ebb4aa529f42f488e251, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MinersIdle.UI::MinersIdle.UI.ButtonSound
+  soundBoard: {fileID: 1917694917}
+  target: {fileID: 1187155965}
 --- !u!1 &1187931179
 GameObject:
   m_ObjectHideFlags: 0
@@ -64271,6 +65922,7 @@ GameObject:
   - component: {fileID: 1188914274}
   - component: {fileID: 1188914273}
   - component: {fileID: 1188914272}
+  - component: {fileID: 1188914275}
   m_Layer: 0
   m_Name: Biome
   m_TagString: Untagged
@@ -64380,6 +66032,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1188914270}
   m_CullTransparentMesh: 1
+--- !u!114 &1188914275
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1188914270}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9e180531301ebb4aa529f42f488e251, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MinersIdle.UI::MinersIdle.UI.ButtonSound
+  soundBoard: {fileID: 1917694917}
+  target: {fileID: 1188914272}
 --- !u!1 &1190778377
 GameObject:
   m_ObjectHideFlags: 0
@@ -65105,6 +66771,7 @@ GameObject:
   - component: {fileID: 1205294443}
   - component: {fileID: 1205294445}
   - component: {fileID: 1205294442}
+  - component: {fileID: 1205294446}
   m_Layer: 0
   m_Name: Double
   m_TagString: Untagged
@@ -65241,6 +66908,20 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &1205294446
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1205294440}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9e180531301ebb4aa529f42f488e251, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MinersIdle.UI::MinersIdle.UI.ButtonSound
+  soundBoard: {fileID: 1917694917}
+  target: {fileID: 1205294445}
 --- !u!1 &1206053156
 GameObject:
   m_ObjectHideFlags: 0
@@ -66942,6 +68623,7 @@ GameObject:
   - component: {fileID: 1245719102}
   - component: {fileID: 1245719101}
   - component: {fileID: 1245719103}
+  - component: {fileID: 1245719104}
   m_Layer: 0
   m_Name: RunTab
   m_TagString: Untagged
@@ -67052,6 +68734,20 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &1245719104
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1245719099}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9e180531301ebb4aa529f42f488e251, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MinersIdle.UI::MinersIdle.UI.ButtonSound
+  soundBoard: {fileID: 1917694917}
+  target: {fileID: 1245719103}
 --- !u!1 &1246467751
 GameObject:
   m_ObjectHideFlags: 0
@@ -67640,6 +69336,7 @@ GameObject:
   - component: {fileID: 1264333066}
   - component: {fileID: 1264333065}
   - component: {fileID: 1264333064}
+  - component: {fileID: 1264333067}
   m_Layer: 0
   m_Name: Zzz
   m_TagString: Untagged
@@ -67752,6 +69449,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1264333062}
   m_CullTransparentMesh: 1
+--- !u!114 &1264333067
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1264333062}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9e180531301ebb4aa529f42f488e251, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MinersIdle.UI::MinersIdle.UI.ButtonSound
+  soundBoard: {fileID: 1917694917}
+  target: {fileID: 1264333064}
 --- !u!1 &1264644877
 GameObject:
   m_ObjectHideFlags: 0
@@ -67842,6 +69553,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: MinersIdle.UI::MinersIdle.UI.WindowSound
   soundBoard: {fileID: 1917694917}
+  music: {fileID: 491685549}
   quietStartSeconds: 0.5
 --- !u!1 &1270362057
 GameObject:
@@ -67976,6 +69688,7 @@ GameObject:
   - component: {fileID: 1271074644}
   - component: {fileID: 1271074643}
   - component: {fileID: 1271074645}
+  - component: {fileID: 1271074646}
   m_Layer: 0
   m_Name: Leave
   m_TagString: Untagged
@@ -68085,6 +69798,20 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &1271074646
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1271074641}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9e180531301ebb4aa529f42f488e251, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MinersIdle.UI::MinersIdle.UI.ButtonSound
+  soundBoard: {fileID: 1917694917}
+  target: {fileID: 1271074645}
 --- !u!1 &1271595582
 GameObject:
   m_ObjectHideFlags: 0
@@ -69193,6 +70920,7 @@ GameObject:
   - component: {fileID: 1294106201}
   - component: {fileID: 1294106200}
   - component: {fileID: 1294106199}
+  - component: {fileID: 1294106202}
   m_Layer: 0
   m_Name: Strike
   m_TagString: Untagged
@@ -69302,6 +71030,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1294106197}
   m_CullTransparentMesh: 1
+--- !u!114 &1294106202
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1294106197}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9e180531301ebb4aa529f42f488e251, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MinersIdle.UI::MinersIdle.UI.ButtonSound
+  soundBoard: {fileID: 1917694917}
+  target: {fileID: 1294106199}
 --- !u!1 &1295025363
 GameObject:
   m_ObjectHideFlags: 0
@@ -69662,6 +71404,7 @@ GameObject:
   - component: {fileID: 1311551295}
   - component: {fileID: 1311551294}
   - component: {fileID: 1311551293}
+  - component: {fileID: 1311551297}
   m_Layer: 0
   m_Name: QuickCard_Mining
   m_TagString: Untagged
@@ -69797,6 +71540,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1311551291}
   m_CullTransparentMesh: 1
+--- !u!114 &1311551297
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1311551291}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9e180531301ebb4aa529f42f488e251, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MinersIdle.UI::MinersIdle.UI.ButtonSound
+  soundBoard: {fileID: 1917694917}
+  target: {fileID: 1311551294}
 --- !u!1 &1314240887
 GameObject:
   m_ObjectHideFlags: 0
@@ -70890,6 +72647,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: MinersIdle.UI::MinersIdle.UI.WindowSound
   soundBoard: {fileID: 1917694917}
+  music: {fileID: 491685549}
   quietStartSeconds: 0.5
 --- !u!1 &1330994051
 GameObject:
@@ -71100,6 +72858,7 @@ GameObject:
   - component: {fileID: 1331440027}
   - component: {fileID: 1331440026}
   - component: {fileID: 1331440025}
+  - component: {fileID: 1331440029}
   m_Layer: 0
   m_Name: Preset
   m_TagString: Untagged
@@ -71209,6 +72968,20 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1331440029
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1331440024}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9e180531301ebb4aa529f42f488e251, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MinersIdle.UI::MinersIdle.UI.ButtonSound
+  soundBoard: {fileID: 1917694917}
+  target: {fileID: 1331440025}
 --- !u!1 &1334722399
 GameObject:
   m_ObjectHideFlags: 0
@@ -71840,6 +73613,7 @@ GameObject:
   - component: {fileID: 1346473294}
   - component: {fileID: 1346473293}
   - component: {fileID: 1346473292}
+  - component: {fileID: 1346473295}
   m_Layer: 0
   m_Name: Support
   m_TagString: Untagged
@@ -71949,6 +73723,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1346473290}
   m_CullTransparentMesh: 1
+--- !u!114 &1346473295
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1346473290}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9e180531301ebb4aa529f42f488e251, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MinersIdle.UI::MinersIdle.UI.ButtonSound
+  soundBoard: {fileID: 1917694917}
+  target: {fileID: 1346473292}
 --- !u!1 &1355226926
 GameObject:
   m_ObjectHideFlags: 0
@@ -73091,6 +74879,7 @@ GameObject:
   - component: {fileID: 1380234269}
   - component: {fileID: 1380234268}
   - component: {fileID: 1380234267}
+  - component: {fileID: 1380234270}
   m_Layer: 0
   m_Name: Continue
   m_TagString: Untagged
@@ -73200,6 +74989,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1380234265}
   m_CullTransparentMesh: 1
+--- !u!114 &1380234270
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1380234265}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9e180531301ebb4aa529f42f488e251, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MinersIdle.UI::MinersIdle.UI.ButtonSound
+  soundBoard: {fileID: 1917694917}
+  target: {fileID: 1380234267}
 --- !u!1 &1384208258
 GameObject:
   m_ObjectHideFlags: 0
@@ -75105,6 +76908,68 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1417709617}
   m_CullTransparentMesh: 1
+--- !u!1 &1420796220
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1420796221}
+  - component: {fileID: 1420796222}
+  m_Layer: 0
+  m_Name: Music
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &1420796221
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1420796220}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1944614962}
+  - {fileID: 706555639}
+  - {fileID: 1143876126}
+  - {fileID: 28399546}
+  m_Father: {fileID: 1790845673}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 100, y: 100}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1420796222
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1420796220}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 306cc8c2b49d7114eaa3623786fc2126, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.LayoutElement
+  m_IgnoreLayout: 0
+  m_MinWidth: -1
+  m_MinHeight: 22
+  m_PreferredWidth: -1
+  m_PreferredHeight: 22
+  m_FlexibleWidth: -1
+  m_FlexibleHeight: -1
+  m_LayoutPriority: 1
+  m_MaxWidth: -1
+  m_MaxHeight: -1
 --- !u!1 &1421569965
 GameObject:
   m_ObjectHideFlags: 0
@@ -77438,6 +79303,81 @@ MonoBehaviour:
   m_EditorClassIdentifier: Unity.InputSystem::UnityEngine.InputSystem.InputActionReference
   m_Asset: {fileID: 332648696}
   m_ActionId: 24908448-c609-4bc3-a128-ea258674378a
+--- !u!1 &1469980631
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1469980632}
+  - component: {fileID: 1469980634}
+  - component: {fileID: 1469980633}
+  m_Layer: 0
+  m_Name: Track
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &1469980632
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1469980631}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1143876126}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0.5}
+  m_AnchorMax: {x: 1, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 6}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1469980633
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1469980631}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 21300000, guid: e8b76f5380cf26347b0980df0b867bf1, type: 3}
+  m_Type: 1
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!222 &1469980634
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1469980631}
+  m_CullTransparentMesh: 1
 --- !u!1 &1474289408
 GameObject:
   m_ObjectHideFlags: 0
@@ -77898,6 +79838,7 @@ GameObject:
   - component: {fileID: 1477781130}
   - component: {fileID: 1477781129}
   - component: {fileID: 1477781132}
+  - component: {fileID: 1477781133}
   m_Layer: 0
   m_Name: FloorBar
   m_TagString: Untagged
@@ -78039,6 +79980,20 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &1477781133
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1477781127}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9e180531301ebb4aa529f42f488e251, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MinersIdle.UI::MinersIdle.UI.ButtonSound
+  soundBoard: {fileID: 1917694917}
+  target: {fileID: 1477781132}
 --- !u!1 &1479397851
 GameObject:
   m_ObjectHideFlags: 0
@@ -79504,6 +81459,7 @@ GameObject:
   - component: {fileID: 1508624926}
   - component: {fileID: 1508624925}
   - component: {fileID: 1508624924}
+  - component: {fileID: 1508624927}
   m_Layer: 0
   m_Name: Cancel
   m_TagString: Untagged
@@ -79613,6 +81569,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1508624922}
   m_CullTransparentMesh: 1
+--- !u!114 &1508624927
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1508624922}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9e180531301ebb4aa529f42f488e251, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MinersIdle.UI::MinersIdle.UI.ButtonSound
+  soundBoard: {fileID: 1917694917}
+  target: {fileID: 1508624924}
 --- !u!114 &1508704518
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -80801,6 +82771,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: MinersIdle.UI::MinersIdle.UI.WindowSound
   soundBoard: {fileID: 1917694917}
+  music: {fileID: 491685549}
   quietStartSeconds: 0.5
 --- !u!1 &1534431209
 GameObject:
@@ -84578,6 +86549,143 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1640684868}
   m_CullTransparentMesh: 1
+--- !u!1 &1642334070
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1642334071}
+  - component: {fileID: 1642334073}
+  - component: {fileID: 1642334072}
+  m_Layer: 0
+  m_Name: Label
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &1642334071
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1642334070}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 583921443}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1642334072
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1642334070}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 0
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_text: "M\xFAsica: sim"
+  m_isRightToLeft: 0
+  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontSharedMaterials: []
+  m_fontMaterial: {fileID: 0}
+  m_fontMaterials: []
+  m_fontColor32:
+    serializedVersion: 2
+    rgba: 4294967295
+  m_fontColor: {r: 0.9607843, g: 0.96862745, b: 0.972549, a: 1}
+  m_enableVertexGradient: 0
+  m_colorMode: 3
+  m_fontColorGradient:
+    topLeft: {r: 1, g: 1, b: 1, a: 1}
+    topRight: {r: 1, g: 1, b: 1, a: 1}
+    bottomLeft: {r: 1, g: 1, b: 1, a: 1}
+    bottomRight: {r: 1, g: 1, b: 1, a: 1}
+  m_fontColorGradientPreset: {fileID: 0}
+  m_spriteAsset: {fileID: 0}
+  m_tintAllSprites: 0
+  m_StyleSheet: {fileID: 0}
+  m_TextStyleHashCode: 0
+  m_overrideHtmlColors: 0
+  m_faceColor:
+    serializedVersion: 2
+    rgba: 4294967295
+  m_fontSize: 7
+  m_fontSizeBase: 7
+  m_fontWeight: 400
+  m_enableAutoSizing: 0
+  m_fontSizeMin: 18
+  m_fontSizeMax: 72
+  m_fontStyle: 0
+  m_HorizontalAlignment: 2
+  m_VerticalAlignment: 512
+  m_textAlignment: 65535
+  m_characterSpacing: 0
+  m_characterHorizontalScale: 1
+  m_wordSpacing: 0
+  m_lineSpacing: 0
+  m_lineSpacingMax: 0
+  m_paragraphSpacing: 0
+  m_charWidthMaxAdj: 0
+  m_TextWrappingMode: 0
+  m_wordWrappingRatios: 0.4
+  m_overflowMode: 0
+  m_linkedTextComponent: {fileID: 0}
+  parentLinkedComponent: {fileID: 0}
+  m_enableKerning: 0
+  m_ActiveFontFeatures: 6e72656bu
+  m_enableExtraPadding: 0
+  checkPaddingRequired: 0
+  m_isRichText: 1
+  m_EmojiFallbackSupport: 1
+  m_parseCtrlCharacters: 1
+  m_isOrthographic: 1
+  m_isCullingEnabled: 0
+  m_horizontalMapping: 0
+  m_verticalMapping: 0
+  m_uvLineOffset: 0
+  m_geometrySortingOrder: 0
+  m_IsTextObjectScaleStatic: 0
+  m_VertexBufferAutoSizeReduction: 0
+  m_useMaxVisibleDescender: 1
+  m_pageToDisplay: 1
+  m_margin: {x: 0, y: 0, z: 0, w: 0}
+  m_isUsingLegacyAnimationComponent: 0
+  m_isVolumetricText: 0
+  m_hasFontAssetChanged: 0
+  m_baseMaterial: {fileID: 0}
+  m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!222 &1642334073
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1642334070}
+  m_CullTransparentMesh: 1
 --- !u!1 &1643961451
 GameObject:
   m_ObjectHideFlags: 0
@@ -85263,6 +87371,7 @@ GameObject:
   - component: {fileID: 1663881955}
   - component: {fileID: 1663881954}
   - component: {fileID: 1663881953}
+  - component: {fileID: 1663881956}
   m_Layer: 0
   m_Name: Close
   m_TagString: Untagged
@@ -85372,6 +87481,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1663881951}
   m_CullTransparentMesh: 1
+--- !u!114 &1663881956
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1663881951}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9e180531301ebb4aa529f42f488e251, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MinersIdle.UI::MinersIdle.UI.ButtonSound
+  soundBoard: {fileID: 1917694917}
+  target: {fileID: 1663881953}
 --- !u!1 &1665060502
 GameObject:
   m_ObjectHideFlags: 0
@@ -86331,6 +88454,7 @@ GameObject:
   - component: {fileID: 1675619251}
   - component: {fileID: 1675619250}
   - component: {fileID: 1675619249}
+  - component: {fileID: 1675619252}
   m_Layer: 0
   m_Name: Rest
   m_TagString: Untagged
@@ -86440,6 +88564,56 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1675619247}
   m_CullTransparentMesh: 1
+--- !u!114 &1675619252
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1675619247}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9e180531301ebb4aa529f42f488e251, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MinersIdle.UI::MinersIdle.UI.ButtonSound
+  soundBoard: {fileID: 1917694917}
+  target: {fileID: 1675619249}
+--- !u!1 &1679275883
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1679275884}
+  m_Layer: 0
+  m_Name: FillArea
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &1679275884
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1679275883}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1871718848}
+  m_Father: {fileID: 1143876126}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0.5}
+  m_AnchorMax: {x: 1, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 6}
+  m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &1683002315
 GameObject:
   m_ObjectHideFlags: 0
@@ -86832,6 +89006,7 @@ GameObject:
   - component: {fileID: 1694485726}
   - component: {fileID: 1694485725}
   - component: {fileID: 1694485724}
+  - component: {fileID: 1694485728}
   m_Layer: 0
   m_Name: QuickCard_Critical
   m_TagString: Untagged
@@ -86967,6 +89142,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1694485722}
   m_CullTransparentMesh: 1
+--- !u!114 &1694485728
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1694485722}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9e180531301ebb4aa529f42f488e251, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MinersIdle.UI::MinersIdle.UI.ButtonSound
+  soundBoard: {fileID: 1917694917}
+  target: {fileID: 1694485725}
 --- !u!1 &1696774158
 GameObject:
   m_ObjectHideFlags: 0
@@ -87358,6 +89547,7 @@ GameObject:
   - component: {fileID: 1704720590}
   - component: {fileID: 1704720589}
   - component: {fileID: 1704720588}
+  - component: {fileID: 1704720591}
   m_Layer: 0
   m_Name: Setback
   m_TagString: Untagged
@@ -87467,6 +89657,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1704720586}
   m_CullTransparentMesh: 1
+--- !u!114 &1704720591
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1704720586}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9e180531301ebb4aa529f42f488e251, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MinersIdle.UI::MinersIdle.UI.ButtonSound
+  soundBoard: {fileID: 1917694917}
+  target: {fileID: 1704720588}
 --- !u!1 &1706330508
 GameObject:
   m_ObjectHideFlags: 0
@@ -87985,6 +90189,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: MinersIdle.UI::MinersIdle.UI.WindowSound
   soundBoard: {fileID: 1917694917}
+  music: {fileID: 491685549}
   quietStartSeconds: 0.5
 --- !u!1 &1721712053
 GameObject:
@@ -91221,6 +93426,7 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1538625257}
+  - {fileID: 1420796221}
   - {fileID: 103105603}
   - {fileID: 1342456721}
   - {fileID: 98603926}
@@ -91723,6 +93929,7 @@ GameObject:
   - component: {fileID: 1798071150}
   - component: {fileID: 1798071149}
   - component: {fileID: 1798071148}
+  - component: {fileID: 1798071151}
   m_Layer: 0
   m_Name: CloseX
   m_TagString: Untagged
@@ -91844,6 +94051,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1798071146}
   m_CullTransparentMesh: 1
+--- !u!114 &1798071151
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1798071146}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9e180531301ebb4aa529f42f488e251, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MinersIdle.UI::MinersIdle.UI.ButtonSound
+  soundBoard: {fileID: 1917694917}
+  target: {fileID: 1798071148}
 --- !u!1 &1798447714
 GameObject:
   m_ObjectHideFlags: 0
@@ -92724,6 +94945,7 @@ GameObject:
   - component: {fileID: 1811484113}
   - component: {fileID: 1811484112}
   - component: {fileID: 1811484111}
+  - component: {fileID: 1811484114}
   m_Layer: 0
   m_Name: SettingsButton
   m_TagString: Untagged
@@ -92834,6 +95056,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1811484108}
   m_CullTransparentMesh: 1
+--- !u!114 &1811484114
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1811484108}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9e180531301ebb4aa529f42f488e251, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MinersIdle.UI::MinersIdle.UI.ButtonSound
+  soundBoard: {fileID: 1917694917}
+  target: {fileID: 1811484111}
 --- !u!1 &1815657139
 GameObject:
   m_ObjectHideFlags: 0
@@ -93349,6 +95585,7 @@ GameObject:
   - component: {fileID: 1827033988}
   - component: {fileID: 1827033987}
   - component: {fileID: 1827033986}
+  - component: {fileID: 1827033990}
   m_Layer: 0
   m_Name: Close
   m_TagString: Untagged
@@ -93480,6 +95717,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1827033984}
   m_CullTransparentMesh: 1
+--- !u!114 &1827033990
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1827033984}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9e180531301ebb4aa529f42f488e251, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MinersIdle.UI::MinersIdle.UI.ButtonSound
+  soundBoard: {fileID: 1917694917}
+  target: {fileID: 1827033987}
 --- !u!1 &1827603706
 GameObject:
   m_ObjectHideFlags: 0
@@ -94047,6 +96298,7 @@ GameObject:
   - component: {fileID: 1835218559}
   - component: {fileID: 1835218558}
   - component: {fileID: 1835218557}
+  - component: {fileID: 1835218561}
   m_Layer: 0
   m_Name: IconSwap
   m_TagString: Untagged
@@ -94178,6 +96430,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1835218555}
   m_CullTransparentMesh: 1
+--- !u!114 &1835218561
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1835218555}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9e180531301ebb4aa529f42f488e251, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MinersIdle.UI::MinersIdle.UI.ButtonSound
+  soundBoard: {fileID: 1917694917}
+  target: {fileID: 1835218558}
 --- !u!1 &1837735243
 GameObject:
   m_ObjectHideFlags: 0
@@ -94402,6 +96668,7 @@ GameObject:
   - component: {fileID: 1841004432}
   - component: {fileID: 1841004431}
   - component: {fileID: 1841004430}
+  - component: {fileID: 1841004433}
   m_Layer: 0
   m_Name: Plus
   m_TagString: Untagged
@@ -94511,6 +96778,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1841004428}
   m_CullTransparentMesh: 1
+--- !u!114 &1841004433
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1841004428}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9e180531301ebb4aa529f42f488e251, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MinersIdle.UI::MinersIdle.UI.ButtonSound
+  soundBoard: {fileID: 1917694917}
+  target: {fileID: 1841004430}
 --- !u!1 &1841919276
 GameObject:
   m_ObjectHideFlags: 0
@@ -95807,6 +98088,81 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1870984746}
   m_CullTransparentMesh: 1
+--- !u!1 &1871718847
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1871718848}
+  - component: {fileID: 1871718850}
+  - component: {fileID: 1871718849}
+  m_Layer: 0
+  m_Name: Fill
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &1871718848
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1871718847}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1679275884}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1871718849
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1871718847}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 0
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 21300000, guid: 051803cee5a571f4785d59fa7dcc2066, type: 3}
+  m_Type: 1
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!222 &1871718850
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1871718847}
+  m_CullTransparentMesh: 1
 --- !u!1 &1874668965
 GameObject:
   m_ObjectHideFlags: 0
@@ -95819,6 +98175,7 @@ GameObject:
   - component: {fileID: 1874668969}
   - component: {fileID: 1874668968}
   - component: {fileID: 1874668967}
+  - component: {fileID: 1874668970}
   m_Layer: 0
   m_Name: Minus
   m_TagString: Untagged
@@ -95927,6 +98284,95 @@ CanvasRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1874668965}
+  m_CullTransparentMesh: 1
+--- !u!114 &1874668970
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1874668965}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9e180531301ebb4aa529f42f488e251, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MinersIdle.UI::MinersIdle.UI.ButtonSound
+  soundBoard: {fileID: 1917694917}
+  target: {fileID: 1874668967}
+--- !u!1 &1875611184
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1875611185}
+  - component: {fileID: 1875611187}
+  - component: {fileID: 1875611186}
+  m_Layer: 0
+  m_Name: Knob
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &1875611185
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1875611184}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 100836406}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 10, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1875611186
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1875611184}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 21300000, guid: 6ccc9ec5a10e57d4ca9be23772bc08d9, type: 3}
+  m_Type: 0
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!222 &1875611187
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1875611184}
   m_CullTransparentMesh: 1
 --- !u!1 &1876907224
 GameObject:
@@ -97688,6 +100134,7 @@ GameObject:
   - component: {fileID: 1900738137}
   - component: {fileID: 1900738136}
   - component: {fileID: 1900738135}
+  - component: {fileID: 1900738138}
   m_Layer: 0
   m_Name: Resolution
   m_TagString: Untagged
@@ -97797,6 +100244,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1900738133}
   m_CullTransparentMesh: 1
+--- !u!114 &1900738138
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1900738133}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9e180531301ebb4aa529f42f488e251, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MinersIdle.UI::MinersIdle.UI.ButtonSound
+  soundBoard: {fileID: 1917694917}
+  target: {fileID: 1900738135}
 --- !u!1 &1904044141
 GameObject:
   m_ObjectHideFlags: 0
@@ -100088,6 +102549,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: MinersIdle.Presentation::MinersIdle.Presentation.CaveBanner
   runner: {fileID: 1673760089}
   texts: {fileID: 11400000, guid: 692df6e92c618dd42b62e8fe677efdbf, type: 2}
+  sound: {fileID: 1917694917}
   stage: {fileID: 1187931181}
   worldCamera: {fileID: 825664067}
   label: {fileID: 605772195}
@@ -100294,6 +102756,7 @@ GameObject:
   - component: {fileID: 1944035804}
   - component: {fileID: 1944035803}
   - component: {fileID: 1944035802}
+  - component: {fileID: 1944035805}
   m_Layer: 0
   m_Name: DeleteSave
   m_TagString: Untagged
@@ -100402,6 +102865,95 @@ CanvasRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1944035800}
+  m_CullTransparentMesh: 1
+--- !u!114 &1944035805
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1944035800}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9e180531301ebb4aa529f42f488e251, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MinersIdle.UI::MinersIdle.UI.ButtonSound
+  soundBoard: {fileID: 1917694917}
+  target: {fileID: 1944035802}
+--- !u!1 &1944614961
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1944614962}
+  - component: {fileID: 1944614964}
+  - component: {fileID: 1944614963}
+  m_Layer: 0
+  m_Name: Icon
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &1944614962
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1944614961}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1420796221}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0.5}
+  m_AnchorMax: {x: 0, y: 0.5}
+  m_AnchoredPosition: {x: 5, y: 0}
+  m_SizeDelta: {x: 16, y: 16}
+  m_Pivot: {x: 0, y: 0.5}
+--- !u!114 &1944614963
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1944614961}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 0
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 21300000, guid: 91336ccb7d7bb574299a1acb80babeba, type: 3}
+  m_Type: 0
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!222 &1944614964
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1944614961}
   m_CullTransparentMesh: 1
 --- !u!1 &1948627020
 GameObject:
@@ -100834,6 +103386,7 @@ GameObject:
   - component: {fileID: 1952887737}
   - component: {fileID: 1952887736}
   - component: {fileID: 1952887735}
+  - component: {fileID: 1952887738}
   m_Layer: 0
   m_Name: Confirm
   m_TagString: Untagged
@@ -100943,6 +103496,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1952887733}
   m_CullTransparentMesh: 1
+--- !u!114 &1952887738
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1952887733}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9e180531301ebb4aa529f42f488e251, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MinersIdle.UI::MinersIdle.UI.ButtonSound
+  soundBoard: {fileID: 1917694917}
+  target: {fileID: 1952887735}
 --- !u!1 &1954541163
 GameObject:
   m_ObjectHideFlags: 0
@@ -104591,6 +107158,7 @@ GameObject:
   - component: {fileID: 2008449708}
   - component: {fileID: 2008449707}
   - component: {fileID: 2008449706}
+  - component: {fileID: 2008449709}
   m_Layer: 0
   m_Name: Plus
   m_TagString: Untagged
@@ -104700,6 +107268,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2008449704}
   m_CullTransparentMesh: 1
+--- !u!114 &2008449709
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2008449704}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9e180531301ebb4aa529f42f488e251, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MinersIdle.UI::MinersIdle.UI.ButtonSound
+  soundBoard: {fileID: 1917694917}
+  target: {fileID: 2008449706}
 --- !u!1 &2010238786
 GameObject:
   m_ObjectHideFlags: 0
@@ -104986,6 +107568,7 @@ GameObject:
   - component: {fileID: 2017332312}
   - component: {fileID: 2017332311}
   - component: {fileID: 2017332310}
+  - component: {fileID: 2017332313}
   m_Layer: 0
   m_Name: Toggle
   m_TagString: Untagged
@@ -105094,6 +107677,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2017332308}
   m_CullTransparentMesh: 1
+--- !u!114 &2017332313
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2017332308}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9e180531301ebb4aa529f42f488e251, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MinersIdle.UI::MinersIdle.UI.ButtonSound
+  soundBoard: {fileID: 1917694917}
+  target: {fileID: 2017332310}
 --- !u!1 &2019059218
 GameObject:
   m_ObjectHideFlags: 0
@@ -105607,6 +108204,7 @@ GameObject:
   - component: {fileID: 2030165810}
   - component: {fileID: 2030165809}
   - component: {fileID: 2030165808}
+  - component: {fileID: 2030165811}
   m_Layer: 0
   m_Name: Continue
   m_TagString: Untagged
@@ -105716,6 +108314,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2030165806}
   m_CullTransparentMesh: 1
+--- !u!114 &2030165811
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2030165806}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9e180531301ebb4aa529f42f488e251, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MinersIdle.UI::MinersIdle.UI.ButtonSound
+  soundBoard: {fileID: 1917694917}
+  target: {fileID: 2030165808}
 --- !u!1 &2031072813
 GameObject:
   m_ObjectHideFlags: 0
@@ -106064,6 +108676,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: MinersIdle.UI::MinersIdle.UI.WindowSound
   soundBoard: {fileID: 1917694917}
+  music: {fileID: 491685549}
   quietStartSeconds: 0.5
 --- !u!1 &2037630556
 GameObject:
@@ -108563,6 +111176,7 @@ GameObject:
   - component: {fileID: 2082765141}
   - component: {fileID: 2082765140}
   - component: {fileID: 2082765139}
+  - component: {fileID: 2082765142}
   m_Layer: 0
   m_Name: Credits
   m_TagString: Untagged
@@ -108672,6 +111286,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2082765137}
   m_CullTransparentMesh: 1
+--- !u!114 &2082765142
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2082765137}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9e180531301ebb4aa529f42f488e251, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MinersIdle.UI::MinersIdle.UI.ButtonSound
+  soundBoard: {fileID: 1917694917}
+  target: {fileID: 2082765139}
 --- !u!1 &2084184116
 GameObject:
   m_ObjectHideFlags: 0
@@ -108684,6 +111312,7 @@ GameObject:
   - component: {fileID: 2084184120}
   - component: {fileID: 2084184119}
   - component: {fileID: 2084184118}
+  - component: {fileID: 2084184121}
   m_Layer: 0
   m_Name: Plus
   m_TagString: Untagged
@@ -108793,6 +111422,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2084184116}
   m_CullTransparentMesh: 1
+--- !u!114 &2084184121
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2084184116}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9e180531301ebb4aa529f42f488e251, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MinersIdle.UI::MinersIdle.UI.ButtonSound
+  soundBoard: {fileID: 1917694917}
+  target: {fileID: 2084184118}
 --- !u!1 &2088112662
 GameObject:
   m_ObjectHideFlags: 0
@@ -109652,6 +112295,7 @@ GameObject:
   - component: {fileID: 2100699136}
   - component: {fileID: 2100699135}
   - component: {fileID: 2100699134}
+  - component: {fileID: 2100699137}
   m_Layer: 0
   m_Name: Continue
   m_TagString: Untagged
@@ -109761,6 +112405,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2100699132}
   m_CullTransparentMesh: 1
+--- !u!114 &2100699137
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2100699132}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9e180531301ebb4aa529f42f488e251, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MinersIdle.UI::MinersIdle.UI.ButtonSound
+  soundBoard: {fileID: 1917694917}
+  target: {fileID: 2100699134}
 --- !u!1 &2102339636
 GameObject:
   m_ObjectHideFlags: 0
@@ -109956,6 +112614,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: MinersIdle.UI::MinersIdle.UI.WindowSound
   soundBoard: {fileID: 1917694917}
+  music: {fileID: 491685549}
   quietStartSeconds: 0.5
 --- !u!1 &2105194104
 GameObject:
@@ -110382,6 +113041,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: MinersIdle.UI::MinersIdle.UI.WindowSound
   soundBoard: {fileID: 1917694917}
+  music: {fileID: 491685549}
   quietStartSeconds: 0.5
 --- !u!1 &2110673576
 GameObject:
@@ -110593,6 +113253,7 @@ GameObject:
   - component: {fileID: 2116820263}
   - component: {fileID: 2116820262}
   - component: {fileID: 2116820261}
+  - component: {fileID: 2116820265}
   m_Layer: 0
   m_Name: GroundSet
   m_TagString: Untagged
@@ -110720,6 +113381,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2116820259}
   m_CullTransparentMesh: 1
+--- !u!114 &2116820265
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2116820259}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9e180531301ebb4aa529f42f488e251, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MinersIdle.UI::MinersIdle.UI.ButtonSound
+  soundBoard: {fileID: 1917694917}
+  target: {fileID: 2116820262}
 --- !u!1 &2118865541
 GameObject:
   m_ObjectHideFlags: 0
@@ -110807,6 +113482,7 @@ GameObject:
   - component: {fileID: 2120608032}
   - component: {fileID: 2120608031}
   - component: {fileID: 2120608030}
+  - component: {fileID: 2120608033}
   m_Layer: 0
   m_Name: Watch
   m_TagString: Untagged
@@ -110916,6 +113592,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2120608028}
   m_CullTransparentMesh: 1
+--- !u!114 &2120608033
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2120608028}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9e180531301ebb4aa529f42f488e251, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MinersIdle.UI::MinersIdle.UI.ButtonSound
+  soundBoard: {fileID: 1917694917}
+  target: {fileID: 2120608030}
 --- !u!1 &2131398904
 GameObject:
   m_ObjectHideFlags: 0

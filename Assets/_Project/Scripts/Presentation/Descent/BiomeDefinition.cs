@@ -12,6 +12,8 @@ namespace MinersIdle.Presentation
     {
         [Tooltip("Nome da caverna (coluna \"Sensação\" do GDD v5 §6), mostrado no DBG.")]
         [SerializeField] string displayName;
+        [Tooltip("M10a E3 (D-426): a música deste bioma (a mesma faixa no grupo inteiro; vazio = a do bioma anterior).")]
+        [SerializeField] AudioClip music;
         [Tooltip("Chão da caverna (textura que repete; o setup gera com a paleta e a decoração da caverna).")]
         [SerializeField] Texture2D floorTexture;
         [Tooltip("Chão em faixa (D-145): 5 tiles de parede a parede — beira esquerda, transição, miolo (repete o que " +
@@ -54,6 +56,8 @@ namespace MinersIdle.Presentation
         [SerializeField, Range(0f, 2f)] float light = 1f;
 
         public string DisplayName => displayName;
+
+        public AudioClip Music => music;
         public Texture2D FloorTexture => floorTexture;
         public Texture2D[] FloorTiles => floorTiles;
         public bool EdgeRocks => edgeRocks;

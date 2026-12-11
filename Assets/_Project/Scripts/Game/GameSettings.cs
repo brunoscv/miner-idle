@@ -40,6 +40,20 @@ namespace MinersIdle.Game
             }
         }
 
+        /// <summary>M10a E3 (D-428): o volume da música, de 0 a 1 (fábrica: 0,6). Grava como o dos efeitos, no Flush.</summary>
+        public float MusicVolume
+        {
+            get => _data.musicVolume;
+            set
+            {
+                float volume = float.IsNaN(value) ? SettingsData.DefaultMusicVolume : Mathf.Clamp01(value);
+                if (Mathf.Approximately(volume, _data.musicVolume)) return;
+                _data.musicVolume = volume;
+                _dirty = true;
+                Notify();
+            }
+        }
+
         public bool ScreenShake
         {
             get => _data.screenShake;
@@ -182,10 +196,12 @@ namespace MinersIdle.Game
             var loaded = store.Load();
             _data = loaded ?? new SettingsData();
             _data.effectsVolume = float.IsNaN(_data.effectsVolume) ? SettingsData.DefaultEffectsVolume : Mathf.Clamp01(_data.effectsVolume);
+            _data.musicVolume = float.IsNaN(_data.musicVolume) ? SettingsData.DefaultMusicVolume : Mathf.Clamp01(_data.musicVolume);
+            _data.version = SettingsData.CurrentVersion;
             _data.autoBuy = Valid(_data.autoBuy, AutoBuyMode.Always);
             _data.internAutoBuy = Valid(_data.internAutoBuy, AutoBuyMode.OfflineOnly);
             _dirty = false;
-            Debug.Log($"[Ajustes] Efeitos {Mathf.RoundToInt(_data.effectsVolume * 100f)}%, tremor {(_data.screenShake ? "ligado" : "desligado")}, " +
+            Debug.Log($"[Ajustes] Efeitos {Mathf.RoundToInt(_data.effectsVolume * 100f)}%, música {Mathf.RoundToInt(_data.musicVolume * 100f)}%, tremor {(_data.screenShake ? "ligado" : "desligado")}, " +
                       $"vibração {(_data.vibration ? "ligada" : "desligada")}, avanço automático {(_data.autoAdvance ? "ligado" : "desligado")}, " +
                       $"tela sempre acesa {(_data.keepScreenOn ? "ligada" : "desligada")}, " +
                       $"bomba automática {(_data.autoBomb ? "ligada" : "desligada")}, compra {_data.autoBuy}, do estagiário {_data.internAutoBuy}" +

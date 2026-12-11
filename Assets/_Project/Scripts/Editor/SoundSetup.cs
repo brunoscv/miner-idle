@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
+using MinersIdle.Game;
 using MinersIdle.Presentation;
 using MinersIdle.UI;
 using TMPro;
@@ -194,6 +195,9 @@ namespace MinersIdle.EditorTools
             changed |= EnsureDebugMenu(board);
             changed |= EnsureDenied(board);
             changed |= EnsureWindowSounds(board);
+            changed |= EnsureButtonSounds(board);
+            changed |= EnsureUnlockedSound(board);
+            changed |= EnsureMusic(board);
             return changed;
         }
 
@@ -204,6 +208,7 @@ namespace MinersIdle.EditorTools
             foreach (var guid in AssetDatabase.FindAssets("t:AudioClip", new[] { VendorFolder }))
             {
                 string path = AssetDatabase.GUIDToAssetPath(guid);
+                if (path.StartsWith(MusicFolder + "/")) continue; // a música tem a importação dela (E3)
                 if (!(AssetImporter.GetAtPath(path) is AudioImporter importer)) continue;
                 var settings = importer.defaultSampleSettings;
                 if (importer.forceToMono && !importer.loadInBackground
@@ -360,6 +365,157 @@ namespace MinersIdle.EditorTools
             }
             if (added > 0) Debug.Log($"[Setup] Sons: abrir e fechar em {added} janelas (M10a).");
             return added > 0;
+        }
+
+        /// <summary>
+        /// E2: o clique em todo botão da cena (um <see cref="ButtonSound"/> em cada), menos os do DBG e da abertura. As
+        /// linhas das lojas nascem no Play (prefab) e já têm a compra e o "sem saldo".
+        /// </summary>
+        static bool EnsureButtonSounds(SoundBoard board)
+        {
+            if (board == null) return false;
+            var debugPanel = Object.FindAnyObjectByType<DebugPanel>(FindObjectsInactive.Include);
+            int added = 0;
+            foreach (var button in Object.FindObjectsByType<Button>(FindObjectsInactive.Include))
+            {
+                if (button.GetComponent<ButtonSound>() != null) continue;
+                if (debugPanel != null && button.transform.IsChildOf(debugPanel.transform)) continue;
+                if (button.GetComponentInParent<OpeningScreens>(true) != null) continue;
+                var sound = button.gameObject.AddComponent<ButtonSound>();
+                GrayboxSetup.SetReferences(sound, ("soundBoard", board), ("target", button));
+                added++;
+            }
+            if (added > 0) Debug.Log($"[Setup] Sons: clique em {added} botões (M10a E2).");
+            return added > 0;
+        }
+
+        /// <summary>E2: o "Liberou: …" da placa do andar toca o som de liberar.</summary>
+        static bool EnsureUnlockedSound(SoundBoard board)
+        {
+            var banner = Object.FindAnyObjectByType<CaveBanner>(FindObjectsInactive.Include);
+            if (banner == null || board == null) return false;
+            var property = new SerializedObject(banner).FindProperty("sound");
+            if (property == null || property.objectReferenceValue == board) return false;
+            GrayboxSetup.SetReferences(banner, ("sound", board));
+            Debug.Log("[Setup] Sons: o \"Liberou\" da placa do andar (M10a E2).");
+            return true;
+        }
+
+        // ── E3: a música (D-426, D-427, D-428) ─────────────────────────────────────────────────────────────────────
+
+        const string MusicFolder = VendorFolder + "/Music";
+        const string MineMusicPath = MusicFolder + "/minstrel_dance.mp3";
+        const string RestMusicPath = MusicFolder + "/old_tower_inn.mp3";
+        const string MusicName = "Music";
+        /// <summary>D-426: o grupo 1 (biomas 1–3) tem faixa; os outros grupos herdam a dela até as faixas deles chegarem.</summary>
+        const int MineMusicBiomes = 3;
+
+        static bool EnsureMusic(SoundBoard board)
+        {
+            if (board == null) return false;
+            ConfigureMusicImporter(MineMusicPath);
+            ConfigureMusicImporter(RestMusicPath);
+            var mine = AssetDatabase.LoadAssetAtPath<AudioClip>(MineMusicPath);
+            var rest = AssetDatabase.LoadAssetAtPath<AudioClip>(RestMusicPath);
+            if (mine == null) return false;
+
+            var stage = Object.FindAnyObjectByType<DescentStage>(FindObjectsInactive.Include);
+            var biomesProperty = stage != null ? new SerializedObject(stage).FindProperty("biomes") : null;
+            if (biomesProperty == null) return false;
+            var biomes = new BiomeDefinition[biomesProperty.arraySize];
+            for (int i = 0; i < biomes.Length; i++)
+                biomes[i] = biomesProperty.GetArrayElementAtIndex(i).objectReferenceValue as BiomeDefinition;
+
+            bool changed = false;
+            for (int i = 0; i < biomes.Length && i < MineMusicBiomes; i++)
+            {
+                if (biomes[i] == null || biomes[i].Music != null) continue;
+                var so = new SerializedObject(biomes[i]);
+                so.FindProperty("music").objectReferenceValue = mine;
+                so.ApplyModifiedPropertiesWithoutUndo();
+                EditorUtility.SetDirty(biomes[i]);
+                changed = true;
+            }
+            if (changed)
+            {
+                AssetDatabase.SaveAssets();
+                Debug.Log($"[Setup] Música: \"Minstrel Dance\" nos biomas 1–{MineMusicBiomes} (D-426).");
+            }
+
+            var player = Object.FindAnyObjectByType<MusicPlayer>(FindObjectsInactive.Include);
+            if (player == null)
+            {
+                var go = new GameObject(MusicName);
+                go.transform.SetParent(board.transform.parent, false);
+                player = go.AddComponent<MusicPlayer>();
+                var so = new SerializedObject(player);
+                so.FindProperty("runner").objectReferenceValue = Object.FindAnyObjectByType<MiningRunner>();
+                so.FindProperty("restMusic").objectReferenceValue = rest;
+                var array = so.FindProperty("biomes");
+                array.arraySize = biomes.Length;
+                for (int i = 0; i < biomes.Length; i++) array.GetArrayElementAtIndex(i).objectReferenceValue = biomes[i];
+                so.ApplyModifiedPropertiesWithoutUndo();
+                Debug.Log("[Setup] Música: o MusicPlayer na cena, com a troca suave e a do descanso (M10a E3).");
+                changed = true;
+            }
+
+            var effects = Object.FindAnyObjectByType<SettingsEffects>(FindObjectsInactive.Include);
+            if (effects != null && new SerializedObject(effects).FindProperty("music").objectReferenceValue != player)
+            {
+                GrayboxSetup.SetReferences(effects, ("music", player));
+                changed = true;
+            }
+            foreach (var window in Object.FindObjectsByType<WindowSound>(FindObjectsInactive.Include))
+            {
+                if (new SerializedObject(window).FindProperty("music").objectReferenceValue == player) continue;
+                GrayboxSetup.SetReferences(window, ("music", player));
+                changed = true;
+            }
+            changed |= EnsureMusicDebug(player);
+            return changed;
+        }
+
+        /// <summary>Música: tocando aos poucos do arquivo (não cabe descomprimida na memória), em segundo plano.</summary>
+        static void ConfigureMusicImporter(string path)
+        {
+            if (!(AssetImporter.GetAtPath(path) is AudioImporter importer)) return;
+            var settings = importer.defaultSampleSettings;
+            if (settings.loadType == AudioClipLoadType.Streaming && settings.compressionFormat == AudioCompressionFormat.Vorbis
+                && importer.loadInBackground && !settings.preloadAudioData) return;
+            importer.forceToMono = false;
+            importer.loadInBackground = true;
+            settings.loadType = AudioClipLoadType.Streaming;
+            settings.compressionFormat = AudioCompressionFormat.Vorbis;
+            settings.quality = 0.5f;
+            settings.preloadAudioData = false;
+            importer.defaultSampleSettings = settings;
+            importer.SaveAndReimport();
+        }
+
+        const string MusicNextName = "MusicNext", MusicToggleName = "MusicToggle";
+
+        /// <summary>DBG → Som: "Música: próxima" e "Música: sim/não", antes do "Tocar de novo"; o menu cresce uma fileira.</summary>
+        static bool EnsureMusicDebug(MusicPlayer player)
+        {
+            var debugPanel = Object.FindAnyObjectByType<DebugPanel>(FindObjectsInactive.Include);
+            var menu = debugPanel != null ? debugPanel.transform.Find(DebugPanelSetup.SoundsMenuName) : null;
+            var grid = menu != null ? menu.Find("Content/Buttons") : null;
+            if (grid == null || menu.GetComponent<MusicDebug>() != null) return false;
+
+            var next = DebugPanelSetup.CreateButton(grid, MusicNextName, "Música: próxima");
+            var toggle = DebugPanelSetup.CreateButton(grid, MusicToggleName, "Música: sim");
+            grid.Find(ReplayName)?.SetAsLastSibling();
+            grid.Find("Close")?.SetAsLastSibling();
+
+            var content = (RectTransform)menu.Find("Content");
+            if (content.sizeDelta.y < DebugPanelSetup.SoundsMenuHeight)
+                content.sizeDelta = new Vector2(content.sizeDelta.x, DebugPanelSetup.SoundsMenuHeight);
+
+            var debug = menu.gameObject.AddComponent<MusicDebug>();
+            GrayboxSetup.SetReferences(debug, ("music", player), ("nextButton", next), ("toggleButton", toggle),
+                                       ("info", content.Find("Info")?.GetComponent<TMP_Text>()));
+            Debug.Log("[Setup] Painel de debug: \"Música: próxima\" e \"Música: sim/não\" no menu Som (M10a E3).");
+            return true;
         }
 
         /// <summary>Os arquivos que a tabela usa, para conferência (o caminho dentro de <c>Assets/_Vendor/Audio</c>).</summary>

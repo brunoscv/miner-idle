@@ -40,6 +40,11 @@ namespace MinersIdle.Presentation
         int[] _nextClip; // a próxima variação, nos sons em sequência
         float _lastHitAt = float.NegativeInfinity;
         int _fastHits;
+        bool _buttonPending;   // E2: o clique de botão espera o fim do quadro
+        int _uiSoundFrame = -1; // o quadro em que tocou um som de interface próprio (compra, janela, sem saldo…)
+        bool _bombWasCharged;
+        bool _bombKnown;
+        bool _hadOffline;
 
         public bool SoundEnabled { get; set; } = true;
 
@@ -110,6 +115,22 @@ namespace MinersIdle.Presentation
             simulation.RareWindowChanged += OnRareWindowChanged;
             simulation.AdBoostGranted += OnAdBoostGranted;
             simulation.BombThrown += OnBombThrown;
+            simulation.RareCardApplied += OnCardApplied;
+            simulation.OfflineReturnChanged += OnOfflineChanged;
+            _hadOffline = simulation.PendingOffline.HasShards;
+            _bombKnown = false;
+        }
+
+        protected override void OnEnable()
+        {
+            base.OnEnable();
+            if (runner != null) runner.Rested += OnRested;
+        }
+
+        protected override void OnDisable()
+        {
+            if (runner != null) runner.Rested -= OnRested;
+            base.OnDisable();
         }
 
         protected override void Unsubscribe(MiningSimulation simulation)
@@ -120,6 +141,8 @@ namespace MinersIdle.Presentation
             simulation.RareWindowChanged -= OnRareWindowChanged;
             simulation.AdBoostGranted -= OnAdBoostGranted;
             simulation.BombThrown -= OnBombThrown;
+            simulation.RareCardApplied -= OnCardApplied;
+            simulation.OfflineReturnChanged -= OnOfflineChanged;
         }
 
         protected override void Rebuild(MiningSimulation simulation) { }
@@ -134,7 +157,52 @@ namespace MinersIdle.Presentation
             if (hit.IsCritical) Play(Sfx.Critical);
         }
 
-        void OnBroken(Crystal crystal) => Play(Sfx.Break);
+        /// <summary>E2: a parede da descida e os tiers 2 e 3 (D-349) têm som próprio; o resto, a quebra.</summary>
+        void OnBroken(Crystal crystal) =>
+            Play(crystal.IsWall ? Sfx.WallBreak : crystal.Tier >= 2 ? Sfx.TierBreak : Sfx.Break);
+
+        void OnCardApplied(RareCard card) => Play(Sfx.CardPick);
+
+        /// <summary>E2: o COLETAR (a volta do offline tinha lascas e foi coletada).</summary>
+        void OnOfflineChanged(OfflineReturn offline)
+        {
+            if (_hadOffline && !offline.HasShards) Play(Sfx.Collect);
+            _hadOffline = offline.HasShards;
+        }
+
+        void OnRested(RestSummary summary) => Play(Sfx.Rest);
+
+        /// <summary>
+        /// E2: "Liberou: …" na placa do andar (quem chama é a <c>CaveBanner</c>, que é quem sabe que um marco foi alcançado).
+        /// </summary>
+        public void PlayUnlocked() => Play(Sfx.MilestoneUnlocked);
+
+        /// <summary>
+        /// E2: o clique de um botão qualquer (o <c>ButtonSound</c>). Toca no fim do quadro e só se o mesmo toque não tocou
+        /// um som de interface próprio (compra, sem saldo, janela, carta, COLETAR, descanso): um toque, um som.
+        /// </summary>
+        public void RequestButton() => _buttonPending = true;
+
+        void LateUpdate()
+        {
+            if (_buttonPending)
+            {
+                _buttonPending = false;
+                if (_uiSoundFrame != Time.frameCount) Play(Sfx.Button);
+            }
+
+            // E2: a bomba recarregou (a passagem de "carregando" para "pronta"; no começo da run ela já vem cheia).
+            var simulation = Simulation;
+            if (simulation == null || !simulation.HasBomb) return;
+            bool charged = simulation.IsBombCharged;
+            if (_bombKnown && charged && !_bombWasCharged) Play(Sfx.BombReady);
+            _bombWasCharged = charged;
+            _bombKnown = true;
+        }
+
+        static bool IsUiSound(Sfx sfx) =>
+            sfx == Sfx.Purchase || sfx == Sfx.Denied || sfx == Sfx.WindowOpen || sfx == Sfx.WindowClose
+            || sfx == Sfx.CardPick || sfx == Sfx.Collect || sfx == Sfx.Rest || sfx == Sfx.FloorDown;
 
         /// <summary>D-431: a compra automática toca o mesmo som, mais baixo.</summary>
         void OnPurchased(UpgradeId id, int level) =>
@@ -157,6 +225,7 @@ namespace MinersIdle.Presentation
             if (!SoundEnabled) return;
 
             int index = (int)sfx;
+            if (IsUiSound(sfx)) _uiSoundFrame = Time.frameCount;
             float now = Time.unscaledTime;
             if (now - _lastPlayed[index] < minRepeatSeconds) return;
             _lastPlayed[index] = now;

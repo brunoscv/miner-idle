@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Caverna_01
   m_EditorClassIdentifier: MinersIdle.Presentation::MinersIdle.Presentation.BiomeDefinition
   displayName: Entrada da mina
+  music: {fileID: 8300000, guid: 4015d9d5d91fee448bc764904430b63c, type: 3}
   floorTexture: {fileID: 2800000, guid: 2ab6b472d79825143a917dc2ba8e89ad, type: 3}
   floorTiles:
   - {fileID: 2800000, guid: b595acad775882a4ea0de65e15b07ba1, type: 3}

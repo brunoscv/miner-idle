@@ -70,6 +70,24 @@ namespace MinersIdle.Tests
         }
 
         [Test]
+        public void MusicVolume_V2File_OpensAt60_AndComesBack()
+        {
+            Assert.That(new SettingsData().musicVolume, Is.EqualTo(0.6f), "fábrica: 60% (D-428)");
+            Directory.CreateDirectory(_dir);
+            File.WriteAllText(_file.FilePath, "{ \"version\": 2, \"effectsVolume\": 0.5, \"screenShake\": false }");
+
+            var old = _settings.Load();
+            Assert.That(old.musicVolume, Is.EqualTo(0.6f), "um arquivo da versão 2 abre com a música de fábrica");
+            Assert.That(old.effectsVolume, Is.EqualTo(0.5f).Within(1e-6), "sem perder os ajustes de antes");
+            Assert.That(old.screenShake, Is.False);
+
+            _settings.Save(new SettingsData { musicVolume = 0.25f });
+            var loaded = new SettingsStore(new FileSaveStore(_dir, SettingsStore.FileName)).Load();
+            Assert.That(loaded.musicVolume, Is.EqualTo(0.25f).Within(1e-6));
+            Assert.That(loaded.version, Is.EqualTo(3), "M10a E3: settings.json versão 3");
+        }
+
+        [Test]
         public void KeepScreenOff_ComesBack()
         {
             Assert.That(new SettingsData().keepScreenOn, Is.True, "fábrica: ligada (D-344)");

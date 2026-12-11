@@ -14,6 +14,8 @@ namespace MinersIdle.Presentation
     {
         [SerializeField] GameSettings settings;
         [SerializeField] SoundBoard soundBoard;
+        [Tooltip("M10a E3: o volume da música (opcional).")]
+        [SerializeField] MusicPlayer music;
         [SerializeField] ScreenShake screenShake;
         [SerializeField] Haptics haptics;
         [SerializeField] MiningRunner runner;
@@ -37,6 +39,7 @@ namespace MinersIdle.Presentation
         void Apply()
         {
             if (soundBoard != null) soundBoard.Volume = settings.EffectsVolume;
+            if (music != null) music.Volume = settings.MusicVolume; // M10a E3 (D-428)
             if (screenShake != null) screenShake.ShakeEnabled = settings.ScreenShake;
             if (haptics != null) haptics.Enabled = settings.Vibration;
             if (runner != null)

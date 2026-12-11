@@ -17,6 +17,8 @@ namespace MinersIdle.Presentation
         const float FadeOutSeconds = 0.5f;
 
         [SerializeField] FeedbackTexts texts;
+        [Tooltip("M10a E2: o som do \"Liberou: …\" (opcional).")]
+        [SerializeField] SoundBoard sound;
         [Tooltip("A descida: diz o nome do bioma de cada caverna.")]
         [SerializeField] DescentStage stage;
         [SerializeField] Camera worldCamera;
@@ -116,6 +118,7 @@ namespace MinersIdle.Presentation
                     unlocked.Append(texts.MilestoneName(_unlocked[i].Kind));
                 }
                 _names.Append(string.Format(texts.CaveBannerUnlockedFormat, unlocked));
+                if (sound != null) sound.PlayUnlocked();
             }
             return _names.ToString();
         }
