@@ -44,8 +44,12 @@ namespace MinersIdle.EditorTools
         /// </summary>
         static readonly (Sfx sfx, string label, float volume, bool sequence, (string name, string[] files)[] options)[] Table =
         {
+            // 2026-12-11 (terceiro teste): os dois candidatos do Bruno, achados no tocador de sons; o primeiro de fábrica.
+            // O metal pesado (a escolha de antes) fica de opção.
             (Sfx.Hit, "Golpe", 0.7f, true, new[]
             {
+                O("pancada 3", Retro + "sfx_damage_hit3.wav"),
+                O("soco 1", Retro + "sfx_wpn_punch1.wav"),
                 O("metal pesado (todos)", Range(Impact, "impactMetal_heavy_", 0, 4, ".ogg")),
                 O("metal pesado 0", Impact + "impactMetal_heavy_000.ogg"),
                 O("metal pesado 1", Impact + "impactMetal_heavy_001.ogg"),
@@ -95,8 +99,10 @@ namespace MinersIdle.EditorTools
                 O("portal 3", Retro + "sfx_movement_portal3.wav"),
                 O("queda 3", Retro + "sfx_sounds_falling3.wav"),
             }),
+            // 2026-12-11 (terceiro teste): a escolha do Bruno de fábrica; a "curta forte 4" (aprovada antes) fica de opção.
             (Sfx.Explosion, "Explosão", 1f, false, new[]
             {
+                O("dano 3", Retro + "sfx_sounds_damage3.wav"),
                 O("curta forte 4", Retro + "sfx_exp_short_hard4.wav"),
                 O("curta forte 12", Retro + "sfx_exp_short_hard12.wav"),
                 O("curta suave 1", Retro + "sfx_exp_short_soft1.wav"),
@@ -133,14 +139,17 @@ namespace MinersIdle.EditorTools
                 O("tique", Ui + "tick_001.ogg"),
                 O("8 bits", Retro + "sfx_menu_select1.wav"),
             }),
+            // 2026-12-11 (terceiro teste): o "tique 4" do Bruno no abrir e no fechar.
             (Sfx.WindowOpen, "Abrir", 0.6f, false, new[]
             {
+                O("tique 4", Ui + "tick_004.ogg"),
                 O("abrir", Ui + "open_001.ogg"),
                 O("maximizar", Ui + "maximize_001.ogg"),
                 O("8 bits", Retro + "sfx_menu_move1.wav"),
             }),
             (Sfx.WindowClose, "Fechar", 0.6f, false, new[]
             {
+                O("tique 4", Ui + "tick_004.ogg"),
                 O("fechar", Ui + "close_001.ogg"),
                 O("minimizar", Ui + "minimize_001.ogg"),
                 O("8 bits", Retro + "sfx_menu_move2.wav"),
@@ -404,20 +413,28 @@ namespace MinersIdle.EditorTools
         // ── E3: a música (D-426, D-427, D-428) ─────────────────────────────────────────────────────────────────────
 
         const string MusicFolder = VendorFolder + "/Music";
-        const string MineMusicPath = MusicFolder + "/minstrel_dance.mp3";
         const string RestMusicPath = MusicFolder + "/old_tower_inn.mp3";
         const string MusicName = "Music";
-        /// <summary>D-426: o grupo 1 (biomas 1–3) tem faixa; os outros grupos herdam a dela até as faixas deles chegarem.</summary>
-        const int MineMusicBiomes = 3;
+
+        /// <summary>
+        /// D-426: uma faixa por grupo de biomas (do primeiro ao último, contando do 1). É a fonte da verdade: o setup põe a
+        /// faixa em cada <see cref="BiomeDefinition"/> do grupo. Todas CC0 do OpenGameArt (2026-12-11, conferidas na página).
+        /// </summary>
+        static readonly (int from, int to, string file, string name)[] BiomeMusic =
+        {
+            (1, 3, "minstrel_dance.mp3", "Minstrel Dance"),          // Entrada, Galeria, Veio: alegre
+            (4, 6, "bards_tale.mp3", "The Bard's Tale"),             // Zona metálica, Câmara, Fenda cristalina: misteriosa
+            (7, 8, "perilous_dungeon.mp3", "Perilous Dungeon"),      // Profundidade térmica, Abismo: tensa
+            (9, 10, "lava_dungeon.mp3", "Lava Dungeon"),             // Núcleo, Coração do vulcão: épica
+        };
 
         static bool EnsureMusic(SoundBoard board)
         {
             if (board == null) return false;
-            ConfigureMusicImporter(MineMusicPath);
             ConfigureMusicImporter(RestMusicPath);
-            var mine = AssetDatabase.LoadAssetAtPath<AudioClip>(MineMusicPath);
+            foreach (var group in BiomeMusic) ConfigureMusicImporter($"{MusicFolder}/{group.file}");
             var rest = AssetDatabase.LoadAssetAtPath<AudioClip>(RestMusicPath);
-            if (mine == null) return false;
+            if (AssetDatabase.LoadAssetAtPath<AudioClip>($"{MusicFolder}/{BiomeMusic[0].file}") == null) return false;
 
             var stage = Object.FindAnyObjectByType<DescentStage>(FindObjectsInactive.Include);
             var biomesProperty = stage != null ? new SerializedObject(stage).FindProperty("biomes") : null;
@@ -427,20 +444,29 @@ namespace MinersIdle.EditorTools
                 biomes[i] = biomesProperty.GetArrayElementAtIndex(i).objectReferenceValue as BiomeDefinition;
 
             bool changed = false;
-            for (int i = 0; i < biomes.Length && i < MineMusicBiomes; i++)
+            foreach (var (from, to, file, name) in BiomeMusic)
             {
-                if (biomes[i] == null || biomes[i].Music != null) continue;
-                var so = new SerializedObject(biomes[i]);
-                so.FindProperty("music").objectReferenceValue = mine;
-                so.ApplyModifiedPropertiesWithoutUndo();
-                EditorUtility.SetDirty(biomes[i]);
+                var clip = AssetDatabase.LoadAssetAtPath<AudioClip>($"{MusicFolder}/{file}");
+                if (clip == null)
+                {
+                    Debug.LogWarning($"[Setup] Música: falta o arquivo {MusicFolder}/{file} (biomas {from}–{to}).");
+                    continue;
+                }
+                bool groupChanged = false;
+                for (int i = from - 1; i < to && i < biomes.Length; i++)
+                {
+                    if (biomes[i] == null || biomes[i].Music == clip) continue;
+                    var so = new SerializedObject(biomes[i]);
+                    so.FindProperty("music").objectReferenceValue = clip;
+                    so.ApplyModifiedPropertiesWithoutUndo();
+                    EditorUtility.SetDirty(biomes[i]);
+                    groupChanged = true;
+                }
+                if (!groupChanged) continue;
+                Debug.Log($"[Setup] Música: \"{name}\" nos biomas {from}–{to} (D-426).");
                 changed = true;
             }
-            if (changed)
-            {
-                AssetDatabase.SaveAssets();
-                Debug.Log($"[Setup] Música: \"Minstrel Dance\" nos biomas 1–{MineMusicBiomes} (D-426).");
-            }
+            if (changed) AssetDatabase.SaveAssets();
 
             var player = Object.FindAnyObjectByType<MusicPlayer>(FindObjectsInactive.Include);
             if (player == null)

@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Caverna_04
   m_EditorClassIdentifier: MinersIdle.Presentation::MinersIdle.Presentation.BiomeDefinition
   displayName: "Zona met\xE1lica"
+  music: {fileID: 8300000, guid: 1bbd3d87454f20643bd288c60007d8eb, type: 3}
   floorTexture: {fileID: 2800000, guid: f1e2c4aa5d7a5f245877678ef7d656ac, type: 3}
   floorTiles: []
   edgeRocks: 1
@@ -26,5 +27,6 @@ MonoBehaviour:
   crystalRow: 1
   groundSet: {fileID: 0}
   groundSetRowFrom: 010000000400000008000000i
+  groundSetRow: -1
   lightStepPerLevel: 0.03
   light: 0.73

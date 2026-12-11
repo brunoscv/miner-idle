@@ -64,4 +64,7 @@ Todos CC0 (D-429): uso comercial livre, sem crédito obrigatório (créditos apr
 | Chiptune Medieval: Minstrel Dance (música da mina, biomas 1–3) | RandomMind | https://opengameart.org/content/chiptune-medieval-minstrel-dance | CC0 | `Assets/_Vendor/Audio/Music/minstrel_dance.mp3` (`License.txt` junto) |
 | Fireplace Sound loop (a fogueira da logo do estúdio, D-445; 8 s cortados e com o volume aumentado) | PagDev | https://opengameart.org/node/123636 | CC0 | `Assets/_Vendor/Audio/Fire/fogueira_logo.wav` (`License.txt` junto) |
 | Chiptune Medieval: The Old Tower Inn (música do descanso) | RandomMind | https://opengameart.org/content/chiptune-medieval-the-old-tower-inn | CC0 | `Assets/_Vendor/Audio/Music/old_tower_inn.mp3` |
+| [Chiptune] Medieval: The Bard's Tale (música dos biomas 4–6) | RandomMind | https://opengameart.org/content/chiptune-medieval-the-bards-tale | CC0 | `Assets/_Vendor/Audio/Music/bards_tale.mp3` |
+| 8-bit - Perilous Dungeon (música dos biomas 7–8) | HydroGene | https://opengameart.org/content/8-bit-perilous-dungeon | CC0 | `Assets/_Vendor/Audio/Music/perilous_dungeon.mp3` |
+| Lava Dungeon Battle (música dos biomas 9–10) | Sorth | https://opengameart.org/content/lava-dungeon-battle | CC0 | `Assets/_Vendor/Audio/Music/lava_dungeon.mp3` |
 | Digital Bananas (música da abertura, M10b) | Locomule | https://opengameart.org/content/digital-bananas | GPL 3.0 **ou** CC0, à escolha: usamos o CC0 | `ArtSource/audio/` (ainda fora do jogo) |

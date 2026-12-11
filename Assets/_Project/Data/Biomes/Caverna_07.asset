@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Caverna_07
   m_EditorClassIdentifier: MinersIdle.Presentation::MinersIdle.Presentation.BiomeDefinition
   displayName: "Profundidade t\xE9rmica"
+  music: {fileID: 8300000, guid: d5bbcca5fb9cf5c489d6bc5950e66944, type: 3}
   floorTexture: {fileID: 2800000, guid: fad7feac6ea86ce48a7c3ae8966ba03a, type: 3}
   floorTiles: []
   edgeRocks: 1
@@ -26,5 +27,6 @@ MonoBehaviour:
   crystalRow: 0
   groundSet: {fileID: 0}
   groundSetRowFrom: 010000000400000008000000i
+  groundSetRow: -1
   lightStepPerLevel: 0.03
   light: 0.73

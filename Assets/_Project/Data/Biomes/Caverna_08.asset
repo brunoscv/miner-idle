@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Caverna_08
   m_EditorClassIdentifier: MinersIdle.Presentation::MinersIdle.Presentation.BiomeDefinition
   displayName: Abismo mineral
+  music: {fileID: 8300000, guid: d5bbcca5fb9cf5c489d6bc5950e66944, type: 3}
   floorTexture: {fileID: 2800000, guid: c55385d978d645849aa52e7e31292c89, type: 3}
   floorTiles: []
   edgeRocks: 1
@@ -26,5 +27,6 @@ MonoBehaviour:
   crystalRow: 2
   groundSet: {fileID: 0}
   groundSetRowFrom: 010000000400000008000000i
+  groundSetRow: -1
   lightStepPerLevel: 0.03
   light: 0.73

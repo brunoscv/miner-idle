@@ -92,12 +92,23 @@ porque faziam falta: o "sem saldo" (toque num botão de compra apagado, nas 3 lo
 "erro 4", **Descida** "madeira rangendo", **Lançar** "assobio" e **Explosão** "curta forte 4". O volume de cada som
 fica com a gente, sem deslizador para o jogador (D-435).
 
+**Terceira rodada (2026-12-11):** o Bruno escolheu no tocador de sons (`tools/audio/ouvir_sons.py`) e as escolhas
+viraram as de fábrica, com as anteriores como opção no DBG → Som: **Golpe** "pancada 3" (`sfx_damage_hit3`, e o
+"soco 1", `sfx_wpn_punch1`, como segunda opção; o metal pesado vira opção), **Explosão** "dano 3" (`sfx_sounds_damage3`; a "curta forte 4"
+vira opção) e **Abrir/Fechar** "tique 4" (`tick_004` do Kenney, nos dois). A música dos outros grupos de biomas
+chegou (todas CC0, licença conferida na página de cada uma): **4–6** "The Bard's Tale" (RandomMind, o mesmo autor da
+mina e do descanso), **7–8** "Perilous Dungeon" (HydroGene) e **9–10** "Lava Dungeon Battle" (Sorth). A tabela
+`BiomeMusic` do `SoundSetup` é a fonte da verdade (o setup põe a faixa em cada bioma do grupo). "8-Bit Cave Loop"
+(Wolfgang_) e "Mysterious Futuristic 8-bit" (Frenchyboy), também CC0, ficam em `ArtSource/audio/musics/` como
+reserva.
+
 #### Sons a mudar (pendências do Bruno)
 
 | Som | O que falta | Quem |
 |---|---|---|
-| **Quebra do cristal** | nenhuma opção serviu: precisa de um som **de cristal quebrando** | Bruno procura e manda o arquivo; até lá fica a opção de agora |
-| **Abrir e fechar janelas** | as opções da Interface não agradaram | Bruno procura e manda o arquivo |
+| **Quebra do cristal** | nenhuma opção serviu: precisa de um som **de cristal quebrando** (os candidatos da terceira rodada eram para o golpe) | Bruno procura e manda o arquivo; até lá fica o "cristal" |
+| **Golpe** | trocado na terceira rodada ("pancada 3"): falta ouvir no jogo, a até 10 golpes por segundo | Bruno testa |
+| **Abrir e fechar janelas** | ~~as opções da Interface não agradaram~~ escolhido na terceira rodada ("tique 4"): falta ouvir no jogo | Bruno testa |
 | **Crítico** | o som é aceitável, mas tem de ser **bem baixo** | volume na E4 |
 | **Bomba** (lançar e explosão) | **bem baixa**, abaixo da quebra do cristal | volume na E4 |
 | **Os outros volumes** | acertar cada um ouvindo junto (D-435) | E4 |
@@ -196,6 +207,6 @@ tempo), [Direção de Arte e Assets](../design/Direcao%20de%20Arte%20e%20Assets.
 | E0 (escolha) | 🔶 com o Bruno: baixar os pacotes e escolher os 7 primeiros sons | — |
 | E1 | 🔶 feita, falta o teste do Bruno: catálogo (`SoundCatalog`) com a primeira escolha por nome e duração; golpe = os 5 `impactMetal_heavy` do Kenney em sequência (escolha do Bruno; um a mais que as 4 da D-430); DBG → Som com os 19 sons (os 12 novos só tocam no DBG até a E2) | 2026-12-11 |
 | E2 | 🔶 feita, falta o teste do Bruno: tier 2/3 e parede na quebra, carta escolhida, COLETAR, descanso, bomba pronta (quando recarrega), "Liberou: …" na placa do andar e o clique em todo botão da cena (um som por toque: quando o toque já tem som próprio, o clique não toca). Sem saldo, janelas e lançar vieram antes | 2026-12-11 |
-| E3 | 🔶 feita, falta o teste do Bruno: `MusicPlayer` com duas fontes e troca suave de 1,5 s só quando a faixa muda (D-427), abaixando com janela aberta; "Minstrel Dance" nos biomas 1–3 (os outros grupos herdam até chegarem as faixas deles, D-426) e "The Old Tower Inn" no descanso; "Música" nos AJUSTES, 60% de fábrica, `settings.json` v3 (D-428); DBG → Som "Música: próxima" e "Música: sim/não". Faltam as faixas dos grupos 4–6, 7–8 e 9–10 | 2026-12-11 |
+| E3 | 🔶 feita, falta o teste do Bruno: `MusicPlayer` com duas fontes e troca suave de 1,5 s só quando a faixa muda (D-427), abaixando com janela aberta; "Minstrel Dance" nos biomas 1–3 (os outros grupos herdam até chegarem as faixas deles, D-426) e "The Old Tower Inn" no descanso; "Música" nos AJUSTES, 60% de fábrica, `settings.json` v3 (D-428); DBG → Som "Música: próxima" e "Música: sim/não". As faixas dos grupos 4–6, 7–8 e 9–10 chegaram na terceira rodada (2026-12-11), falta ouvir | 2026-12-11 |
 | E4 | 🔶 a ferramenta pronta: a aba EFEITOS dos AJUSTES (D-440), onde o Bruno acerta o volume de cada som; depois os volumes dele viram os do catálogo e a aba sai | 2026-12-11 |
 | E5 | — | — |

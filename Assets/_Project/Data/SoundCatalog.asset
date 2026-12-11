@@ -18,6 +18,12 @@ MonoBehaviour:
     volume: 0.7
     sequence: 1
     options:
+    - name: pancada 3
+      clips:
+      - {fileID: 8300000, guid: 133a8cea265658f41a9a99b8a310e83d, type: 3}
+    - name: soco 1
+      clips:
+      - {fileID: 8300000, guid: 598c042a3dbcdf74cb9bd19da3b51fe0, type: 3}
     - name: metal pesado (todos)
       clips:
       - {fileID: 8300000, guid: 135acd37ffbc2ef47b7106993f8912bb, type: 3}
@@ -160,6 +166,9 @@ MonoBehaviour:
     volume: 1
     sequence: 0
     options:
+    - name: dano 3
+      clips:
+      - {fileID: 8300000, guid: 8c58f08643b42a1438ea8673e1959115, type: 3}
     - name: curta forte 4
       clips:
       - {fileID: 8300000, guid: c60c43415ea23e24d9b7e95e698acf56, type: 3}
@@ -265,6 +274,9 @@ MonoBehaviour:
     volume: 0.6
     sequence: 0
     options:
+    - name: tique 4
+      clips:
+      - {fileID: 8300000, guid: 5d5431cc7b020764da69a29c6bbacc70, type: 3}
     - name: abrir
       clips:
       - {fileID: 8300000, guid: 8db93d6aba69c13498f42ada479d50e5, type: 3}
@@ -280,6 +292,9 @@ MonoBehaviour:
     volume: 0.6
     sequence: 0
     options:
+    - name: tique 4
+      clips:
+      - {fileID: 8300000, guid: 5d5431cc7b020764da69a29c6bbacc70, type: 3}
     - name: fechar
       clips:
       - {fileID: 8300000, guid: 9b53b8dea2aed294c97933183b51b541, type: 3}

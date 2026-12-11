@@ -8,4 +8,17 @@ old_tower_inn.mp3 — "Chiptune Medieval: The Old Tower Inn", RandomMind
   https://opengameart.org/content/chiptune-medieval-the-old-tower-inn
   Licença: CC0 1.0 (domínio público). O descanso.
 
-Baixadas pelo Bruno em 2026-12-11; os originais ficam em ArtSource/audio/.
+bards_tale.mp3 — "[Chiptune] Medieval: The Bard's Tale", RandomMind
+  https://opengameart.org/content/chiptune-medieval-the-bards-tale
+  Licença: CC0 1.0 (domínio público). Biomas 4–6.
+
+perilous_dungeon.mp3 — "8-bit - Perilous Dungeon", HydroGene
+  https://opengameart.org/content/8-bit-perilous-dungeon
+  Licença: CC0 1.0 (domínio público; crédito não obrigatório). Biomas 7–8.
+
+lava_dungeon.mp3 — "Lava Dungeon Battle", Sorth
+  https://opengameart.org/content/lava-dungeon-battle
+  Licença: CC0 1.0 (domínio público). Biomas 9–10.
+
+Baixadas pelo Bruno em 2026-12-11; os originais ficam em ArtSource/audio/ (as três últimas em ArtSource/audio/musics/).
+Licenças conferidas na página de cada faixa em 2026-12-11.
