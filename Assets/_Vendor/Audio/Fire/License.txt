@@ -1,0 +1,6 @@
+Fireplace Sound loop — PagDev
+https://opengameart.org/node/123636
+Licença: CC0 (domínio público). Baixado em 2026-12-11.
+
+fogueira_logo.wav = original/fire.wav (11 s a 19 s), em mono 16 bits, com o volume aumentado (pico a -1 dBFS)
+e esmaecer de 0,25 s no começo e 0,8 s no fim (o som da logo do estúdio, D-445).

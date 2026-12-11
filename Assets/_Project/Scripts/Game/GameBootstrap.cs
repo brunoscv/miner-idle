@@ -75,6 +75,17 @@ namespace MinersIdle.Game
         }
 
         /// <summary>
+        /// D-445: o volume dos efeitos gravado, para o som da logo (os ajustes do jogo só são lidos na cena Game, depois
+        /// dela). Sem arquivo, o de fábrica.
+        /// </summary>
+        static float ReadEffectsVolume()
+        {
+            var data = new SettingsStore(new FileSaveStore(Application.persistentDataPath, SettingsStore.FileName)).Load();
+            float volume = data != null ? data.effectsVolume : SettingsData.DefaultEffectsVolume;
+            return float.IsNaN(volume) ? SettingsData.DefaultEffectsVolume : Mathf.Clamp01(volume);
+        }
+
+        /// <summary>
         /// M10b E2 (D-436): a barra de verdade. Até 70%, a cena Game carregando (o Unity para em 0,9 até poder entrar);
         /// a troca de cena só acontece com a tela de início à vista (a logo do estúdio fica limpa); depois o save, o offline
         /// e um quadro para a mina se montar. A abertura esmaece sozinha quando a barra enche.
@@ -91,6 +102,7 @@ namespace MinersIdle.Game
                 HandOverSave();
                 swapped = true;
             };
+            opening.EffectsVolume = ReadEffectsVolume(); // D-445: o som da logo respeita o volume dos efeitos
             opening.StartBoot(() => ready);
 
             while (load.progress < 0.9f)

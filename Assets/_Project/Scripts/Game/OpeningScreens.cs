@@ -35,7 +35,31 @@ namespace MinersIdle.Game
         [Tooltip("O toque em qualquer lugar (só na cópia do DBG).")]
         [SerializeField] Button skip;
 
-        [SerializeField, Min(0f)] float logoFadeSeconds = 0.4f;
+        [Tooltip("D-445: o aparecer da logo no preto (aos poucos, enquanto cresce).")]
+        [SerializeField, Min(0f)] float logoFadeSeconds = 1f;
+        [Tooltip("D-445: o tamanho da logo no começo (1 = o tamanho final); ela cresce até 1 durante toda a tela, " +
+                 "como quem chega perto.")]
+        [SerializeField, Range(0.1f, 1f)] float logoStartScale = 0.6f;
+        [Tooltip("D-446: a lamparina da logo (com os tracinhos dentro). Ela aparece e cresce; o nome fica parado. " +
+                 "Vazio = a logo inteira cresce (como na D-445).")]
+        [SerializeField] CanvasGroup logoLamp;
+        [Tooltip("D-446: os tracinhos de luz em volta da lamparina, que piscam como chama.")]
+        [SerializeField] CanvasGroup logoRays;
+        [Tooltip("D-446: o aparecer da lamparina (o nome aparece no logoFadeSeconds).")]
+        [SerializeField, Min(0.01f)] float lampFadeSeconds = 1.5f;
+        [Tooltip("D-446: quando os tracinhos começam a acender, depois do começo.")]
+        [SerializeField, Min(0f)] float raysDelay = 0.6f;
+        [Tooltip("D-446: o mais apagado que os tracinhos ficam ao piscar (1 = não piscam).")]
+        [SerializeField, Range(0f, 1f)] float raysMin = 0.2f;
+        [Tooltip("D-446: a rapidez do piscar.")]
+        [SerializeField, Min(0f)] float raysSpeed = 6f;
+        [Tooltip("D-445: o som da tela da logo (a fogueira estalando). Sem som = a logo em silêncio.")]
+        [SerializeField] AudioSource logoSound;
+        [Tooltip("D-445: o volume do som da logo, vezes o volume dos efeitos do jogador.")]
+        [SerializeField, Range(0f, 1f)] float logoSoundVolume = 0.8f;
+        [Tooltip("D-445: na cópia do DBG, os ajustes do jogador (o volume dos efeitos). Na Bootstrap quem diz é o " +
+                 "GameBootstrap (EffectsVolume), porque ali os ajustes ainda não foram lidos.")]
+        [SerializeField] GameSettings settings;
         [Tooltip("Tempo da logo do estúdio inteira na tela.")]
         [SerializeField, Min(0f)] float studioSeconds = 3f; // D-443: a logo parada 3 s
         [SerializeField, Min(0f)] float fadeSeconds = 0.3f;
@@ -68,6 +92,9 @@ namespace MinersIdle.Game
         }
 
         public bool IsPlaying { get; private set; }
+
+        /// <summary>D-445: o volume dos efeitos do jogador para o som da logo (a Bootstrap lê do arquivo de ajustes).</summary>
+        public float EffectsVolume { get; set; } = 1f;
 
         /// <summary>A logo já saiu e a tela de início está à vista (a hora de trocar de cena por trás).</summary>
         public bool IsTitleShown { get; private set; }
@@ -141,8 +168,12 @@ namespace MinersIdle.Game
             SetAlpha(studio, 1f);
             SetAlpha(logo, 0f);
 
+            // D-445: a logo aparece pequena e vai crescendo a tela toda (o "chegar perto"), com a fogueira estalando.
+            StartCoroutine(Grow(logoFadeSeconds + studioSeconds + fadeSeconds));
+            StartLogoSound();
             yield return Fade(logo, 0f, 1f, logoFadeSeconds);
             yield return Wait(studioSeconds);
+            StartCoroutine(FadeSound(fadeSeconds + LogoSoundTail));
             yield return Fade(studio, 1f, 0f, fadeSeconds); // o preto some e revela a tela de início
             IsTitleShown = true;
 
@@ -206,9 +237,70 @@ namespace MinersIdle.Game
             StopAllCoroutines();
             bool wasPlaying = IsPlaying;
             IsPlaying = false;
+            if (logoSound != null) logoSound.Stop();
+            if (logo != null) logo.transform.localScale = Vector3.one;
+            if (logoLamp != null) logoLamp.transform.localScale = Vector3.one;
             IsTitleShown = false;
             if (screens != null) screens.SetActive(false);
             if (wasPlaying) Finished?.Invoke();
+        }
+
+        /// <summary>D-445: o som da logo ainda some um pouco depois do preto (em vez de cortar seco).</summary>
+        const float LogoSoundTail = 0.6f;
+
+        /// <summary>
+        /// D-445/D-446: a lamparina (ou a logo inteira, sem as camadas) de <see cref="logoStartScale"/> a 1, rápido no
+        /// começo e devagar no fim, aparecendo em <see cref="lampFadeSeconds"/>; os tracinhos acendem depois de
+        /// <see cref="raysDelay"/> e piscam como chama até a logo sumir.
+        /// </summary>
+        IEnumerator Grow(float seconds)
+        {
+            var target = logoLamp != null ? logoLamp.transform : logo != null ? logo.transform : null;
+            if (target == null) yield break;
+            SetAlpha(logoLamp, 0f);
+            SetAlpha(logoRays, 0f);
+            float seed = UnityEngine.Random.value * 100f;
+            for (float t = 0f; t < seconds; t += Time.unscaledDeltaTime)
+            {
+                float k = 1f - (1f - t / seconds) * (1f - t / seconds); // ease-out
+                target.localScale = Vector3.one * Mathf.Lerp(logoStartScale, 1f, k);
+                SetAlpha(logoLamp, Mathf.Clamp01(t / lampFadeSeconds));
+                SetAlpha(logoRays, Mathf.Clamp01((t - raysDelay) / RaysFadeSeconds) * Flicker(t, seed));
+                yield return null;
+            }
+            target.localScale = Vector3.one;
+            SetAlpha(logoLamp, 1f);
+        }
+
+        const float RaysFadeSeconds = 0.5f;
+
+        /// <summary>D-446: o brilho dos tracinhos (ruído suave, como a luz de uma chama), de raysMin a 1.</summary>
+        float Flicker(float t, float seed)
+        {
+            float noise = Mathf.Clamp01((Mathf.PerlinNoise(t * raysSpeed, seed) - 0.2f) / 0.6f);
+            return Mathf.Lerp(raysMin, 1f, noise);
+        }
+
+        void StartLogoSound()
+        {
+            if (logoSound == null || logoSound.clip == null) return;
+            float effects = settings != null ? settings.EffectsVolume : EffectsVolume;
+            logoSound.volume = logoSoundVolume * Mathf.Clamp01(effects);
+            if (logoSound.volume <= 0f) return;
+            logoSound.time = 0f;
+            logoSound.Play();
+        }
+
+        IEnumerator FadeSound(float seconds)
+        {
+            if (logoSound == null || !logoSound.isPlaying) yield break;
+            float from = logoSound.volume;
+            for (float t = 0f; t < seconds; t += Time.unscaledDeltaTime)
+            {
+                logoSound.volume = Mathf.Lerp(from, 0f, t / seconds);
+                yield return null;
+            }
+            logoSound.Stop();
         }
 
         void ShowChosenScreen()

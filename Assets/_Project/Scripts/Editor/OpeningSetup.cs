@@ -18,6 +18,16 @@ namespace MinersIdle.EditorTools
     {
         const string ArtFolder = "Assets/_Project/Art/Opening";
         const string LogoPath = ArtFolder + "/studio_logo.png";
+        /// <summary>
+        /// D-446: a logo em 3 camadas do mesmo tamanho (feitas por <c>tools/art/split_studio_logo.py</c>): o nome (fica
+        /// parado), a lamparina (aparece crescendo) e os tracinhos (piscam).
+        /// </summary>
+        const string LogoNamePath = ArtFolder + "/studio_logo_name.png";
+        const string LogoLampPath = ArtFolder + "/studio_logo_lamp.png";
+        const string LogoRaysPath = ArtFolder + "/studio_logo_rays.png";
+        static readonly string[] LogoPaths = { LogoPath, LogoNamePath, LogoLampPath, LogoRaysPath };
+        /// <summary>D-446: o centro da luz (a chama) na arte de 1024, de baixo para cima: a lamparina cresce a partir dele.</summary>
+        static readonly Vector2 LampPivot = new Vector2(0.5f, 1f - 463f / 1024f);
         static readonly string[] TitlePaths =
             { ArtFolder + "/title_1.jpg", ArtFolder + "/title_2.jpg", ArtFolder + "/title_3.jpg" };
 
@@ -70,7 +80,7 @@ namespace MinersIdle.EditorTools
         /// <summary>Arte de interface (não é pixel art): sprite, sem mipmap, filtro suave.</summary>
         static void ConfigureImporters()
         {
-            foreach (var path in System.Linq.Enumerable.Append(TitlePaths, LogoPath))
+            foreach (var path in System.Linq.Enumerable.Concat(TitlePaths, LogoPaths))
             {
                 if (!(AssetImporter.GetAtPath(path) is TextureImporter importer)) continue;
                 if (importer.textureType == TextureImporterType.Sprite && !importer.mipmapEnabled
@@ -79,7 +89,7 @@ namespace MinersIdle.EditorTools
                 importer.spriteImportMode = SpriteImportMode.Single;
                 importer.mipmapEnabled = false;
                 importer.filterMode = FilterMode.Bilinear;
-                importer.alphaIsTransparency = path == LogoPath;
+                importer.alphaIsTransparency = System.Array.IndexOf(LogoPaths, path) >= 0;
                 importer.maxTextureSize = 2048;
                 importer.SaveAndReimport();
             }
@@ -167,6 +177,132 @@ namespace MinersIdle.EditorTools
             return texts;
         }
 
+        /// <summary>D-445: o aparecer da logo, crescendo de 60% a 100% durante a tela toda.</summary>
+        const float LogoFadeSeconds = 1f;
+
+        /// <summary>
+        /// D-445: o som da logo (a fogueira estalando). O Bruno põe o arquivo (de licença livre) em
+        /// <c>ArtSource/audio/fogueira/</c>, com a licença; o setup copia o primeiro áudio de lá (e os .txt) para
+        /// <see cref="FireFolder"/>. Sem arquivo, a logo fica em silêncio.
+        /// </summary>
+        const string FireSource = "ArtSource/audio/fogueira";
+        const string FireFolder = "Assets/_Vendor/Audio/Fire";
+
+        static AudioClip EnsureFireClip()
+        {
+            string[] audio = { ".wav", ".ogg", ".mp3" };
+            if (System.IO.Directory.Exists(FireFolder))
+                foreach (var file in System.IO.Directory.GetFiles(FireFolder))
+                    if (System.Array.IndexOf(audio, System.IO.Path.GetExtension(file).ToLowerInvariant()) >= 0)
+                        return AssetDatabase.LoadAssetAtPath<AudioClip>(file.Replace('\\', '/'));
+            if (!System.IO.Directory.Exists(FireSource)) return null;
+            string chosen = null;
+            foreach (var file in System.IO.Directory.GetFiles(FireSource))
+                if (System.Array.IndexOf(audio, System.IO.Path.GetExtension(file).ToLowerInvariant()) >= 0)
+                {
+                    chosen = file;
+                    break;
+                }
+            if (chosen == null) return null;
+            System.IO.Directory.CreateDirectory(FireFolder);
+            string target = FireFolder + "/" + System.IO.Path.GetFileName(chosen);
+            System.IO.File.Copy(chosen, target, overwrite: false);
+            foreach (var file in System.IO.Directory.GetFiles(FireSource, "*.txt"))
+                System.IO.File.Copy(file, FireFolder + "/" + System.IO.Path.GetFileName(file), overwrite: true);
+            AssetDatabase.ImportAsset(target);
+            if (AssetImporter.GetAtPath(target) is AudioImporter importer)
+            {
+                importer.forceToMono = true;
+                var settings = importer.defaultSampleSettings;
+                settings.loadType = AudioClipLoadType.CompressedInMemory;
+                settings.compressionFormat = AudioCompressionFormat.Vorbis;
+                settings.quality = 0.6f;
+                importer.defaultSampleSettings = settings;
+                importer.SaveAndReimport();
+            }
+            Debug.Log($"[Setup] Abertura: o som da logo é {System.IO.Path.GetFileName(chosen)} (D-445).");
+            return AssetDatabase.LoadAssetAtPath<AudioClip>(target);
+        }
+
+        /// <summary>
+        /// D-446: a logo em camadas. A imagem "Logo" passa a ser só o nome (parado); dentro dela, um quadrado do tamanho da
+        /// arte ("LampFrame") com a lamparina (que cresce a partir da chama) e, dentro dela, os tracinhos (que piscam).
+        /// Sem as camadas, fica a logo inteira (D-445).
+        /// </summary>
+        static bool EnsureLogoLayers(OpeningScreens opening)
+        {
+            var so = new SerializedObject(opening);
+            if (so.FindProperty("logoLamp").objectReferenceValue != null) return false;
+            var logoGroup = so.FindProperty("logo").objectReferenceValue as CanvasGroup;
+            var name = AssetDatabase.LoadAssetAtPath<Sprite>(LogoNamePath);
+            var lampSprite = AssetDatabase.LoadAssetAtPath<Sprite>(LogoLampPath);
+            var raysSprite = AssetDatabase.LoadAssetAtPath<Sprite>(LogoRaysPath);
+            if (logoGroup == null || name == null || lampSprite == null || raysSprite == null) return false;
+
+            var logoImage = logoGroup.GetComponent<Image>();
+            if (logoImage != null) logoImage.sprite = name;
+
+            var frame = new GameObject("LampFrame", typeof(RectTransform), typeof(AspectRatioFitter));
+            frame.transform.SetParent(logoGroup.transform, false);
+            var fitter = frame.GetComponent<AspectRatioFitter>();
+            fitter.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
+            fitter.aspectRatio = 1f;
+
+            var lamp = NewImage("Lamp", frame.transform, Color.white, raycast: false);
+            lamp.sprite = lampSprite;
+            lamp.preserveAspect = true;
+            var lampRect = (RectTransform)lamp.transform;
+            lampRect.pivot = LampPivot;
+            lampRect.offsetMin = lampRect.offsetMax = Vector2.zero;
+            var lampGroup = lamp.gameObject.AddComponent<CanvasGroup>();
+            lampGroup.blocksRaycasts = false;
+            lampGroup.alpha = 0f;
+
+            var rays = NewImage("Rays", lamp.transform, Color.white, raycast: false);
+            rays.sprite = raysSprite;
+            rays.preserveAspect = true;
+            var raysGroup = rays.gameObject.AddComponent<CanvasGroup>();
+            raysGroup.blocksRaycasts = false;
+            raysGroup.alpha = 0f;
+
+            so.FindProperty("logoLamp").objectReferenceValue = lampGroup;
+            so.FindProperty("logoRays").objectReferenceValue = raysGroup;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            Debug.Log("[Setup] Abertura: a logo em camadas, o nome parado, a lamparina chegando e os tracinhos piscando (D-446).");
+            return true;
+        }
+
+        /// <summary>D-445: o AudioSource da logo, na abertura, com o som da fogueira (se houver).</summary>
+        static bool EnsureLogoSound(OpeningScreens opening)
+        {
+            var clip = EnsureFireClip();
+            var so = new SerializedObject(opening);
+            var source = so.FindProperty("logoSound").objectReferenceValue as AudioSource;
+            bool changed = false;
+            if (source == null)
+            {
+                source = opening.gameObject.AddComponent<AudioSource>();
+                source.playOnAwake = false;
+                source.loop = true;
+                source.spatialBlend = 0f;
+                so.FindProperty("logoSound").objectReferenceValue = source;
+                changed = true;
+            }
+            if (source.clip != clip)
+            {
+                source.clip = clip;
+                changed = true;
+            }
+            var settings = so.FindProperty("settings");
+            if (opening.gameObject.scene.name != "Bootstrap" && settings.objectReferenceValue == null)
+            {
+                settings.objectReferenceValue = Object.FindAnyObjectByType<GameSettings>(FindObjectsInactive.Include);
+                changed |= settings.objectReferenceValue != null;
+            }
+            so.ApplyModifiedPropertiesWithoutUndo();
+            return changed;
+        }
+
         /// <summary>D-443: a logo do estúdio fica parada 3 s (sem contar o aparecer e o sumir).</summary>
         const float StudioSeconds = 3f;
 
@@ -182,6 +318,16 @@ namespace MinersIdle.EditorTools
                 so.ApplyModifiedPropertiesWithoutUndo();
                 changed = true;
             }
+            // D-445: a logo aparece devagar, crescendo, com o som da fogueira.
+            var logoFade = so.FindProperty("logoFadeSeconds");
+            if (!Mathf.Approximately(logoFade.floatValue, LogoFadeSeconds))
+            {
+                logoFade.floatValue = LogoFadeSeconds;
+                so.ApplyModifiedPropertiesWithoutUndo();
+                changed = true;
+            }
+            changed |= EnsureLogoSound(opening);
+            changed |= EnsureLogoLayers(opening);
             var studio = so.FindProperty("studioSeconds");
             if (!Mathf.Approximately(studio.floatValue, StudioSeconds))
             {
