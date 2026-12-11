@@ -63,6 +63,7 @@ namespace MinersIdle.EditorTools
             changed |= EnsureAutomationTexts(); // M9q E2 (D-420, D-423)
             changed |= EnsureAutomationRows();
             changed |= EnsureMusicRow(); // M10a E3 (D-428)
+            changed |= EnsureTabs(); // D-440: abas GERAL e EFEITOS (depois de todas as linhas da GERAL)
             changed |= EnsureMilestonesScreen();
             changed |= EnsureEffectsRunner();
             changed |= EnsureThinFill();

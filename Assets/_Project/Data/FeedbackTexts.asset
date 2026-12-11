@@ -74,6 +74,10 @@ MonoBehaviour:
   settingsVolumeLabel: Efeitos
   settingsVolumeFormat: '{0}%'
   settingsMusicLabel: "M\xFAsica"
+  settingsTabGeneral: GERAL
+  settingsTabEffects: EFEITOS
+  settingsEffectsNote: O volume de cada som (para acertar a mistura)
+  settingsEffectsReset: "Voltar ao padr\xE3o"
   settingsShakeLabel: Tremor da tela
   settingsVibrationLabel: "Vibra\xE7\xE3o"
   settingsAutoAdvanceLabel: "Avan\xE7o autom\xE1tico"

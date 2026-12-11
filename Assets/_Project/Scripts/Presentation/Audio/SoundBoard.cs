@@ -36,6 +36,7 @@ namespace MinersIdle.Presentation
         float[] _lastPlayed;
         int[] _played;
         int _nextVoice;
+        float[] _volumeOverride; // D-440 (temporário): o volume da aba EFEITOS dos AJUSTES (menor que 0 = o do catálogo)
         int[] _option;   // a opção de cada som (a de fábrica do catálogo; o DBG → Som troca)
         int[] _nextClip; // a próxima variação, nos sons em sequência
         float _lastHitAt = float.NegativeInfinity;
@@ -93,6 +94,8 @@ namespace MinersIdle.Presentation
             for (int i = 0; i < _lastPlayed.Length; i++) _lastPlayed[i] = float.NegativeInfinity;
             _played = new int[_clips.Length];
             _option = new int[_clips.Length];
+            _volumeOverride = new float[_clips.Length];
+            for (int i = 0; i < _volumeOverride.Length; i++) _volumeOverride[i] = -1f;
             _nextClip = new int[_clips.Length];
             for (int i = 0; i < _option.Length; i++)
             {
@@ -232,6 +235,7 @@ namespace MinersIdle.Presentation
             _played[index]++;
 
             var clip = NextClip(sfx, out float entryVolume);
+            if (_volumeOverride != null && _volumeOverride[index] >= 0f) entryVolume = _volumeOverride[index];
             var source = NextVoice();
             source.clip = clip;
             source.pitch = pitch;
@@ -265,6 +269,26 @@ namespace MinersIdle.Presentation
         }
 
         // ── DBG → Som (M10a E1): ouvir cada opção durante o Play ─────────────────────────────────────────────────────
+
+        /// <summary>D-440: o volume do som no catálogo (1 sem entrada).</summary>
+        public float CatalogVolume(Sfx sfx)
+        {
+            var entry = catalog != null ? catalog.Find(sfx) : null;
+            return entry != null ? entry.Volume : 1f;
+        }
+
+        /// <summary>D-440 (temporário): o volume escolhido na aba EFEITOS dos AJUSTES; menor que 0 = o do catálogo.</summary>
+        public void SetVolumeOverride(int index, float volume)
+        {
+            if (_volumeOverride != null && index >= 0 && index < _volumeOverride.Length) _volumeOverride[index] = volume;
+        }
+
+        /// <summary>O volume que o som toca agora (o da aba EFEITOS, ou o do catálogo).</summary>
+        public float VolumeOf(Sfx sfx)
+        {
+            int index = (int)sfx;
+            return _volumeOverride != null && _volumeOverride[index] >= 0f ? _volumeOverride[index] : CatalogVolume(sfx);
+        }
 
         /// <summary>Quantas opções o som tem no catálogo (0 = só o bipe).</summary>
         public int OptionCount(Sfx sfx)

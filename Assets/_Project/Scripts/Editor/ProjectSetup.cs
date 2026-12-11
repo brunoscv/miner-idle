@@ -123,6 +123,7 @@ namespace MinersIdle.EditorTools
             EnsureGddV84Automation();
             EnsureBootstrapScene();
             EnsureSplash();
+            AppIconSetup.EnsureAssets(); // M10b E3 (D-441): o ícone do app
             EnsureGameScene();
             UiSkinSetup.EnsureAssets();
             CorridorArtSetup.EnsureAssets();

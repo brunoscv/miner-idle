@@ -54,6 +54,38 @@ namespace MinersIdle.Game
             }
         }
 
+        /// <summary>D-440 (temporário): o volume do efeito <paramref name="index"/> na aba EFEITOS; menor que 0 = o do catálogo.</summary>
+        public float SfxVolume(int index) =>
+            _data.sfxVolumes != null && index >= 0 && index < _data.sfxVolumes.Length ? _data.sfxVolumes[index] : -1f;
+
+        /// <summary>D-440: muda o volume de um efeito (grava como os outros volumes, no Flush). Menor que 0 = volta ao catálogo.</summary>
+        public void SetSfxVolume(int index, float volume)
+        {
+            if (index < 0) return;
+            float value = float.IsNaN(volume) || volume < 0f ? -1f : Mathf.Clamp01(volume);
+            if (_data.sfxVolumes == null || _data.sfxVolumes.Length <= index)
+            {
+                var grown = new float[index + 1];
+                for (int i = 0; i < grown.Length; i++)
+                    grown[i] = _data.sfxVolumes != null && i < _data.sfxVolumes.Length ? _data.sfxVolumes[i] : -1f;
+                _data.sfxVolumes = grown;
+            }
+            if (Mathf.Approximately(_data.sfxVolumes[index], value)) return;
+            _data.sfxVolumes[index] = value;
+            _dirty = true;
+            Notify();
+        }
+
+        /// <summary>D-440: volta todos os efeitos ao volume do catálogo.</summary>
+        public void ClearSfxVolumes()
+        {
+            if (_data.sfxVolumes == null || _data.sfxVolumes.Length == 0) return;
+            _data.sfxVolumes = new float[0];
+            _dirty = true;
+            Flush();
+            Notify();
+        }
+
         public bool ScreenShake
         {
             get => _data.screenShake;

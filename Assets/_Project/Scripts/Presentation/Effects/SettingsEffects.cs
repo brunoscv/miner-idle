@@ -38,7 +38,11 @@ namespace MinersIdle.Presentation
 
         void Apply()
         {
-            if (soundBoard != null) soundBoard.Volume = settings.EffectsVolume;
+            if (soundBoard != null)
+            {
+                soundBoard.Volume = settings.EffectsVolume;
+                for (int i = 0; i < SfxSynth.Count; i++) soundBoard.SetVolumeOverride(i, settings.SfxVolume(i)); // D-440
+            }
             if (music != null) music.Volume = settings.MusicVolume; // M10a E3 (D-428)
             if (screenShake != null) screenShake.ShakeEnabled = settings.ScreenShake;
             if (haptics != null) haptics.Enabled = settings.Vibration;

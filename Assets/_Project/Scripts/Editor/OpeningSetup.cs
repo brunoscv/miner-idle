@@ -179,6 +179,20 @@ namespace MinersIdle.EditorTools
                 so.ApplyModifiedPropertiesWithoutUndo();
                 changed = true;
             }
+            // E1: o primeiro quadro já é só preto (a logo entra no esmaecer; sem piscar antes dele).
+            var logo = so.FindProperty("logo").objectReferenceValue as CanvasGroup;
+            if (logo != null && logo.alpha > 0f)
+            {
+                logo.alpha = 0f;
+                changed = true;
+            }
+            var camera = Object.FindAnyObjectByType<Camera>();
+            if (camera != null && opening.gameObject.scene.name == "Bootstrap" && camera.backgroundColor != Color.black)
+            {
+                camera.clearFlags = CameraClearFlags.SolidColor;
+                camera.backgroundColor = Color.black; // emenda com o preto do começo do Android
+                changed = true;
+            }
             var canvas = opening.GetComponent<Canvas>();
             if (canvas != null && canvas.sortingOrder != sortingOrder)
             {

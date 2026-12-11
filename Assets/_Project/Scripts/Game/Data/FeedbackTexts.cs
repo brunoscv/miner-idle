@@ -124,6 +124,11 @@ namespace MinersIdle.Game
         [SerializeField] string settingsVolumeFormat;
         [Tooltip("M10a E3 (D-428): o rótulo do deslizador da música nos AJUSTES.")]
         [SerializeField] string settingsMusicLabel;
+        [Tooltip("D-440: as abas dos AJUSTES e a aba EFEITOS (temporária, para acertar a mistura).")]
+        [SerializeField] string settingsTabGeneral;
+        [SerializeField] string settingsTabEffects;
+        [SerializeField] string settingsEffectsNote;
+        [SerializeField] string settingsEffectsReset;
         [SerializeField] string settingsShakeLabel;
         [SerializeField] string settingsVibrationLabel;
         [Tooltip("A linha do avanço automático (M9c E3, P6).")]
@@ -252,6 +257,10 @@ namespace MinersIdle.Game
         public string SettingsVolumeLabel => settingsVolumeLabel;
         public string SettingsVolumeFormat => settingsVolumeFormat;
         public string SettingsMusicLabel => settingsMusicLabel;
+        public string SettingsTabGeneral => settingsTabGeneral;
+        public string SettingsTabEffects => settingsTabEffects;
+        public string SettingsEffectsNote => settingsEffectsNote;
+        public string SettingsEffectsReset => settingsEffectsReset;
         public string SettingsShakeLabel => settingsShakeLabel;
         public string SettingsVibrationLabel => settingsVibrationLabel;
         public string SettingsAutoAdvanceLabel => settingsAutoAdvanceLabel;

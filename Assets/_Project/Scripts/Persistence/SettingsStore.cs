@@ -24,6 +24,11 @@ namespace MinersIdle.Persistence
         public float effectsVolume = DefaultEffectsVolume;
         /// <summary>M10a E3 (D-428): o volume da música, de 0 a 1. Fábrica: 60%.</summary>
         public float musicVolume = DefaultMusicVolume;
+        /// <summary>
+        /// M10a (D-440, temporário): o volume de cada efeito escolhido na aba EFEITOS dos AJUSTES, na ordem do enum Sfx
+        /// (0 a 1; menor que 0 ou faltando = o do catálogo). Serve para acertar a mistura; no fim vira o volume do catálogo.
+        /// </summary>
+        public float[] sfxVolumes = new float[0];
         public bool screenShake = true;
         public bool vibration = true;
         /// <summary>O avanço automático do Próximo Andar (M9c E3, P6): ligado de fábrica; só vale depois do andar 5.</summary>

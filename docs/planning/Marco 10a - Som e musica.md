@@ -197,5 +197,5 @@ tempo), [Direção de Arte e Assets](../design/Direcao%20de%20Arte%20e%20Assets.
 | E1 | 🔶 feita, falta o teste do Bruno: catálogo (`SoundCatalog`) com a primeira escolha por nome e duração; golpe = os 5 `impactMetal_heavy` do Kenney em sequência (escolha do Bruno; um a mais que as 4 da D-430); DBG → Som com os 19 sons (os 12 novos só tocam no DBG até a E2) | 2026-12-11 |
 | E2 | 🔶 feita, falta o teste do Bruno: tier 2/3 e parede na quebra, carta escolhida, COLETAR, descanso, bomba pronta (quando recarrega), "Liberou: …" na placa do andar e o clique em todo botão da cena (um som por toque: quando o toque já tem som próprio, o clique não toca). Sem saldo, janelas e lançar vieram antes | 2026-12-11 |
 | E3 | 🔶 feita, falta o teste do Bruno: `MusicPlayer` com duas fontes e troca suave de 1,5 s só quando a faixa muda (D-427), abaixando com janela aberta; "Minstrel Dance" nos biomas 1–3 (os outros grupos herdam até chegarem as faixas deles, D-426) e "The Old Tower Inn" no descanso; "Música" nos AJUSTES, 60% de fábrica, `settings.json` v3 (D-428); DBG → Som "Música: próxima" e "Música: sim/não". Faltam as faixas dos grupos 4–6, 7–8 e 9–10 | 2026-12-11 |
-| E4 | — | — |
+| E4 | 🔶 a ferramenta pronta: a aba EFEITOS dos AJUSTES (D-440), onde o Bruno acerta o volume de cada som; depois os volumes dele viram os do catálogo e a aba sai | 2026-12-11 |
 | E5 | — | — |
